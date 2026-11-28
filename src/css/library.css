@@ -1300,11 +1300,10 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     background: rgba(235, 92, 108, 0.42) !important;
 }
 
-/* Queue / Scheduled / Unscheduled: equal-height responsive Kanban row via flex
-   (3 equal columns when all three have items, 2 equal 50/50 columns when two,
-   1 full-width panel when one — never a ragged 2+1 void; each column keeps a
-   native 1D vertical list so react-beautiful-dnd drag & snap-back stay exact).
-   Completed (non-draggable) always spans full width below as a card grid. */
+/* Up Next (first section) always spans full width above; Scheduled & Unscheduled
+   sit side-by-side in a 50/50 row below (each keeps a native 1D vertical list so
+   react-beautiful-dnd drag & snap-back stay exact). Completed (non-draggable)
+   always spans full width below as a card grid. */
 {{DownloadsPage.ItemLists}} {
     display: flex;
     flex-wrap: wrap;
@@ -1329,8 +1328,11 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     box-sizing: border-box;
 }
 
-{{DownloadsPage.ItemLists}} {{DownloadsPage.Section}}{{DownloadsPage.EmptyQueue}} {
+{{DownloadsPage.ItemLists}} > {{DownloadsPage.Section}}:first-child {
     flex: 1 0 100%;
+}
+
+{{DownloadsPage.ItemLists}} {{DownloadsPage.Section}}{{DownloadsPage.EmptyQueue}} {
     padding: 10px 16px !important;
 }
 
@@ -2357,6 +2359,9 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{PartnerEvent.PartnerEventUpdate}},
 {{PartnerEvent.PartnerEventLargeUpdate}},
 {{MajorEventContainer.MajorEventContainer}},
+{{SpotlightSimpleTextBox.SpotlightSimpleTextBox}},
+{{SpotlightSimpleTextBox.SpotlightPlaytestInvites}},
+{{SpotlightSimpleTextBox.AppDetailsSpotlightDemo}},
 {{SpotlightSimpleTextBox.SpotlightDLC}},
 {{Rollup.Rollup}} {{Rollup.Contents}},
 {{FramerateReportingBanner.FramerateReportingBanner}} {
@@ -2379,10 +2384,49 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{PartnerEvent.PartnerEventUpdate}},
 {{PartnerEvent.PartnerEventLargeUpdate}},
 {{MajorEventContainer.MajorEventContainer}},
+{{SpotlightSimpleTextBox.SpotlightSimpleTextBox}},
+{{SpotlightSimpleTextBox.SpotlightPlaytestInvites}},
+{{SpotlightSimpleTextBox.AppDetailsSpotlightDemo}},
 {{SpotlightSimpleTextBox.SpotlightDLC}},
 {{Rollup.Rollup}} {{Rollup.Contents}},
 {{FramerateReportingBanner.FramerateReportingBanner}} {
     overflow: hidden !important;
+}
+
+/* Playtest invite banner & Demo full-game card internals */
+{{SpotlightSimpleTextBox.SpotlightPlaytestInvites}} {{SpotlightSimpleTextBox.Description}} {
+    color: var(--lm-text) !important;
+}
+
+{{SpotlightSimpleTextBox.AppDetailsSpotlightDemo}} {{SpotlightSimpleTextBox.HeaderArt}} {
+    border-radius: var(--lm-r-sm) !important;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+}
+
+{{SpotlightSimpleTextBox.AppDetailsSpotlightDemo}} {{SpotlightSimpleTextBox.Info}} {
+    color: var(--lm-text-dim) !important;
+}
+
+{{SpotlightSimpleTextBox.AppDetailsSpotlightDemo}} {{SpotlightSimpleTextBox.Title}} {
+    color: #fff !important;
+}
+
+{{SpotlightSimpleTextBox.SpotlightPlaytestInvites}} {{SpotlightSimpleTextBox.InviteButton}}.DialogButton:enabled,
+{{SpotlightSimpleTextBox.AppDetailsSpotlightDemo}} {{SpotlightSimpleTextBox.VisitButton}}.DialogButton:enabled {
+    border-radius: 999px !important;
+    padding: 0 16px !important;
+    background: color-mix(in srgb, var(--lm-a) 38%, var(--lm-panel-strong)) !important;
+    background-image: none !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 58%, transparent), var(--lm-sheen) !important;
+    color: #fff !important;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+{{SpotlightSimpleTextBox.SpotlightPlaytestInvites}} {{SpotlightSimpleTextBox.InviteButton}}.DialogButton:enabled:hover,
+{{SpotlightSimpleTextBox.AppDetailsSpotlightDemo}} {{SpotlightSimpleTextBox.VisitButton}}.DialogButton:enabled:hover {
+    background: color-mix(in srgb, var(--lm-a) 55%, var(--lm-panel-strong)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 78%, transparent), var(--lm-sheen) !important;
 }
 
 {{PartnerEvent.TradingCardSection}} {
