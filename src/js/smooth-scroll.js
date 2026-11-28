@@ -70,9 +70,18 @@
         g.raf = requestAnimationFrame(step);
     };
 
+    // overflow-y per element, read once: a style read in the blocking wheel
+    // handler would force a style pass whenever Steam is re-rendering. The
+    // scroll sizes read below share the layout onWheel needs anyway.
+    const overflowY = new WeakMap();
     const isOverflowY = (el) => {
-        const oy = getComputedStyle(el).overflowY;
-        return oy === "auto" || oy === "scroll" || oy === "overlay";
+        let v = overflowY.get(el);
+        if (v === undefined) {
+            const oy = getComputedStyle(el).overflowY;
+            v = oy === "auto" || oy === "scroll" || oy === "overlay";
+            overflowY.set(el, v);
+        }
+        return v;
     };
 
     // Let nested scrollable regions inside a right-pane view scroll natively
@@ -98,9 +107,9 @@
         const px = e.deltaMode === 1 ? e.deltaY * LINE
             : e.deltaMode === 2 ? e.deltaY * el.clientHeight
             : e.deltaY;
+        const max = el.scrollHeight - el.clientHeight;
         if (!el.matches(LIST) && hasInnerScroller(e.target, el, px)) return;
 
-        const max = el.scrollHeight - el.clientHeight;
         const base = glide && glide.el === el ? glide.target : el.scrollTop;
         const target = Math.max(0, Math.min(max, base + px));
 

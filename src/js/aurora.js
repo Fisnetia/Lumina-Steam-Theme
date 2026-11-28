@@ -649,6 +649,14 @@ void main() {
         return true;
     };
 
+    // Liquid blur over the aurora, done at the aurora frame's resolution: the
+    // radius is in CSS px, so it is scaled to the frame's pixels. Below half a
+    // pixel the upscaled frame is already as soft.
+    const auroraPaneBlur = (aw, ah) => {
+        const r = liquidBlur * SCALE;
+        return r >= 0.5 && hasVisiblePane() && blurToFbo(fboA.tex, UNIT_COVER, 0, 0, aw, ah, r, fboC) ? fboC.tex : null;
+    };
+
     const scheduleComposite = () => {
         panesDirty = true;
         if (compRaf || !canvas || shouldPause()) return;
@@ -660,9 +668,7 @@ void main() {
             if (useAuroraPanes()) {
                 if (hasAuroraFrame && refreshLayout()) {
                     const aw = Math.max(1, Math.round(cachedCw * SCALE)), ah = Math.max(1, Math.round(cachedCh * SCALE));
-                    const paneTex = liquidBlur > 3 && hasVisiblePane() && blurToFbo(fboA.tex, UNIT_COVER, 0, 0, aw, ah, liquidBlur, fboC)
-                        ? fboC.tex : null;
-                    renderComposite(fboA.tex, UNIT_COVER, 0, 0, paneTex);
+                    renderComposite(fboA.tex, UNIT_COVER, 0, 0, auroraPaneBlur(aw, ah));
                 } else drawAurora();
             } else if (isWallGlMode() && wallUploaded) {
                 drawWallComposite();
@@ -709,11 +715,7 @@ void main() {
                 gl.bindFramebuffer(gl.FRAMEBUFFER, fboA.fbo);
                 renderAurora(aw, ah);
                 hasAuroraFrame = true;
-                // Aurora is already a low-frequency 1/3-scale gradient; only blur
-                // at higher radii and stay at aw x ah instead of full screen res.
-                const paneTex = liquidBlur > 3 && hasVisiblePane() && blurToFbo(fboA.tex, UNIT_COVER, 0, 0, aw, ah, liquidBlur, fboC)
-                    ? fboC.tex : null;
-                renderComposite(fboA.tex, UNIT_COVER, 0, 0, paneTex);
+                renderComposite(fboA.tex, UNIT_COVER, 0, 0, auroraPaneBlur(aw, ah));
                 return;
             }
         }
@@ -986,10 +988,22 @@ void main() {
     if (isMain) {
         window.addEventListener("lm-wall-change", sync);
         window.addEventListener("resize", scheduleComposite, { passive: true });
+        // position and opacity are measured once; a pane or an ancestor that
+        // finishes a transition or animation is measured again
+        const settled = (e) => {
+            const t = e.target;
+            if (t && t.contains && paneEls.some(p => p && t.contains(p))) scheduleComposite();
+        };
+        document.addEventListener("transitionend", settled, true);
+        document.addEventListener("animationend", settled, true);
         window.addEventListener("blur", syncActivity);
         window.addEventListener("focus", syncActivity);
         if (typeof MutationObserver !== "undefined") {
-            const settingsObs = new MutationObserver(sync);
+            // read in the next frame, when the new style is computed for paint anyway
+            let syncRaf = 0;
+            const settingsObs = new MutationObserver(() => {
+                if (!syncRaf) syncRaf = requestAnimationFrame(() => { syncRaf = 0; sync(); });
+            });
             if (document.head) settingsObs.observe(document.head, { childList: true });
             settingsObs.observe(html, { attributes: true, attributeFilter: ["style"] });
         }
