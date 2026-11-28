@@ -14,6 +14,9 @@
     .\install.ps1 -Mirror "https://gh-proxy.org/" -Force
 .EXAMPLE
     .\install.ps1 -NoPlugin -SkipMillennium
+.NOTES
+    Packages fetched through a third-party mirror, or without a checksum, need
+    confirmation; with -Yes they need -AllowUnverified.
 #>
 [CmdletBinding()]
 param(
@@ -28,6 +31,7 @@ param(
     [switch]$NoRestart,
     [switch]$Force,
     [switch]$Yes,
+    [switch]$AllowUnverified,
     [switch]$Pause
 )
 
@@ -45,6 +49,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $IsZh = [System.Globalization.CultureInfo]::CurrentUICulture.Name -like "zh*"
 $script:ActiveProxy = ""
 $script:ActiveMirror = ""
+$script:UnverifiedAccepted = $false
 
 $DEFAULT_MIRRORS = @(
     "https://gh-proxy.org/",
@@ -236,6 +241,7 @@ function Invoke-SelfElevate([string]$resolvedSteamDir) {
         if ($NoRestart)        { $argList.Add("-NoRestart") }
         if ($Force)            { $argList.Add("-Force") }
         if ($Yes)              { $argList.Add("-Yes") }
+        if ($AllowUnverified)  { $argList.Add("-AllowUnverified") }
         $argList.Add("-Pause")
     } else {
         # Invoked via `irm ... | iex` without a script file on disk
@@ -562,9 +568,9 @@ function Get-LatestTagFromAtom([string]$repo) {
         if (-not [string]::IsNullOrWhiteSpace($script:ActiveProxy)) { $params.Proxy = $script:ActiveProxy }
         $r = Invoke-WebRequest @params
         $xml = [string]$r.Content
-        $matches = [regex]::Matches($xml, "/releases/tag/([^/?#`"'\s<>]+)")
+        $tagHits = [regex]::Matches($xml, "/releases/tag/([^/?#`"'\s<>]+)")
         $firstAny = ""
-        foreach ($m in $matches) {
+        foreach ($m in $tagHits) {
             $t = [Uri]::UnescapeDataString($m.Groups[1].Value)
             if ([string]::IsNullOrEmpty($firstAny)) { $firstAny = $t }
             # Prefer latest stable release (skip -beta / -alpha / -rc / -dev)
@@ -656,7 +662,7 @@ function Get-GitHubRelease([string]$repo, [string]$assetPattern, [string]$fallba
     $ver = $tag.TrimStart("v", "V")
     $name = $fallbackAssetBuilder.Replace("{tag}", $tag).Replace("{ver}", $ver)
     $base = "https://github.com/$repo/releases/download/$tag/$name"
-    $shaUrl = if ($name -like "millennium-*.zip") { $base -replace "\.zip$", ".sha256" } else { "" }
+    $shaUrl = $base -replace "\.zip$", ".sha256"
     return [pscustomobject]@{
         Tag       = $tag
         AssetName = $name
@@ -685,6 +691,49 @@ function Download-File([string]$url, [string]$dest) {
     } finally {
         $ProgressPreference = $prevProgress
     }
+}
+
+# ---- Package integrity ----
+# Checksums come from the release (API digest or the .sha256 asset). Through a
+# mirror they come from the same host as the package, so they only catch a
+# broken download; the user confirms before anything from a mirror is used.
+
+function Confirm-Unverified([string]$zh, [string]$en) {
+    Write-Warn (Msg $zh $en)
+    if ($AllowUnverified -or $script:UnverifiedAccepted) { return }
+    if ($Yes) {
+        throw (Msg "未经校验的安装包需要加 -AllowUnverified 才能继续（Steam 未受影响）。" "Unverified packages require -AllowUnverified (Steam was not closed).")
+    }
+    $ans = (Read-Host (Msg "仍要继续？[y/N]" "Continue anyway? [y/N]")).Trim()
+    if ($ans -notmatch "^[yY]$") {
+        throw (Msg "已取消安装（Steam 未受影响）。" "Cancelled (Steam was not closed).")
+    }
+    $script:UnverifiedAccepted = $true
+}
+
+function Get-ExpectedSha($rel, [string]$tmpDir) {
+    if (-not [string]::IsNullOrWhiteSpace($rel.Sha256)) { return $rel.Sha256 }
+    if ([string]::IsNullOrWhiteSpace($rel.ShaUrl)) { return "" }
+    try {
+        $shaFile = Join-Path $tmpDir ($rel.AssetName + ".sha256")
+        Download-File $rel.ShaUrl $shaFile
+        $shaText = ([System.IO.File]::ReadAllText($shaFile)).Trim()
+        if ($shaText -match "([0-9a-fA-F]{64})") { return $Matches[1].ToLowerInvariant() }
+    } catch {}
+    return ""
+}
+
+function Assert-PackageHash([string]$label, [string]$zipPath, $rel, [string]$tmpDir) {
+    $expected = Get-ExpectedSha $rel $tmpDir
+    if ([string]::IsNullOrWhiteSpace($expected)) {
+        Confirm-Unverified "$label 没有可用的 SHA-256 校验值，无法确认安装包完整。" "No SHA-256 checksum is available for $label; the package cannot be verified."
+        return
+    }
+    $actual = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actual -ne $expected) {
+        throw (Msg "$label 安装包 SHA-256 校验失败，已中止安装（Steam 未受影响）。" "$label package SHA-256 verification failed; aborting (Steam was not closed).")
+    }
+    Write-Ok (Msg "$label SHA-256 校验通过" "$label SHA-256 verified")
 }
 
 # ---- Process, zip & config helpers ----
@@ -940,6 +989,9 @@ try {
     Write-Step 2 $totalSteps (Msg "检测网络连接与版本更新..." "Checking network connectivity and latest versions...")
     if ($needOnline) {
         Initialize-Network $installed.MillenniumProxy
+        if (-not [string]::IsNullOrWhiteSpace($script:ActiveMirror)) {
+            Confirm-Unverified "将通过第三方镜像 $($script:ActiveMirror) 下载：镜像可以篡改安装包，SHA-256 也来自同一镜像，无法证明来源。" "Packages will come from the third-party mirror $($script:ActiveMirror), which could alter them; their checksums come from the same mirror and cannot prove their origin."
+        }
     } else {
         Write-Info (Msg "离线模式（使用本地主题包且跳过 Millennium）" "Offline mode (local theme package + -SkipMillennium)")
     }
@@ -1079,25 +1131,7 @@ try {
         Write-Info (Msg "正在下载 Millennium $($milRel.Tag)..." "Downloading Millennium $($milRel.Tag)...")
         $milZip = Join-Path $tmpRoot $milRel.AssetName
         Download-File $milRel.Url $milZip
-
-        $expectedSha = $milRel.Sha256
-        if ([string]::IsNullOrWhiteSpace($expectedSha) -and -not [string]::IsNullOrWhiteSpace($milRel.ShaUrl)) {
-            try {
-                $shaFile = Join-Path $tmpRoot "millennium.sha256"
-                Download-File $milRel.ShaUrl $shaFile
-                $shaText = ([System.IO.File]::ReadAllText($shaFile)).Trim()
-                if ($shaText -match "([0-9a-fA-F]{64})") {
-                    $expectedSha = $Matches[1].ToLowerInvariant()
-                }
-            } catch {}
-        }
-        if (-not [string]::IsNullOrWhiteSpace($expectedSha)) {
-            $actualSha = (Get-FileHash -LiteralPath $milZip -Algorithm SHA256).Hash.ToLowerInvariant()
-            if ($actualSha -ne $expectedSha) {
-                throw (Msg "Millennium 安装包 SHA-256 校验失败，已中止安装（Steam 未受影响）。" "Millennium package SHA-256 verification failed; aborting (Steam was not closed).")
-            }
-            Write-Ok (Msg "Millennium SHA-256 校验通过" "Millennium SHA-256 verified")
-        }
+        Assert-PackageHash "Millennium" $milZip $milRel $tmpRoot
     }
 
     $luminaZip = ""
@@ -1116,6 +1150,7 @@ try {
             $luminaZip = Join-Path $tmpRoot $lumRel.AssetName
             Download-File $lumRel.Url $luminaZip
             Write-Ok (Msg "Lumina $luminaLabel 下载完成" "Lumina $luminaLabel downloaded")
+            Assert-PackageHash "Lumina" $luminaZip $lumRel $tmpRoot
         }
     }
 

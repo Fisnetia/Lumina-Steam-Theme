@@ -17,7 +17,7 @@ Steam 的界面类名都是哈希值（比如 `._3mz8wQ6Q44B8P7pzPP4Iyw`），�
 python tools/build.py                  # 构建到 dist/ 并安装进 Millennium 的 themes 目录
 python tools/build.py --plugin         # 同时安装插件；旧名 lumina-we 的安装目录会被删除
 python tools/build.py --offline        # 复用 tools/classmap.json，不重新解析 Steam
-python tools/package.py                # 打包成 release/Lumina-<版本>.zip（主题 + 插件 + 安装说明）
+python tools/package.py                # 打包成 release/Lumina-<版本>.zip（主题 + 插件 + 安装说明）和 .sha256，两个都要传到 Release
 python tools/classmap.py find PlayBar          # 按可读名搜索类名
 python tools/classmap.py hash _3mz8wQ6Q44B8P   # 反查哈希类名
 ```
