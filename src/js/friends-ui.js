@@ -1,409 +1,274 @@
-/* Lumina: lightweight quick-filter bar and Ctrl+F shortcut for the Steam Friends List. */
-(function () {
-    "use strict";
-
+/*
+ * Friends list quick filters (All / In-Game / Online / Offline) and Ctrl+F.
+ *
+ * The bar sits under the search box; a filter shows only the matching Steam
+ * groups (css/friends.css, data-lm-filter), expanding collapsed ones and
+ * collapsing them again when All is chosen. Counts come from the group
+ * headers. The bar is hidden while signed out. The friends list is mounted
+ * once it appears and again whenever Steam re-creates it.
+ */
+(() => {
     if (window.__lmFriendsUi) return;
     window.__lmFriendsUi = true;
 
     const root = document.documentElement;
     if (!root.classList.contains("friendsui-container")) return;
 
-    const isZh = /^zh/i.test(root.lang || navigator.language || "");
-    const COPY = isZh
+    const COPY = /^zh/i.test(root.lang || navigator.language || "")
         ? {
-              search: "搜索好友…",
-              all: "全部",
-              ingame: "游戏中",
-              online: "在线",
-              offline: "离线",
-              emptyIngame: "暂无好友在游戏中",
-              emptyOnline: "暂无在线好友",
-              emptyOffline: "暂无离线好友",
-          }
+            search: "搜索好友…", all: "全部", ingame: "游戏中", online: "在线", offline: "离线",
+            empty: { ingame: "暂无好友在游戏中", online: "暂无在线好友", offline: "暂无离线好友" },
+        }
         : {
-              search: "Search friends...",
-              all: "All",
-              ingame: "In-Game",
-              online: "Online",
-              offline: "Offline",
-              emptyIngame: "No friends in-game",
-              emptyOnline: "No friends online",
-              emptyOffline: "No offline friends",
-          };
+            search: "Search friends...", all: "All", ingame: "In-Game", online: "Online", offline: "Offline",
+            empty: { ingame: "No friends in-game", online: "No friends online", offline: "No offline friends" },
+        };
+    const TABS = ["all", "ingame", "online", "offline"];
+    const GROUPS = { ingame: ".friendGroup.gameGroup", online: ".friendGroup.onlineFriends", offline: ".friendGroup.offlineFriends" };
+    const HEADER = ":scope > .groupName, :scope > .groupHeaderContainer > .groupName";
 
-    const TABS = [
-        { id: "all", label: COPY.all },
-        { id: "ingame", label: COPY.ingame },
-        { id: "online", label: COPY.online },
-        { id: "offline", label: COPY.offline },
-    ];
-
+    let mounted = null;   // the .friendlist element in use
     let activeFilter = "all";
-    let barEl = null;
-    let indicatorEl = null;
-    const tabButtons = new Map();
-    const countEls = new Map();
-    let observedList = null;
-    let listObserver = null;
-    let structureObserver = null;
-    let resizeObserver = null;
+    let barEl = null, indicatorEl = null;
+    const tabButtons = new Map(), countEls = new Map();
+    let observedList = null, listObserver = null, structureObserver = null, resizeObserver = null;
     let syncTimer = 0;
-    const autoExpanded = new Set();
+    const autoExpanded = new Set();   // groups a filter expanded
 
-    function parseGroupCount(group) {
+    const groupCount = (group) => {
         if (!group) return 0;
         const badge = group.querySelector(":scope > .groupName .groupCount, :scope > .groupHeaderContainer .groupCount");
-        if (badge) {
-            const match = (badge.textContent || "").match(/\d+/);
-            if (match) return parseInt(match[0], 10);
-        }
-        return group.querySelectorAll(".friend").length;
-    }
-
-    function getMatchingGroups(friendlist, filter) {
-        if (filter === "ingame") {
-            return Array.from(friendlist.querySelectorAll(".friendGroup.gameGroup"));
-        }
-        if (filter === "online") {
-            return Array.from(friendlist.querySelectorAll(".friendGroup.onlineFriends"));
-        }
-        if (filter === "offline") {
-            return Array.from(friendlist.querySelectorAll(".friendGroup.offlineFriends"));
-        }
-        return [];
-    }
-
-    function clickGroupToggle(group) {
-        const header = group && group.querySelector(":scope > .groupName, :scope > .groupHeaderContainer > .groupName");
-        if (header) header.click();
-    }
-
-    function isGroupCollapsed(group) {
-        const header = group && group.querySelector(":scope > .groupName, :scope > .groupHeaderContainer > .groupName");
+        const m = badge && (badge.textContent || "").match(/\d+/);
+        return m ? parseInt(m[0], 10) : group.querySelectorAll(".friend").length;
+    };
+    const matchingGroups = (list, filter) => GROUPS[filter] ? [...list.querySelectorAll(GROUPS[filter])] : [];
+    const isCollapsed = (group) => {
+        const header = group && group.querySelector(HEADER);
         return !!(header && header.classList.contains("Collapsed"));
-    }
+    };
+    const toggleGroup = (group) => {
+        const header = group && group.querySelector(HEADER);
+        if (header) header.click();
+    };
 
-    function updateIndicator(instant) {
+    const updateIndicator = (instant) => {
         if (!barEl || barEl.hidden || !indicatorEl) return;
         const btn = tabButtons.get(activeFilter);
-        if (!btn) return;
-        const left = btn.offsetLeft;
-        const width = btn.offsetWidth;
-        if (width <= 0) return;
-        if (instant) {
-            indicatorEl.style.transition = "none";
-        }
-        indicatorEl.style.width = `${width}px`;
-        indicatorEl.style.transform = `translate3d(${left}px, 0, 0)`;
+        if (!btn || btn.offsetWidth <= 0) return;
+        if (instant) indicatorEl.style.transition = "none";
+        indicatorEl.style.width = `${btn.offsetWidth}px`;
+        indicatorEl.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
         indicatorEl.dataset.tone = activeFilter;
         if (instant) {
-            indicatorEl.getBoundingClientRect();
+            indicatorEl.getBoundingClientRect();   // apply before restoring the transition
             indicatorEl.style.transition = "";
         }
-    }
+    };
 
-    function updateEmptyState(friendlist) {
-        const listBox = friendlist.querySelector(".friendlistListContainer");
-        if (!listBox) return;
-        const searching = friendlist.dataset.lmSearching === "1";
-        if (activeFilter === "all" || searching) {
-            delete friendlist.dataset.lmEmpty;
-            listBox.removeAttribute("data-lm-empty-text");
-            return;
-        }
-        const groups = getMatchingGroups(friendlist, activeFilter);
-        const total = groups.reduce((acc, g) => acc + parseGroupCount(g), 0);
-        if (groups.length === 0 || total === 0) {
-            friendlist.dataset.lmEmpty = "1";
-            const msg =
-                activeFilter === "ingame"
-                    ? COPY.emptyIngame
-                    : activeFilter === "online"
-                      ? COPY.emptyOnline
-                      : COPY.emptyOffline;
-            listBox.setAttribute("data-lm-empty-text", msg);
+    const updateEmptyState = (list) => {
+        const box = list.querySelector(".friendlistListContainer");
+        if (!box) return;
+        const groups = matchingGroups(list, activeFilter);
+        const empty = activeFilter !== "all" && list.dataset.lmSearching !== "1" &&
+            groups.reduce((n, g) => n + groupCount(g), 0) === 0;
+        if (empty) {
+            list.dataset.lmEmpty = "1";
+            box.setAttribute("data-lm-empty-text", COPY.empty[activeFilter]);
         } else {
-            delete friendlist.dataset.lmEmpty;
-            listBox.removeAttribute("data-lm-empty-text");
+            delete list.dataset.lmEmpty;
+            box.removeAttribute("data-lm-empty-text");
         }
-    }
+    };
 
-    function syncCountsAndSearch(friendlist) {
-        const searchBtn = friendlist.querySelector(".searchIconButton");
+    const syncCounts = (list) => {
+        const searchBtn = list.querySelector(".searchIconButton");
         if (searchBtn && searchBtn.getAttribute("data-lm-placeholder") !== COPY.search) {
             searchBtn.setAttribute("data-lm-placeholder", COPY.search);
         }
+        const input = list.querySelector("#friendSearchInputID, .friendSearchInput");
+        if (input && input.value.trim()) list.dataset.lmSearching = "1";
+        else delete list.dataset.lmSearching;
 
-        const searchInput = friendlist.querySelector("#friendSearchInputID, .friendSearchInput");
-        const hasQuery = !!(searchInput && searchInput.value.trim().length > 0);
-        if (hasQuery) {
-            friendlist.dataset.lmSearching = "1";
-        } else {
-            delete friendlist.dataset.lmSearching;
+        // the bare number, for badges drawn without parentheses
+        list.querySelectorAll(".friendGroup .groupCount").forEach((badge) => {
+            const m = (badge.textContent || "").match(/\d+/);
+            if (m && badge.getAttribute("data-lm-n") !== m[0]) badge.setAttribute("data-lm-n", m[0]);
+        });
+
+        for (const [key, el] of countEls) {
+            const n = matchingGroups(list, key).reduce((s, g) => s + groupCount(g), 0);
+            if (el.textContent !== String(n)) el.textContent = String(n);
+            el.parentElement.classList.toggle("lm-zero", n === 0);
         }
+        updateEmptyState(list);
+    };
 
-        const ingameGroups = friendlist.querySelectorAll(".friendGroup.gameGroup");
-        let ingameCount = 0;
-        ingameGroups.forEach((g) => {
-            ingameCount += parseGroupCount(g);
-        });
-        const onlineCount = parseGroupCount(friendlist.querySelector(".friendGroup.onlineFriends"));
-        const offlineCount = parseGroupCount(friendlist.querySelector(".friendGroup.offlineFriends"));
+    const markActive = (filter) => tabButtons.forEach((btn, id) => {
+        btn.classList.toggle("lm-active", id === filter);
+        btn.setAttribute("aria-pressed", id === filter ? "true" : "false");
+    });
 
-        /* Expose bare numeric count via data attribute so CSS renders clean badges without parentheses */
-        friendlist.querySelectorAll(".friendGroup .groupCount").forEach((badge) => {
-            const match = (badge.textContent || "").match(/\d+/);
-            if (match && badge.getAttribute("data-lm-n") !== match[0]) {
-                badge.setAttribute("data-lm-n", match[0]);
-            }
-        });
-
-        const map = { ingame: ingameCount, online: onlineCount, offline: offlineCount };
-        for (const key of Object.keys(map)) {
-            const el = countEls.get(key);
-            if (!el) continue;
-            const val = String(map[key]);
-            if (el.textContent !== val) el.textContent = val;
-            el.parentElement.classList.toggle("lm-zero", map[key] === 0);
-        }
-
-        updateEmptyState(friendlist);
-    }
-
-    function applyFilter(friendlist, nextFilter) {
-        if (!friendlist) return;
-        const changed = activeFilter !== nextFilter;
-        activeFilter = nextFilter;
-        friendlist.dataset.lmFilter = activeFilter;
-
-        tabButtons.forEach((btn, id) => {
-            btn.classList.toggle("lm-active", id === activeFilter);
-            btn.setAttribute("aria-pressed", id === activeFilter ? "true" : "false");
-        });
+    const applyFilter = (list, next) => {
+        const changed = activeFilter !== next;
+        activeFilter = next;
+        list.dataset.lmFilter = next;
+        markActive(next);
         updateIndicator(false);
-
-        if (activeFilter === "all") {
-            autoExpanded.forEach((group) => {
-                if (group.isConnected && !isGroupCollapsed(group)) {
-                    clickGroupToggle(group);
-                }
-            });
+        if (next === "all") {
+            autoExpanded.forEach((g) => { if (g.isConnected && !isCollapsed(g)) toggleGroup(g); });
             autoExpanded.clear();
         } else {
-            const targets = getMatchingGroups(friendlist, activeFilter);
-            for (const g of targets) {
-                if (isGroupCollapsed(g)) {
-                    autoExpanded.add(g);
-                    clickGroupToggle(g);
-                }
+            for (const g of matchingGroups(list, next)) {
+                if (isCollapsed(g)) { autoExpanded.add(g); toggleGroup(g); }
             }
         }
-
-        updateEmptyState(friendlist);
-
+        updateEmptyState(list);
         if (changed) {
-            const scroller = friendlist.querySelector(".friendlistListContainer");
+            const scroller = list.querySelector(".friendlistListContainer");
             if (scroller) scroller.scrollTop = 0;
         }
-    }
+    };
 
-    function buildFilterBar(friendlist) {
+    const buildBar = (list) => {
         const bar = document.createElement("div");
         bar.className = "lm-fl-filters no-drag";
         bar.setAttribute("role", "tablist");
-
         const track = document.createElement("div");
         track.className = "lm-fl-track";
-
         indicatorEl = document.createElement("div");
         indicatorEl.className = "lm-fl-indicator";
         indicatorEl.dataset.tone = activeFilter;
         track.appendChild(indicatorEl);
-
         tabButtons.clear();
         countEls.clear();
-
-        for (const tab of TABS) {
+        for (const id of TABS) {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "lm-fl-tab";
-            btn.dataset.filter = tab.id;
+            btn.dataset.filter = id;
             btn.setAttribute("role", "tab");
-            btn.setAttribute("aria-pressed", tab.id === activeFilter ? "true" : "false");
-            if (tab.id === activeFilter) btn.classList.add("lm-active");
-
             const label = document.createElement("span");
             label.className = "lm-fl-label";
-            label.textContent = tab.label;
+            label.textContent = COPY[id];
             btn.appendChild(label);
-
-            if (tab.id !== "all") {
+            if (id !== "all") {
                 const count = document.createElement("span");
-                count.className = `lm-fl-count lm-count-${tab.id}`;
+                count.className = `lm-fl-count lm-count-${id}`;
                 count.textContent = "0";
                 btn.appendChild(count);
-                countEls.set(tab.id, count);
+                countEls.set(id, count);
             }
-
-            btn.addEventListener("click", () => {
-                const target = tab.id !== "all" && activeFilter === tab.id ? "all" : tab.id;
-                applyFilter(friendlist, target);
-            });
-            tabButtons.set(tab.id, btn);
+            // a second click on a filter goes back to All
+            btn.addEventListener("click", () => applyFilter(list, id !== "all" && activeFilter === id ? "all" : id));
+            tabButtons.set(id, btn);
             track.appendChild(btn);
         }
-
+        markActive(activeFilter);
         bar.appendChild(track);
         return bar;
-    }
+    };
 
-    function scheduleSync(friendlist, delay) {
+    const scheduleSync = (list, delay) => {
         if (syncTimer) return;
         syncTimer = setTimeout(() => {
             syncTimer = 0;
-            if (!friendlist.isConnected) return;
-            reconcileOnlineState(friendlist);
+            if (list.isConnected) reconcile(list);
         }, delay || 140);
-    }
+    };
 
-    /* Keep filter bar hidden while signed out/offline and restore exact placement after sign-in */
-    function reconcileOnlineState(friendlist) {
-        const header = friendlist.querySelector(".friendListHeaderContainer");
+    // signed out or offline the header has no search box: hide the bar and
+    // reset; signed in, put it back under the search box
+    const reconcile = (list) => {
+        const header = list.querySelector(".friendListHeaderContainer");
         const searchWrap = header && header.querySelector(".socialTabSearchContainer");
-        const listBox = friendlist.querySelector(".friendlistListContainer");
-        const isOnline = !!(header && searchWrap && listBox);
-
-        if (!isOnline) {
+        const box = list.querySelector(".friendlistListContainer");
+        if (!header || !searchWrap || !box) {
             if (barEl) barEl.hidden = true;
-            if (activeFilter !== "all") {
-                activeFilter = "all";
-                tabButtons.forEach((btn, id) => {
-                    btn.classList.toggle("lm-active", id === "all");
-                    btn.setAttribute("aria-pressed", id === "all" ? "true" : "false");
-                });
-            }
-            delete friendlist.dataset.lmFilter;
-            delete friendlist.dataset.lmEmpty;
-            delete friendlist.dataset.lmSearching;
+            if (activeFilter !== "all") { activeFilter = "all"; markActive("all"); }
+            delete list.dataset.lmFilter;
+            delete list.dataset.lmEmpty;
+            delete list.dataset.lmSearching;
             autoExpanded.clear();
-            if (listObserver) {
-                listObserver.disconnect();
-                observedList = null;
-            }
+            if (listObserver) { listObserver.disconnect(); observedList = null; }
             return;
         }
-
         if (!barEl || !barEl.isConnected) {
             header.querySelectorAll(".lm-fl-filters").forEach((el) => el.remove());
-            barEl = buildFilterBar(friendlist);
-            searchWrap.insertAdjacentElement("afterend", barEl);
+            barEl = buildBar(list);
+            searchWrap.after(barEl);
             if (resizeObserver) resizeObserver.disconnect();
             resizeObserver = new ResizeObserver(() => updateIndicator(true));
             resizeObserver.observe(barEl);
         } else if (searchWrap.nextElementSibling !== barEl) {
-            searchWrap.insertAdjacentElement("afterend", barEl);
+            searchWrap.after(barEl);
         }
-
         const wasHidden = barEl.hidden;
         barEl.hidden = false;
-        friendlist.dataset.lmFilter = activeFilter;
-
-        if (observedList !== listBox) {
+        list.dataset.lmFilter = activeFilter;
+        if (observedList !== box) {
             if (listObserver) listObserver.disconnect();
-            observedList = listBox;
-            listObserver = new MutationObserver(() => scheduleSync(friendlist, 180));
-            listObserver.observe(listBox, { childList: true, subtree: true });
+            observedList = box;
+            listObserver = new MutationObserver(() => scheduleSync(list, 180));
+            listObserver.observe(box, { childList: true, subtree: true });
         }
+        syncCounts(list);
+        if (wasHidden || !indicatorEl.style.width) requestAnimationFrame(() => updateIndicator(true));
+    };
 
-        syncCountsAndSearch(friendlist);
-        if (wasHidden || !indicatorEl.style.width) {
-            requestAnimationFrame(() => updateIndicator(true));
-        }
-    }
-
-    function mount(friendlist) {
-        const header = friendlist.querySelector(".friendListHeaderContainer");
-        if (!header) return false;
-
-        reconcileOnlineState(friendlist);
-
+    const mount = (list) => {
+        if (!list.querySelector(".friendListHeaderContainer")) return false;
+        mounted = list;
+        activeFilter = "all";
+        autoExpanded.clear();
+        barEl = null;
+        reconcile(list);
         if (structureObserver) structureObserver.disconnect();
-        structureObserver = new MutationObserver(() => scheduleSync(friendlist, 40));
-        structureObserver.observe(header, { childList: true });
-        const content = friendlist.querySelector(".FriendsListContent");
-        if (content) {
-            structureObserver.observe(content, { childList: true });
-        }
-
-        friendlist.addEventListener(
-            "click",
-            (e) => {
-                if (!e.isTrusted) return;
-                const group = e.target.closest && e.target.closest(".friendGroup");
-                if (group && e.target.closest(".groupName")) {
-                    autoExpanded.delete(group);
-                }
-            },
-            true
-        );
-
-        friendlist.addEventListener("input", (e) => {
+        structureObserver = new MutationObserver(() => scheduleSync(list, 40));
+        structureObserver.observe(list.querySelector(".friendListHeaderContainer"), { childList: true });
+        const content = list.querySelector(".FriendsListContent");
+        if (content) structureObserver.observe(content, { childList: true });
+        // a group the user toggles is theirs again
+        list.addEventListener("click", (e) => {
+            if (!e.isTrusted || !e.target.closest) return;
+            const group = e.target.closest(".friendGroup");
+            if (group && e.target.closest(".groupName")) autoExpanded.delete(group);
+            if (e.target.closest(".friendSearchClear")) scheduleSync(list, 40);
+        }, true);
+        list.addEventListener("input", (e) => {
             if (e.target && (e.target.id === "friendSearchInputID" || e.target.classList.contains("friendSearchInput"))) {
-                scheduleSync(friendlist, 30);
+                scheduleSync(list, 30);
             }
         });
-
-        friendlist.addEventListener("click", (e) => {
-            if (e.target && e.target.closest && e.target.closest(".friendSearchClear")) {
-                scheduleSync(friendlist, 40);
-            }
-        });
-
         return true;
-    }
+    };
 
     document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") {
-            const friendlist = document.querySelector(".friendlist");
-            if (!friendlist) return;
-            const existing = friendlist.querySelector("#friendSearchInputID");
-            if (existing) {
-                e.preventDefault();
-                existing.focus();
-                existing.select();
-                return;
-            }
-            const btn = friendlist.querySelector(".searchIconButton");
-            if (btn) {
-                e.preventDefault();
-                btn.click();
-                setTimeout(() => {
-                    const input = friendlist.querySelector("#friendSearchInputID");
-                    if (input) input.focus();
-                }, 60);
-            }
-        }
+        if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "f") return;
+        const list = document.querySelector(".friendlist");
+        if (!list) return;
+        const input = list.querySelector("#friendSearchInputID");
+        if (input) { e.preventDefault(); input.focus(); input.select(); return; }
+        const btn = list.querySelector(".searchIconButton");
+        if (!btn) return;
+        e.preventDefault();
+        btn.click();
+        setTimeout(() => {
+            const opened = list.querySelector("#friendSearchInputID");
+            if (opened) opened.focus();
+        }, 60);
     });
 
-    function bootstrap() {
-        const friendlist = document.querySelector(".friendlist");
-        if (friendlist && mount(friendlist)) return;
-
-        const bootObserver = new MutationObserver(() => {
-            const fl = document.querySelector(".friendlist");
-            if (fl && mount(fl)) {
-                bootObserver.disconnect();
-            }
-        });
-        bootObserver.observe(document.body || root, { childList: true, subtree: true });
-        setTimeout(() => bootObserver.disconnect(), 15000);
+    // mounted as soon as the list appears; later the list may be re-created
+    const scan = () => {
+        const list = document.querySelector(".friendlist");
+        if (list && list !== mounted) mount(list);
+        return !!mounted && mounted.isConnected;
+    };
+    if (!scan()) {
+        const boot = new MutationObserver(() => { if (scan()) boot.disconnect(); });
+        boot.observe(document.body || root, { childList: true, subtree: true });
     }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bootstrap, { once: true });
-    } else {
-        bootstrap();
-    }
+    setInterval(() => { if (!document.hidden) scan(); }, 2000);
 
     window.addEventListener("pagehide", () => {
         if (listObserver) listObserver.disconnect();

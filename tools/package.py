@@ -1,7 +1,11 @@
 """Build the theme and zip it with the plugin and install notes for sharing.
 
-  python tools/package.py     ->  release/Lumina-<version>.zip
+  python tools/package.py     ->  release/Lumina-<version>.zip and .sha256
+
+Upload both to the release: install.ps1 verifies the zip against the .sha256
+when the GitHub API gives no digest.
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -72,7 +76,14 @@ def main():
             if os.path.exists(script_path):
                 z.write(script_path, script_name)
         z.writestr("安装说明.txt", NOTES.format(version=version).replace("\n", "\r\n").encode("utf-8-sig"))
+    digest = hashlib.sha256(open(out, "rb").read()).hexdigest()
+    sha_path = out[:-len(".zip")] + ".sha256"
+    with open(sha_path, "w", encoding="ascii", newline="
+") as f:
+        f.write(f"{digest}  {os.path.basename(out)}
+")
     print(f"packaged {out} ({os.path.getsize(out) // 1024} KB)")
+    print(f"sha256   {digest}")
 
 
 if __name__ == "__main__":

@@ -43,9 +43,12 @@
     readEnabled();
     setInterval(() => { if (!document.hidden) readEnabled(); }, 1000);
     document.addEventListener("load", (e) => { if (e.target.tagName === "LINK") readEnabled(); }, true);
-    if (document.head && typeof MutationObserver !== "undefined") {
-        new MutationObserver(readEnabled).observe(document.head, { childList: true });
-    }
+    // stylesheets added to head: read in the next frame, when the new style
+    // is computed for paint anyway
+    let readRaf = 0;
+    new MutationObserver(() => {
+        if (!readRaf) readRaf = requestAnimationFrame(() => { readRaf = 0; readEnabled(); });
+    }).observe(document.head, { childList: true });
 
     /* ---- Steam's menus ---- */
 
@@ -115,10 +118,8 @@
         return { item: el };
     };
 
-    // Steam delays creating hidden Supernav popups by 2+ seconds on cold start
-    // (2000ms timer + requestIdleCallback queue). Until a popup mounts, build
-    // entries directly from the wrapper's React menuItems so hovering during
-    // startup opens the morphing panel instead of falling back to a native popup.
+    // Shortly after startup the nav popups don't exist yet; their items are
+    // then read from the wrapper's React menuItems.
     const entriesFromProps = (wrapper) => {
         const p = popupProps(wrapper);
         if (!p || !Array.isArray(p.menuItems)) return [];
@@ -429,6 +430,19 @@
         return size;
     }).filter(s => s.list.some(e => e.item));
 
+    // The first page of an opening panel; size is measured here if not given.
+    const showFirst = (s, wrapper, title, kind, list, size) => {
+        surface = s;
+        if (!s.panel.isConnected) s.doc.body.appendChild(s.panel);
+        const page = buildPage(s.doc, title, list);
+        page.classList.add("lm-first");   // only the first page cascades in
+        s.panel.replaceChildren(page);
+        placePanel(wrapper, title, size ? size.w : page.offsetWidth, size ? size.h : page.offsetHeight, true);
+        s.panel.classList.add("open");
+        setCurrent({ wrapper, title, kind, page });
+        return true;
+    };
+
     const open = (wrapper, title) => {
         clearTimeout(closeTimer);
         cancelSwitch();
@@ -440,20 +454,11 @@
             clearTimeout(hideTimer);   // the last close's fade-out, if still pending
             const views = visibleWebViews();
             if (!views.length) {
-                // No web view is visible (library, downloads, settings): build
-                // and measure only the requested menu instead of the whole group.
+                // no web view (library, downloads, settings): the panel is in
+                // page, so only this menu needs measuring
                 const list = entries(title, wrapper);
-                if (!list.some(e => e.item)) { if (host && host.shown) hideHost(); return false; }
                 if (host && host.shown) hideHost();
-                surface = inPage;
-                if (!inPage.panel.isConnected) document.body.appendChild(inPage.panel);
-                const page = buildPage(document, title, list);
-                page.classList.add("lm-first");
-                inPage.panel.replaceChildren(page);
-                placePanel(wrapper, title, page.offsetWidth, page.offsetHeight, true);
-                inPage.panel.classList.add("open");
-                setCurrent({ wrapper, title, kind, page });
-                return true;
+                return list.some(e => e.item) && showFirst(inPage, wrapper, title, kind, list);
             }
             const group = menus(kind);
             let next = inPage;
@@ -469,14 +474,7 @@
             if (host && host.shown && (!mine || next !== host)) hideHost();
             if (!mine) return false;
             if (next === host) showHost(panelArea(sizes));
-            surface = next;
-            const page = buildPage(surface.doc, title, mine.list);
-            page.classList.add("lm-first");   // only the first page cascades in
-            surface.panel.replaceChildren(page);
-            placePanel(wrapper, title, mine.w, mine.h, true);
-            surface.panel.classList.add("open");
-            setCurrent({ wrapper, title, kind, page });
-            return true;
+            return showFirst(next, wrapper, title, kind, mine.list, mine);
         }
 
         const items = entries(title, wrapper);

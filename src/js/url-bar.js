@@ -57,10 +57,9 @@
         const path = m ? m[1] : route();
         return "steam:/" + (path || "/");
     };
-    // Dismiss any open Steam tooltip on URL-bar status/reload icons before
-    // CSS hides or disables pointer events on them (hiding skips mouseleave).
-    // React delegates onMouseLeave via bubbling mouseout/pointerout, not
-    // non-bubbling mouseleave.
+    // Closes Steam's tooltip on the status icons when they are hidden or the
+    // pointer leaves the window: a leave is sent as the mouseout and
+    // pointerout React listens to.
     const dismissTooltips = (bar) => {
         for (const el of bar.querySelectorAll("{{ForceOpaqueBackground.StatusIcon}}")) {
             el.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));

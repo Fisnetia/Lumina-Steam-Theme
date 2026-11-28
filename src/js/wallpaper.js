@@ -1111,8 +1111,10 @@
     };
 
     // The settings page and the backdrop frame are re-rendered by React;
-    // stylesheet links change in head. Coalesce settings scans to one per
-    // frame so heavy DOM commits (e.g. switching games) don't re-scan per batch.
+    // stylesheet links change in head. While the settings page is shown,
+    // syncSettings runs before paint, so switching tabs or options updates
+    // dependent rows at once; elsewhere it runs once per frame, so heavy
+    // commits (switching games) are not scanned batch by batch.
     let pending = 0, settingsRaf = 0;
     const scheduleLayer = () => {
         if (pending) return;
@@ -1120,11 +1122,7 @@
     };
     const scheduleSettings = () => {
         if (settingsRaf) return;
-        settingsRaf = requestAnimationFrame(() => {
-            settingsRaf = 0;
-            syncSettings();
-            mo.takeRecords();   // drop our own card / attribute mutations
-        });
+        settingsRaf = requestAnimationFrame(() => { settingsRaf = 0; syncSettings(); });
     };
     const isGalleryTarget = (t) => {
         const el = t && (t.nodeType === 1 ? t : t.parentElement);
@@ -1132,7 +1130,13 @@
     };
     const mo = new MutationObserver((records) => {
         if (records.every(r => isGalleryTarget(r.target))) return;
-        scheduleSettings();
+        if (document.querySelector("[data-condition]")) {
+            cancelAnimationFrame(settingsRaf); settingsRaf = 0;
+            syncSettings();
+            mo.takeRecords();   // drop our own card / attribute mutations
+        } else {
+            scheduleSettings();
+        }
         scheduleLayer();
     });
     mo.observe(html, { childList: true, subtree: true, characterData: true });

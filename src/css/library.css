@@ -197,7 +197,7 @@ html.lm-nav-row {{ForceOpaqueBackground.BrowserWrapper}} {{ForceOpaqueBackground
 }
 
 .lm-url-input {
-    flex: 0 1 auto !important;
+    flex: 0 1 auto;
     width: 520px;
     min-width: 0;
     height: 24px;
@@ -238,7 +238,7 @@ html.lm-nav-row {{ForceOpaqueBackground.BrowserWrapper}} {{ForceOpaqueBackground
     line-height: 24px;
     letter-spacing: 0.04em;
     border-radius: 999px !important;
-    transition: color 0.15s ease, background-color 0.15s ease !important;
+    transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 {{SuperNav.MenuButton}}:hover {
@@ -253,7 +253,7 @@ html.lm-nav-compact {{SuperNav.MenuButton}} {
 
 {{SuperNav.SuperNavMenu}}{{SuperNav.Selected}} {{SuperNav.MenuButton}} {
     color: #fff !important;
-    text-shadow: none !important;
+    text-shadow: none;
     background: var(--lm-selected) !important;
 }
 
@@ -412,7 +412,7 @@ html {{TitleBarControls.AccountMenu}} {{avatarHolder.avatarHolder}} {{avatarHold
     height: 24px !important;
     max-height: 24px !important;
     border-radius: 999px !important;
-    transition: background-color 0.15s ease, color 0.15s ease !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 {{TitleBarControls.AccountMenu}},
@@ -672,7 +672,7 @@ html {{TitleBarControls.AccountMenu}} {{avatarHolder.avatarHolder}} {{avatarHold
 {{GameListEntryContainer.Container}} {
     border-radius: var(--lm-r-sm) !important;
     margin-inline: 4px;
-    transition: background-color 0.12s ease !important;
+    transition: background-color 0.12s ease;
 }
 
 {{GameListEntryContainer.Container}}:hover,
@@ -701,7 +701,7 @@ html {{TitleBarControls.AccountMenu}} {{avatarHolder.avatarHolder}} {{avatarHold
 /* row content shifts right on hover and stays shifted while selected;
    translate leaves Steam's drag transform intact */
 {{GameListEntryContainer.Container}} > {{GameListEntryContainer.GameListEntryContainer}} {
-    transition: translate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.21s ease-in-out !important;
+    transition: translate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.21s ease-in-out;
 }
 
 {{GameListEntryContainer.Container}}:hover > {{GameListEntryContainer.GameListEntryContainer}},
@@ -720,7 +720,7 @@ html {{TitleBarControls.AccountMenu}} {{avatarHolder.avatarHolder}} {{avatarHold
    background so the overflowing part stays readable. */
 {{HoverPosition.HoverPosition}}:has({{GameListEntryContainer.HoverOverlay}}) {
     /* an ancestor with opacity < 1 disables backdrop-filter; fade the row itself */
-    transition: none !important;
+    transition: none;
 }
 
 {{GameListEntryContainer.Container}}{{GameListEntryContainer.HoverOverlay}} {
@@ -827,7 +827,7 @@ html.lm-web-bar {{ForceOpaqueBackground.ContentFrame}} {
     border-radius: calc(var(--lm-pill-h) / 2) !important;
     background: var(--lm-panel-strong) !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    transition: background-color 0.3s ease, box-shadow 0.3s ease !important;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Steam's grey text fades over bright covers */
@@ -984,7 +984,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
         rgba(6, 10, 18, 0.08) 0%,
         color-mix(in srgb, var(--lm-t) 68%, transparent) 92%
     ) !important;
-    mix-blend-mode: normal !important;
+    mix-blend-mode: normal;
 }
 
 /* Nothing downloading: clear Steam's blue fallback gradient */
@@ -999,7 +999,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     right: 12px !important;
     width: auto !important;
     max-width: none !important;
-    gap: 6px !important;
+    gap: 6px;
 }
 
 {{DownloadsPage.DownloadSectionActiveItem}} {{DownloadsPage.ContentTypes}} {{DownloadsPage.ContentType}} {
@@ -1024,7 +1024,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     width: auto !important;
     max-width: none !important;
     overflow: visible !important;
-    white-space: nowrap !important;
+    white-space: nowrap;
     font-size: 11px !important;
     color: var(--lm-text) !important;
     line-height: 16px;
@@ -1042,13 +1042,13 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     width: 30px !important;
     height: 30px !important;
     padding: 0 !important;
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     align-items: center;
     border-radius: var(--lm-r-sm) !important;
     background: var(--lm-panel-strong) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
     color: var(--lm-text) !important;
-    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 {{DownloadsPage.TopSection}} {{GraphAndStats.SettingsButton}} {{GraphAndStats.Button}}:hover {
@@ -1064,7 +1064,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 /* Active right column & Bento KPI telemetry tiles (Network / Peak / Disk) */
 {{DownloadsPage.ActiveItemRightColumn}} {
     padding: 16px 20px 14px !important;
-    gap: 10px !important;
+    gap: 10px;
 }
 
 {{GraphAndStats.DownloadGraphStatsWrapper}} {
@@ -1076,7 +1076,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{GraphAndStats.DownloadGraphStats}} {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px !important;
+    gap: 8px;
 }
 
 {{GraphAndStats.DownloadGraphStats}} {{GraphAndStats.SingleStat}} {
@@ -1090,7 +1090,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 {{GraphAndStats.DownloadGraphStats}} {{GraphAndStats.LegendRow}} {
     height: 20px !important;
-    align-items: center !important;
+    align-items: center;
     gap: 7px;
     margin-bottom: 5px;
 }
@@ -1175,7 +1175,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{GraphAndStats.StatsPanel}} {{GraphAndStats.Stats}} {
     display: grid !important;
     grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 8px !important;
+    gap: 8px;
 }
 
 {{GraphAndStats.StatsPanel}} {{GraphAndStats.Stat}} {
@@ -1440,7 +1440,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border: 1px solid var(--lm-border) !important;
     box-shadow: var(--lm-sheen) !important;
     contain: layout style paint;
-    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
 }
 
 {{DownloadsPage.ItemLists}} {{DownloadsPage.SectionItem}}:hover,
@@ -1452,8 +1452,8 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 {{DownloadsPage.ItemLists}} {{DownloadsPage.SectionItemContent}} {
-    gap: 14px !important;
-    align-items: center !important;
+    gap: 14px;
+    align-items: center;
     min-width: 0;
 }
 
@@ -1472,10 +1472,10 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 {{DownloadsPage.ItemLists}} {{DownloadsPage.SectionItemCenter}} {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-    gap: 3px !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 3px;
     min-width: 0 !important;
 }
 
@@ -1493,10 +1493,10 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 {{DownloadsPage.ItemLists}} {{DownloadsPage.DetailsAndType}} {
     height: auto !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    column-gap: 8px !important;
-    row-gap: 2px !important;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 2px;
     font-size: 12px !important;
     line-height: 16px !important;
     color: var(--lm-text-dim) !important;
@@ -1520,7 +1520,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{DownloadsPage.ItemLists}} {{DownloadsPage.SectionItemButtons}} {
     flex: none !important;
     margin-left: auto !important;
-    justify-content: flex-end !important;
+    justify-content: flex-end;
 }
 
 /* Dock hover-only remove (x) in top-right corner so Play / Download stays flush right with zero shift */
@@ -1751,7 +1751,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 /* Collection badges in the hero's top-right: floating glass pills */
 {{HeaderFeatures.HeaderFeatures}} {
-    gap: 6px !important;
+    gap: 6px;
 }
 
 {{HeaderFeatures.InCollection}} {
@@ -1773,16 +1773,16 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{SpotlightLeftColumn.Container}},
 {{SpotlightLeftColumn.Glassy}} {
     position: static !important;
-    transform-style: flat !important;
-    box-sizing: border-box !important;
+    transform-style: flat;
+    box-sizing: border-box;
     display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center !important;
-    align-items: center !important;
-    align-content: flex-start !important;
-    column-gap: 12px !important;
-    row-gap: 0 !important;
+    align-items: center;
+    align-content: flex-start;
+    column-gap: 12px;
+    row-gap: 0;
     padding: 16px 20px 0 !important;
 }
 
@@ -1796,7 +1796,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 {{SpotlightLeftColumn.Container}} {{SpotlightLeftColumn.ColumnContainer}},
 {{SpotlightLeftColumn.Glassy}} {{SpotlightLeftColumn.ColumnContainer}} {
-    order: 5 !important;
+    order: 5;
     background: transparent !important;
 }
 
@@ -1829,7 +1829,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 {{PlayBarGameName.InPage}} {{PlayBarGameName.InnerContainer}} > {{PlayBarGameName.Row}}:first-child {
-    order: 1 !important;
+    order: 1;
     flex: 0 0 100% !important;
     width: 100% !important;
     margin: 0 0 8px 0 !important;
@@ -1853,7 +1853,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     left: 16px !important;
     z-index: 32 !important;
     margin: 0 !important;
-    align-items: flex-start !important;
+    align-items: flex-start;
 }
 
 {{PlayBarGameName.InPage}} {{PlayBarGameName.RightControls}} {{PlayBarGameName.AppButtonsContainer}} {
@@ -1865,14 +1865,14 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{PlayBarGameName.InPage}} {{PlayBarGameName.StatusAndStats}} {
     position: relative;
     z-index: 3;
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     flex: 0 1 auto !important;
     width: auto !important;
     max-width: 100%;
     height: auto !important;
     min-height: 46px;
     max-height: none !important;
-    align-items: center !important;
+    align-items: center;
     overflow: visible !important;
     margin: 0 !important;
     padding: 5px clamp(14px, 1.6vw, 22px) !important;
@@ -1891,17 +1891,17 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     height: auto !important;
     min-height: 34px;
     justify-content: center !important;
-    align-items: center !important;
-    gap: 0 !important;
+    align-items: center;
+    gap: 0;
     margin: 0 !important;
     padding: 0 !important;
 }
 
 {{PlayBarGameName.InPage}} {{PlayBarGameName.GameStatsSection}} {
     justify-content: center !important;
-    align-items: center !important;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 6px clamp(12px, 1.8vw, 24px) !important;
+    gap: 6px clamp(12px, 1.8vw, 24px);
     margin: 0 !important;
     padding: 0 !important;
 }
@@ -1916,7 +1916,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{PlayBarGameName.InPage}} {{PlayBarGameName.StatusAndStats}} {{PlayBarGameName.GameStat}} {
     padding: 2px !important;
     margin-inline: 0 !important;
-    align-items: center !important;
+    align-items: center;
 }
 
 {{PlayBarGameName.InPage}} {{PlayBarGameName.StatusAndStats}} {{PlayBarGameName.GameStatIcon}},
@@ -1925,8 +1925,8 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     height: 22px !important;
     margin: 0 3px 0 0 !important;
     display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    align-items: center;
+    justify-content: center;
 }
 
 {{PlayBarGameName.InPage}} {{PlayBarGameName.StatusAndStats}} {{PlayBarGameName.PlaytimeIcon}} svg,
@@ -1943,7 +1943,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: 999px !important;
     padding: 1px 8px !important;
     color: rgba(255, 255, 255, 0.90) !important;
-    transition: background-color 0.14s ease !important;
+    transition: background-color 0.14s ease;
 }
 
 {{PlayBarGameName.InPage}} {{PlayBarGameName.StatusAndStats}} {{PlayBarGameName.ClickablePlayBarItem}}:hover {
@@ -1953,18 +1953,18 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 /* Family Library row: compact glass pill sharing Row 2 with LinksSection when room permits */
 {{PlayBarGameName.InPage}} {{PlayBarGameName.SharedLibrary}} {
-    order: 2 !important;
+    order: 2;
     position: relative;
     z-index: 3;
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     flex: 0 1 auto !important;
     width: fit-content !important;
     max-width: 100%;
     min-height: 36px !important;
     flex-wrap: wrap;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 4px 10px !important;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 10px;
     margin: 0 0 8px 0 !important;
     padding: 5px clamp(12px, 1.4vw, 18px) !important;
     border-radius: 22px;
@@ -1996,8 +1996,8 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     --lm-cta-glow: rgba(142, 212, 255, 0.18);
     --lm-cta-rim-tint: rgba(186, 230, 255, 0.34);
     position: relative !important;
-    isolation: isolate !important;
-    box-sizing: border-box !important;
+    isolation: isolate;
+    box-sizing: border-box;
     height: auto !important;
     border-radius: 999px !important;
     overflow: hidden !important;
@@ -2015,17 +2015,17 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
         inset 0 0 16px var(--lm-cta-glow),
         0 10px 24px -4px rgba(0, 0, 0, 0.38),
         0 3px 8px rgba(0, 0, 0, 0.22) !important;
-    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.16s ease, box-shadow 0.16s ease !important;
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.16s ease, box-shadow 0.16s ease;
 }
 
 {{PlayButtonContainer.PlayButtonContainer}}::after {
-    content: "" !important;
+    content: "";
     position: absolute !important;
-    inset: 0 !important;
-    padding: 1px !important;
+    inset: 0;
+    padding: 1px;
     border-radius: inherit !important;
-    pointer-events: none !important;
-    z-index: 2 !important;
+    pointer-events: none;
+    z-index: 2;
     background: conic-gradient(
         from 0deg at 50% 50%,
         rgba(255, 255, 255, 0.38) 0deg,
@@ -2037,9 +2037,9 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
         rgba(255, 255, 255, 0.42) 320deg,
         rgba(255, 255, 255, 0.38) 360deg
     ) !important;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
-    -webkit-mask-composite: xor !important;
-    mask-composite: exclude !important;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
 }
 
 {{PlayButtonContainer.PlayButtonContainer}}:hover {
@@ -2127,27 +2127,27 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 {{PlayButtonContainer.StreamingSelector}} {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     width: 34px !important;
     min-width: 34px !important;
     margin: 0 !important;
     padding: 0 3px 0 0 !important;
     height: 46px !important;
     display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    align-items: center;
+    justify-content: center;
     border-radius: 0 999px 999px 0 !important;
     border-left: none !important;
 }
 
 {{PlayButtonContainer.StreamingSelector}}::before {
-    content: "" !important;
+    content: "";
     position: absolute !important;
-    left: 0 !important;
-    top: 22% !important;
-    bottom: 22% !important;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
     width: 1px !important;
-    pointer-events: none !important;
+    pointer-events: none;
     background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.28) 30%, rgba(255, 255, 255, 0.28) 70%, transparent) !important;
 }
 
@@ -2186,8 +2186,8 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 /* Action icon buttons grouped inside a floating glass capsule */
 {{PlayBarGameName.AppButtonsContainer}} {
     padding: 4px !important;
-    gap: 2px !important;
-    align-items: center !important;
+    gap: 2px;
+    align-items: center;
     border-radius: 999px !important;
     background: var(--lm-panel) !important;
     border: 1px solid var(--lm-border-strong) !important;
@@ -2214,7 +2214,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 /* Expandable game info drawer */
 {{AppGameInfoContainer}} {
-    order: 4 !important;
+    order: 4;
     background-color: transparent !important;
 }
 
@@ -2230,7 +2230,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 /* Adaptive glass links pill (Store / DLC / Community / Discussions / Guides / Support):
    shares Row 2 next to SharedLibrary when both fit, wrapping cleanly when narrow. */
 {{LinksSection.LinksSection}} {
-    order: 3 !important;
+    order: 3;
     flex: 0 1 auto !important;
     width: fit-content !important;
     max-width: 100% !important;
@@ -2259,9 +2259,9 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     display: flex !important;
     flex-wrap: wrap;
     justify-content: center !important;
-    align-items: center !important;
-    gap: 2px 6px !important;
-    box-sizing: border-box !important;
+    align-items: center;
+    gap: 2px 6px;
+    box-sizing: border-box;
     width: fit-content !important;
     max-width: 100% !important;
     height: auto !important;
@@ -2301,7 +2301,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: 999px !important;
     color: var(--lm-text) !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    transition: background-color 0.15s ease, color 0.15s ease !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 {{LinksSection.Link}}:hover {
@@ -2330,7 +2330,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: var(--lm-r-sm) !important;
     background: var(--lm-panel-soft) !important;
     border: 1px solid var(--lm-border) !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 {{WriteReviewContainer.OptionButton}}:hover,
@@ -2360,14 +2360,14 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{SpotlightSimpleTextBox.SpotlightDLC}},
 {{Rollup.Rollup}} {{Rollup.Contents}},
 {{FramerateReportingBanner.FramerateReportingBanner}} {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     border-radius: var(--lm-r) !important;
     background: var(--lm-panel) !important;
     background-image: none !important;
     border: 1px solid var(--lm-border) !important;
     border-image: none !important;
     box-shadow: var(--lm-sheen) !important;
-    transition: background-color 0.16s ease, border-color 0.16s ease !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 /* Clip banner/image partner cards to rounded corners, but leave .EventBody overflow
@@ -2456,7 +2456,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     background: var(--lm-panel) !important;
     border: 1px solid var(--lm-border) !important;
     box-shadow: var(--lm-sheen) !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 {{PostTextEntry.PostTextEntryArea}}:focus {
@@ -2471,7 +2471,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     background: var(--lm-panel) !important;
     border: 1px solid var(--lm-border) !important;
     box-shadow: var(--lm-sheen) !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 {{PostTextEntry.PostButton}}:hover,
@@ -2654,7 +2654,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     top: 18px !important;
     right: 22px !important;
     z-index: 30 !important;
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     width: 34px !important;
     height: 34px !important;
     padding: 9px !important;
@@ -2666,7 +2666,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     background: var(--lm-panel-strong) !important;
     border: 1px solid var(--lm-border-strong) !important;
     box-shadow: var(--lm-shadow), var(--lm-sheen) !important;
-    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
 }
 
 {{LeftListSizableContainer.AchievementsOverlayContainer}} {{LeftListSizableContainer.CloseButton}}:hover {
@@ -2687,7 +2687,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 /* Centered editorial scroll column with bottom clearance for floating capsules */
 {{AchievementList.AchievementsPage}} {{OverlayPinned.DesktopPanel}} {
     padding: 28px clamp(20px, 4vw, 48px) calc(var(--lm-bar-space) + 24px) !important;
-    gap: 16px !important;
+    gap: 16px;
     box-sizing: border-box;
 }
 
@@ -2742,7 +2742,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     background-color: var(--lm-panel-soft) !important;
     border-radius: var(--lm-r-sm) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border) !important;
-    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 {{AchievementList.AchievementsPage}} {{ControlBox.ControlBox}}{{ControlBox.Hoverable}}:hover {
@@ -2773,7 +2773,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: var(--lm-r-sm) !important;
     background-color: var(--lm-panel-soft) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border) !important;
-    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}:hover {
