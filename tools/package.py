@@ -78,10 +78,8 @@ def main():
         z.writestr("安装说明.txt", NOTES.format(version=version).replace("\n", "\r\n").encode("utf-8-sig"))
     digest = hashlib.sha256(open(out, "rb").read()).hexdigest()
     sha_path = out[:-len(".zip")] + ".sha256"
-    with open(sha_path, "w", encoding="ascii", newline="
-") as f:
-        f.write(f"{digest}  {os.path.basename(out)}
-")
+    with open(sha_path, "w", encoding="ascii", newline="\n") as f:
+        f.write(f"{digest}  {os.path.basename(out)}\n")
     print(f"packaged {out} ({os.path.getsize(out) // 1024} KB)")
     print(f"sha256   {digest}")
 
