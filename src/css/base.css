@@ -197,9 +197,9 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     min-width: 176px !important;
     padding: 6px !important;
     display: flex !important;
-    flex-direction: column !important;
-    gap: 2px !important;
-    box-sizing: border-box !important;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
 }
 
 /* Hide redundant multi-line subtitles under Invisible / Offline / Do Not Disturb */
@@ -212,7 +212,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
 .currentUserContextMenu .contextMenuSectionContent {
     display: flex !important;
     flex-direction: column !important;
-    gap: 2px !important;
+    gap: 2px;
     padding: 0 0 5px 0 !important;
     margin: 0 0 3px 0 !important;
     border-bottom: 1px solid var(--lm-border) !important;
@@ -221,8 +221,8 @@ html.friendsui-container {{contextMenu.contextMenu}} {
 .currentUserContextMenu {{contextMenu.contextMenuItem}} {
     position: relative !important;
     display: flex !important;
-    align-items: center !important;
-    gap: 9px !important;
+    align-items: center;
+    gap: 9px;
     min-height: 32px !important;
     height: 32px !important;
     padding: 0 28px 0 10px !important;
@@ -232,8 +232,8 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     font-weight: 500 !important;
     line-height: 1 !important;
     color: var(--lm-text) !important;
-    white-space: nowrap !important;
-    box-sizing: border-box !important;
+    white-space: nowrap;
+    box-sizing: border-box;
     transition: background-color 0.12s ease, color 0.12s ease !important;
 }
 
@@ -318,7 +318,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     padding: 0 !important;
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 8px;
 }
 
 .currentUserContextMenu .DNDCheckBox .DialogCheckbox {
@@ -432,7 +432,7 @@ html {{DialogDropDownMenu_Item.DialogDropDownMenu_Item}} {
     border-bottom: none !important;
     border-radius: var(--lm-r-sm) !important;
     color: var(--lm-text) !important;
-    transition: background-color 0.12s ease, color 0.12s ease !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 /* Shelf collection dropdown puts OptionsRule directly on the item below a group break */
@@ -514,7 +514,7 @@ html.MillenniumWindow_MainSteamWindow {{ListBox.ListBox}} {
     border-radius: var(--lm-r-sm) !important;
     box-shadow: var(--lm-shadow), var(--lm-sheen) !important;
     color: var(--lm-text) !important;
-    text-shadow: none !important;
+    text-shadow: none;
 }
 
 html.MillenniumWindow_MainSteamWindow {{TextToolTip.TextToolTip}},
@@ -832,7 +832,7 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     border: 1px solid var(--lm-border) !important;
     border-radius: var(--lm-r-sm) !important;
     box-shadow: var(--lm-sheen) !important;
-    transition: background-color 0.14s ease, border-color 0.14s ease !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 {{FolderSelector.FolderOption}}:hover {
