@@ -180,7 +180,6 @@ html.friendsui-container body::before {
     font-weight: 600 !important;
     letter-spacing: -0.015em;
     line-height: 1.2 !important;
-    color: #fff !important;
     -webkit-app-region: no-drag !important;
 }
 
@@ -1748,7 +1747,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     font-size: 12.5px !important;
     font-weight: 500 !important;
     line-height: 15px !important;
-    color: var(--lm-text) !important;
+    color: inherit !important;   /* the status color Steam puts on .friend */
 }
 
 .chatTabSetContainer .ChatTab .richPresenceContainer {
@@ -1767,7 +1766,6 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 }
 
 .chatTabSetContainer .ChatTab.Active .playerName {
-    color: #fff !important;
     font-weight: 600 !important;
 }
 
@@ -1962,15 +1960,11 @@ html.ChatPopup .chatDialogs {
     height: 100% !important;
 }
 
+/* status colors (SpeakerName_Online, _InGame, ...) come from Steam */
 .chatHistory .ChatSpeaker .speakerName {
     font-size: 13.5px !important;
     font-weight: 600 !important;
     line-height: 1.25 !important;
-    color: #fff !important;
-}
-
-.chatHistory .ChatSpeaker.isCurrentUser .speakerName {
-    color: color-mix(in srgb, var(--lm-a) 84%, #fff) !important;
 }
 
 .chatHistory .ChatSpeaker .playerNickname {
@@ -1988,16 +1982,49 @@ html.ChatPopup .chatDialogs {
 /* message lines aligned under the sender's name */
 .chatHistory .msg.MsgWithAddons {
     margin: 1px 6px !important;
-    padding: 3px 10px 3px 45px !important;
-    border-radius: 7px !important;
+    padding: 2px 10px 2px 45px !important;
     font-size: 13.5px !important;
     line-height: 1.52 !important;
     color: rgba(241, 245, 249, 0.94) !important;
-    transition: background-color 0.12s ease !important;
 }
 
+/* each message in a glass bubble as wide as its text; the corner toward the
+   avatar is tighter. Mine take the accent color. */
+.chatHistory .msg .msgText {
+    display: inline-block !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 4px 11px;
+    border-radius: 4px calc(var(--lm-r) * 0.8) calc(var(--lm-r) * 0.8) calc(var(--lm-r) * 0.8);
+    background: var(--lm-panel-strong);
+    border: 1px solid var(--lm-border);
+    box-shadow: var(--lm-sheen);
+    backdrop-filter: blur(2px);
+    overflow-wrap: anywhere;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.chatHistory .msg.isCurrentUser .msgText {
+    background: color-mix(in srgb, var(--lm-a) 24%, var(--lm-panel-strong));
+    border-color: color-mix(in srgb, var(--lm-a) 32%, transparent);
+}
+
+/* hover lights the bubble's edge instead of Steam's solid row background */
 .chatHistory .msg.MsgWithAddons:hover {
-    background: rgba(255, 255, 255, 0.055) !important;
+    background: none !important;
+}
+
+.chatHistory .msg.MsgWithAddons:hover .msgText {
+    border-color: var(--lm-border-strong);
+}
+
+/* images, link previews and invites keep their own cards */
+.chatHistory .msg .msgText:has(.BBCodeImageWrapper, .chatImageFull, .OpenGraphMessageURL, .InviteLinkContainer, video) {
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
 }
 
 .chatHistory .msg .msgText a {
