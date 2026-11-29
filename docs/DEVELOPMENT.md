@@ -128,9 +128,9 @@ tools/                           构建、打包、调试和测试脚本
 
 ## 配套插件 lumina-extended
 
-- 后端是 Lua：读 Steam 的 `libraryfolders.vdf` 找到所有 `steamapps/workshop/content/431960`（以及 Wallpaper Engine 的 `projects/myprojects`），提供 `Status`、`List`、`SetStill`、`PatchAcrylic`。主题通过 `Millennium.callServerMethod` 调用（主窗口里它在 `window.opener`，也就是 SharedJSContext 上）。
-- 文件由后端用 Windows API 隐藏启动的 `backend/server.ps1`（PowerShell `HttpListener`）提供：只监听 `localhost`，网址必须带 128 位随机令牌，只允许访问壁纸库目录和共享目录内的文件，支持 Range；插件进程退出时它也退出。
-- 商店、社区是另一个网站，读不到客户端的 IndexedDB。主窗口每次换背景静态图时，通过 `SetStill` 把它交给插件，存在临时文件夹的 `lumina-extended-share`（文件服务的最后一个根目录）；网页从 `Status().still` 取地址，作为模糊加深的背景（至少 12px，只在壁纸模式下）。
+- 后端是 Lua：读 Steam 的 `libraryfolders.vdf` 找到所有 `steamapps/workshop/content/431960`（以及 Wallpaper Engine 的 `projects/myprojects`），提供 `Status`、`List`、`SetStill`、`Still`、`PatchAcrylic`。`List` 按目录缓存解析过的 `project.json`，新增的目录在下次列出时解析。主题通过 `Millennium.callServerMethod` 调用（主窗口里它在 `window.opener`，也就是 SharedJSContext 上）。
+- 文件由后端用 Windows API 隐藏启动的 `backend/server.ps1`（PowerShell `HttpListener`）提供，第一次调用 `Status` 时才启动（只有 WE 壁纸库用得到），没有壁纸库就不启动：只监听 `localhost`，网址必须带 128 位随机令牌，只允许访问壁纸库目录内的文件，支持 Range；插件进程退出时它也退出。
+- 商店、社区是另一个网站，读不到客户端的 IndexedDB。主窗口每次换背景静态图时，通过 `SetStill` 把 base64 的 JPEG 交给插件，存在内存里；网页调用 `Still({ have })` 取图（版本没变时不重发数据），以 data URL 作为模糊加深的背景（至少 12px，只在壁纸模式下）。文件服务的令牌不会出现在网页里。旧版插件没有 `Still`，网页退回读 `Status().still`。
 
 ### 桌面亚克力
 

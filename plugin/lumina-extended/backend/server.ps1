@@ -2,7 +2,7 @@
   lumina-extended file server, started hidden by main.lua.
   GET http://localhost:<port>/<token>/<root index>/<path>
   Token required; paths must stay inside the roots; Range supported (open
-  ranges answered in 8 MB chunks); CORS open; exits with its parent process.
+  ranges answered in 32 MB chunks); CORS open; exits with its parent process.
 #>
 param(
     [int]$Port,

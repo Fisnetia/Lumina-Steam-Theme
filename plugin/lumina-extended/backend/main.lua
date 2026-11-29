@@ -1,12 +1,15 @@
 --[[
   lumina-extended: companion plugin for the Lumina theme.
-  - Lists the Wallpaper Engine library and serves its files through server.ps1
-  - Shares a backdrop still for Store / Community web pages
+  - Lists the Wallpaper Engine library and serves its files through server.ps1,
+    started on the first Status() call (only the library needs it)
+  - Shares a backdrop still for Store / Community web pages, kept in memory
   - Applies Windows DWM desktop acrylic to Steam windows in Acrylic backdrop mode
 
-  Status() -> { base = "http://localhost:<port>/<token>/" } | { starting = true } | { error }
+  Status() -> { base = "http://localhost:<port>/<token>/", hasLibrary } | { starting = true } | { error }
   List()   -> [ { id = "<root>/<folder>", title, type, file, preview } ]
   SetStill({ data = <base64 JPEG> }) -> { ok }
+  Still({ have = <version> }) -> { version, data = <base64 JPEG> }; data is left
+    out when the caller already has this version; version is nil before any still
   PatchAcrylic({ enabled = <bool?> }) -> { ok, enabled, patched }
   AcrylicState() -> { enabled }: the last state PatchAcrylic was asked for
 ]]
@@ -63,8 +66,6 @@ int WideCharToMultiByte(uint32_t cp, uint32_t flags, const uint16_t *w, int wn, 
 int TerminateProcess(void *h, uint32_t code);
 int CloseHandle(void *h);
 uint32_t GetCurrentProcessId(void);
-int CreateDirectoryW(const uint16_t *path, void *sa);
-int MoveFileExW(const uint16_t *src, const uint16_t *dst, uint32_t flags);
 void *CreateToolhelp32Snapshot(uint32_t flags, uint32_t pid);
 int Process32FirstW(void *snap, LMWE_PROCESSENTRY32W *entry);
 int Process32NextW(void *snap, LMWE_PROCESSENTRY32W *entry);
@@ -90,7 +91,6 @@ local has_dwma = dwmapi ~= nil and pcall(function() return dwmapi.DwmSetWindowAt
 local has_dwm_ext = dwmapi ~= nil and pcall(function() return dwmapi.DwmExtendFrameIntoClientArea end)
 
 local CREATE_NO_WINDOW = 0x08000000
-local MOVEFILE_REPLACE_EXISTING = 0x1
 local TH32CS_SNAPPROCESS = 0x00000002
 local INVALID_HANDLE = ffi.cast("void*", ffi.cast("intptr_t", -1))
 local WCA_ACCENT_POLICY = 19
@@ -179,46 +179,21 @@ local function find_roots()
     logger:info("[lumina-extended] library roots: " .. table.concat(roots, " | "))
 end
 
-local B64 = {}
-for i = 1, 64 do B64[("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"):byte(i)] = i - 1 end
+-- file server for the library, started when first asked for
 
-local function unbase64(s)
-    local out, n, acc, bits = {}, 0, 0, 0
-    for i = 1, #s do
-        local v = B64[s:byte(i)]
-        if v then
-            acc = bit.bor(bit.lshift(acc, 6), v)
-            bits = bits + 6
-            if bits >= 8 then
-                bits = bits - 8
-                n = n + 1
-                out[n] = string.char(bit.band(bit.rshift(acc, bits), 0xFF))
-                acc = bit.band(acc, bit.lshift(1, bits) - 1)
-            end
-        end
-    end
-    return table.concat(out)
-end
-
--- file server; its last root is the share folder (the backdrop still)
-
-local SHARE = (os.getenv("TEMP") or "C:\\Windows\\Temp") .. "\\lumina-extended-share"
-local still = { version = nil }
-local server = { process = nil, port_file = nil, token = nil, base = nil }
+local still = { version = nil, data = nil }
+local server = { process = nil, port_file = nil, token = nil, base = nil, tried = false }
 
 local function start_server()
+    server.tried = true
     server.token = random_hex(16)
-    kernel32.CreateDirectoryW(wide(SHARE), nil)
     server.port_file = (os.getenv("TEMP") or "C:\\Windows\\Temp") .. "\\lumina-extended-" .. server.token .. ".port"
     local script = plugin_dir() .. "\\server.ps1"
     local port = 47000 + (tonumber(server.token:sub(1, 4), 16) % 2000)
-    local all_roots = {}
-    for _, r in ipairs(roots) do all_roots[#all_roots + 1] = r end
-    all_roots[#all_roots + 1] = SHARE
     local cmd = string.format(
         'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "%s" ' ..
         '-Port %d -Token %s -Roots "%s" -ParentPid %d -PortFile "%s"',
-        script, port, server.token, table.concat(all_roots, "|"), kernel32.GetCurrentProcessId(), server.port_file)
+        script, port, server.token, table.concat(roots, "|"), kernel32.GetCurrentProcessId(), server.port_file)
     local si = ffi.new("LMWE_STARTUPINFOW")
     si.cb = ffi.sizeof(si)
     local pi = ffi.new("LMWE_PROCESS_INFORMATION")
@@ -243,15 +218,20 @@ end
 -- methods
 
 function Status()
+    if #roots == 0 then
+        return json.encode({ error = "no Wallpaper Engine library", hasLibrary = false })
+    end
+    if not server.tried then
+        local ok, err = pcall(start_server)
+        if not ok then logger:error("[lumina-extended] " .. tostring(err)) end
+    end
     if not server.base and server.port_file then
         local port = read_file(server.port_file)
         port = port and tonumber(port:match("%d+"))
         if port then server.base = string.format("http://localhost:%d/%s/", port, server.token) end
     end
     if server.base then
-        local out = { base = server.base, hasLibrary = #roots > 0 }
-        if still.version then out.still = string.format("%s%d/still.jpg?v=%s", server.base, #roots, still.version) end
-        return json.encode(out)
+        return json.encode({ base = server.base, hasLibrary = true })
     end
     if server.process == nil then
         return json.encode({ error = "file server failed to start" })
@@ -264,18 +244,37 @@ function SetStill(args)
     if type(data) ~= "string" or #data == 0 or #data > 8 * 1024 * 1024 then
         return json.encode({ error = "no image" })
     end
-    local tmp = SHARE .. "\\still.tmp"
-    local dst = SHARE .. "\\still.jpg"
-    local f = io.open(tmp, "wb")
-    if not f then return json.encode({ error = "cannot write" }) end
-    f:write(unbase64(data))
-    f:close()
-    if kernel32.MoveFileExW(wide(tmp), wide(dst), MOVEFILE_REPLACE_EXISTING) == 0 then
-        os.remove(tmp)
-        return json.encode({ error = "cannot write" })
-    end
+    still.data = data
     still.version = tostring(os.time()) .. random_hex(2)
     return json.encode({ ok = true })
+end
+
+function Still(args)
+    local have = type(args) == "table" and args.have or args   -- the value itself when passed alone
+    if not still.version or have == still.version then
+        return json.encode({ version = still.version })
+    end
+    return json.encode({ version = still.version, data = still.data })
+end
+
+-- parsed project.json per item folder; folders added later are parsed when listed
+local projects = {}
+
+local function read_project(dir)
+    local cached = projects[dir]
+    if cached ~= nil then return cached end
+    local ok, p = pcall(json.decode, read_file(dir .. "\\project.json") or "")
+    local item = false
+    if ok and type(p) == "table" then
+        item = {
+            title = type(p.title) == "string" and p.title or nil,
+            type = type(p.type) == "string" and p.type:lower() or "",
+            file = type(p.file) == "string" and p.file or "",
+            preview = type(p.preview) == "string" and p.preview or "",
+        }
+    end
+    projects[dir] = item
+    return item
 end
 
 function List()
@@ -285,15 +284,12 @@ function List()
         local entries = fs.list(root) or {}
         for _, e in ipairs(entries) do
             if e.is_directory then
-                local raw = read_file(e.path .. "\\project.json")
-                local ok, p = pcall(json.decode, raw or "")
-                if ok and type(p) == "table" then
+                local p = read_project(e.path)
+                if p then
                     items[#items + 1] = {
                         id = tostring(ri - 1) .. "/" .. e.name,
-                        title = type(p.title) == "string" and p.title or e.name,
-                        type = type(p.type) == "string" and p.type:lower() or "",
-                        file = type(p.file) == "string" and p.file or "",
-                        preview = type(p.preview) == "string" and p.preview or "",
+                        title = p.title or e.name,
+                        type = p.type, file = p.file, preview = p.preview,
                     }
                 end
             end
@@ -524,10 +520,7 @@ end
 -- lifecycle
 
 local function on_load()
-    local ok, err = pcall(function()
-        find_roots()
-        start_server()
-    end)
+    local ok, err = pcall(find_roots)
     if not ok then logger:error("[lumina-extended] " .. tostring(err)) end
     millennium.ready()
 end
