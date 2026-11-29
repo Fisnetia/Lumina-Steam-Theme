@@ -13,7 +13,7 @@
     },
     {
       "MatchRegexString": ".*",
-      "TargetJs": "js/aurora.js"
+      "TargetJs": "js/backdrop-gl.js"
     },
     {
       "MatchRegexString": ".*",

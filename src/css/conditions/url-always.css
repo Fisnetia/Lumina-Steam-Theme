@@ -19,10 +19,8 @@ html {{ForceOpaqueBackground.BrowserWrapper}}[style*="none"] {{ForceOpaqueBackgr
     display: none !important;
 }
 
-/* On Steam pages the hidden browser's address is a data: URI, so Steam leaves
-   the globe icon's tooltip at its default "#Browser_Loading" string; ignore
-   pointer events on the icon and hide any already-open tooltip popover so
-   switching tabs cannot leave it stuck on screen. */
+/* On Steam pages the globe icon's tooltip would read "#Browser_Loading": the
+   icon ignores the pointer, and a tooltip already open is hidden. */
 html {{ForceOpaqueBackground.BrowserWrapper}}[style*="none"] {{ForceOpaqueBackground.StatusIcon}}{{ForceOpaqueBackground.LockIcon}} {
     pointer-events: none !important;
 }

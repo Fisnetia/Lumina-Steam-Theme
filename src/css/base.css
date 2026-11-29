@@ -67,8 +67,8 @@ html{{contextMenu.ContextMenuPopup}} body,
     background: transparent !important;
 }
 
-/* The window is exactly the box's size: outline with an inset shadow, not a border.
-   Keep vertical scrolling enabled so long context menus still scroll when constrained. */
+/* The window is exactly the box's size: outline with an inset shadow, not a
+   border. Long menus scroll. */
 {{contextMenu.contextMenu}} {
     box-sizing: border-box;
     background: var(--lm-menu-bg) !important;
@@ -142,7 +142,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     pointer-events: none;
 }
 
-/* ---- Friends online-status switcher menu (.currentUserContextMenu) ---- */
+/* ---- Friends status menu (.currentUserContextMenu) ---- */
 
 @keyframes lm-status-menu-open {
     from {
@@ -177,14 +177,14 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     }
 }
 
-/* Keep outer menu untransformed so Steam's PositionPopupWindow measures exact 100% width & height */
+/* no transform on the menu: Steam sizes its window from it */
 {{contextMenu.contextMenu}}:has(.currentUserContextMenu) {
     min-width: 176px !important;
     border-radius: 11px !important;
     box-sizing: border-box !important;
 }
 
-/* Keyed strictly on Steam's .ready (clip-path only, no transform scale/shift; no !important so menu-anim.js can restart) */
+/* open animation on .ready: clip-path only, without !important so js/menu-anim.js can restart it */
 {{contextMenu.contextMenu}}.ready:has(.currentUserContextMenu) {
     animation: lm-status-menu-open 260ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
 }
@@ -202,13 +202,13 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     box-sizing: border-box;
 }
 
-/* Hide redundant multi-line subtitles under Invisible / Offline / Do Not Disturb */
+/* no descriptions under Invisible, Offline and Do Not Disturb */
 .currentUserContextMenu .persona_menu_descriptor,
 .currentUserContextMenu .persona_menu_dnd_descriptor {
     display: none !important;
 }
 
-/* Status section (Online / Away / Invisible / Offline) separated cleanly from utility actions */
+/* the statuses, set apart from the other items */
 .currentUserContextMenu .contextMenuSectionContent {
     display: flex !important;
     flex-direction: column !important;
@@ -237,7 +237,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     transition: background-color 0.12s ease, color 0.12s ease !important;
 }
 
-/* Pure-CSS cascade stagger keyed on .ready (no !important so menu-anim.js restart works cleanly) */
+/* items cascade in on .ready (no !important, for js/menu-anim.js) */
 {{contextMenu.contextMenu}}.ready .currentUserContextMenu {{contextMenu.contextMenuItem}} {
     animation: lm-status-row-in 210ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
 }
@@ -249,7 +249,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
 {{contextMenu.contextMenu}}.ready .currentUserContextMenu > {{contextMenu.contextMenuItem}}:nth-of-type(1) { animation-delay: 165ms; }
 {{contextMenu.contextMenu}}.ready .currentUserContextMenu > {{contextMenu.contextMenuItem}}:nth-of-type(2) { animation-delay: 195ms; }
 
-/* Flat vertical accent rail per status row matching Friends List left-rail language */
+/* status color as a rail on the left, as in the friends list */
 .currentUserContextMenu .contextMenuSectionContent > {{contextMenu.contextMenuItem}}::before {
     content: "";
     width: 3px;
@@ -276,7 +276,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     transform: scaleY(1.18);
 }
 
-/* Highlight active status row and render crisp right-aligned checkmark */
+/* the current status: highlighted, check mark on the right */
 .currentUserContextMenu {{contextMenu.contextMenuItem}}:has(.menuChecked) {
     background: rgba(255, 255, 255, 0.085) !important;
     color: #fff !important;
@@ -311,7 +311,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     background-color: rgba(226, 232, 240, 0.85) !important;
 }
 
-/* Clean flat Do Not Disturb checkbox row */
+/* Do Not Disturb checkbox row */
 .currentUserContextMenu .DNDCheckBox {
     width: 100% !important;
     margin: 0 !important;
@@ -358,7 +358,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     color: inherit !important;
 }
 
-/* Subtle pencil icon on Edit Profile Name row */
+/* pencil icon on Edit Profile Name */
 .currentUserContextMenu > {{contextMenu.contextMenuItem}}:last-child {
     padding-right: 12px !important;
 }
@@ -381,11 +381,10 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     }
 }
 
-/* dialog dropdowns (sorting, shelves, settings, properties).
-   Keep DialogMenuPosition as the scroll container so Steam's PositionMenu()
-   always reads the full content scrollHeight on componentDidUpdate (otherwise
-   moving overflow-y: auto to the child causes Steam to clear menuHeight).
-   Styling DialogMenuPosition itself keeps the outer box-shadow unclipped. */
+/* Dialog dropdowns (sorting, shelves, settings, properties).
+   DialogMenuPosition stays the scroll container: Steam's PositionMenu() sizes
+   the menu from its scrollHeight. It also carries the styling, so the shadow
+   isn't clipped. */
 html .DialogMenuPosition:has(> {{DialogDropDownMenu_Item.DialogDropDownMenu}}) {
     box-sizing: border-box;
     margin-top: 2px;
@@ -1289,7 +1288,7 @@ html.lm-morph-host .contextMenu {
     transition: opacity 160ms ease, visibility 0s linear 160ms;   /* geometry is animated by the script */
 }
 
-/* follows the Opacity slider (62% at its default 38%) */
+/* follows the Opacity slider, 24% above it */
 .lm-morph.lm-morph-inpage {
     z-index: 1000;
     background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 24%), 100%), transparent);

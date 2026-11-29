@@ -71,7 +71,7 @@ src/js/liquid-glass.js           液态玻璃的折射滤镜（游戏栏、菜�
 src/js/wallpaper.js              壁纸设置卡片、WE 预览图墙，各窗口的图片 / 视频 / Scene / 网页壁纸；设置行显隐；同步桌面亚克力
 src/js/i18n.js                   中文界面下的设置页文字
 src/js/root-has.js               把 Steam 的 :root:has() 颜色规则改成静态的 :root 规则（性能）
-src/js/aurora.js                 极光背景：WebGL 着色器，主窗口、好友、对话框和登录窗口
+src/js/backdrop-gl.js            WebGL 背景：极光（各窗口）、主窗口的 WebGL 壁纸和两块库面板的液态玻璃
 src/vendor/webwallgl/            Wallpaper Engine 场景渲染引擎（MIT，第三方，原样复制）
 plugin/lumina-extended/          可选配套插件：壁纸库列表、本机文件服务、共享背景静态图、桌面亚克力
 tools/                           构建、打包、调试和测试脚本
@@ -121,7 +121,7 @@ tools/                           构建、打包、调试和测试脚本
 
 ## 极光
 
-- `aurora.js` 用 WebGL 片元着色器画极光：深色夜空上几条光带，光带中线随低频噪声摆动，下沿亮、向上拖出竖直光丝并淡出，颜色从下沿过渡到紫色；主光带用强调色。
+- `backdrop-gl.js` 用 WebGL 片元着色器画极光：深色夜空上几条光带，光带中线随低频噪声摆动，下沿亮、向上拖出竖直光丝并淡出，颜色从下沿过渡到紫色；主光带用强调色。
 - 按窗口 1/4 的分辨率渲染再放大，最多 30 帧，窗口隐藏时暂停，系统要求减少动画时只画一帧。时间取系统时钟（`Date.now()`），各窗口显示同一时刻；着色器用 highp，时间值大了也不会量化。
 - 挂载位置：主窗口在外框里，登录窗口在 `LoginStaticBackground` 里，好友和对话框窗口在 `body` 里（`position: fixed`）；菜单弹窗跳过。Steam 的窗口共用一个渲染进程和它的 WebGL 上下文上限，上下文丢失时移除画布，退回样式表里的静态渐变。
 - 背景一动，液态玻璃面板的 SVG 折射就要每帧重算，开销与视频壁纸相近；亚克力材质下几乎没有额外开销。

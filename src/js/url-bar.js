@@ -163,10 +163,9 @@
         });
     };
 
-    // Workaround for Millennium #1000: patch_css_classes appends the readable key
-    // name to the @keyframes export, so Steam's onAnimationEnd check never matches
-    // and the "Copied!" toast replays on every route change. Re-dispatch once with
-    // the suffixed name if Steam did not clear the toast on its own.
+    // Millennium #1000: the renamed @keyframes never match Steam's onAnimationEnd
+    // check, so the "Copied!" toast would replay on every route change; the
+    // animationend is sent again with the renamed name.
     const CONFIRM = "{{FloatingConfirmation.FloatingConfirmation}}";
     const CONFIRM_ANIM = "{{FloatingConfirmation.FloatingConfirmationAnimation}}".replace(/^\./, "");
     document.addEventListener("animationend", (e) => {

@@ -70,7 +70,7 @@ html.lm-web body::before {
     display: block;
 }
 
-/* WebGL backdrop + liquid-glass pane compositor (js/aurora.js) */
+/* WebGL backdrop with the liquid glass panes (js/backdrop-gl.js) */
 .lm-aurora-layer {
     position: absolute;
     inset: 0;
@@ -80,10 +80,9 @@ html.lm-web body::before {
     pointer-events: none;
 }
 
-/* Keep video/scene layers underneath the opaque WebGL canvas without CSS blur
-   so decoding and mouse forwarding stay active while WebGL draws the backdrop.
-   Video stays 1x1 in the viewport so Chromium decodes at native resolution
-   without compositing a second full-screen video overlay behind WebGL. */
+/* While WebGL draws the backdrop, the video and scene layers stay under its
+   canvas, unblurred, so they keep decoding and getting mouse moves. The video
+   is 1x1: it still decodes at full size, without a second full-screen layer. */
 html.lm-gl-wall {{ForceOpaqueBackground.OuterFrame}}::before {
     visibility: hidden !important;
     filter: none !important;

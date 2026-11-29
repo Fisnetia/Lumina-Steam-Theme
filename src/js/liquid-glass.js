@@ -8,11 +8,12 @@
  * offset stays under half the bevel, so sampling never folds back on itself
  * (a fold shows as a seam inside the bevel). Red, green and blue are offset
  * by slightly different amounts, and a thin band at the rim is brightened,
- * which gives the edge a faint fringe coloured by the backdrop.
+ * which gives the edge a faint fringe colored by the backdrop.
  *
  * Panes: the game list, the in-page menu panel of js/morph-nav.js, the
  * bottom bar capsules and the title bar capsules. Each sets its ready class
- * on <html> once its filter exists.
+ * on <html> once its filter exists. The game list is left to js/backdrop-gl.js
+ * while it draws the panes in WebGL (html.lm-gl-panes).
  */
 (() => {
     if (window.__lmLiquid) return;
@@ -39,7 +40,7 @@
         return changed;
     };
 
-    const RIM = 4;     // width of the coloured rim, px
+    const RIM = 4;     // width of the colored rim, px
 
     // RG = displacement (128 is none), pointing inward near the rounded edge;
     // B = the rim band, strongest at the edge
@@ -81,7 +82,7 @@
     };
 
     // Dispersion: red, green and blue are displaced by decreasing amounts and
-    // added back together, which leaves a thin colour fringe at the rim. Red
+    // added back together, which leaves a thin color fringe at the rim. Red
     // takes the full scale, so no channel passes the monotonic limit. The
     // channels are added with alpha 1, then the sum takes the red pass's alpha.
     const SPREAD = 0.14;
@@ -103,7 +104,7 @@
             `<feComposite in="rgb" in2="dr" operator="in" result="body"/>`;
     };
 
-    // Coloured rim: within the band in the map's B channel, the refracted
+    // Colored rim: within the band in the map's B channel, the refracted
     // backdrop is saturated (2.2x), brightened (1.25x) and tinted slightly
     // blue in one combined color matrix.
     const rimLight =
@@ -191,8 +192,8 @@
                reach: 0.92, skip: () => html.classList.contains("lm-gl-panes") }),   // 46px at 50%
         pane({ selector: ".lm-morph.lm-morph-inpage", id: "lm-liquid-menu", ready: "lm-liquid-menu-ready",
                reach: 0.56 }),    // 28px at 50%
-        // bottom bar capsules (36px tall, 6 primitives over scrolling content)
-        // and title bar capsules (32px, full RGB dispersion)
+        // bottom bar capsules (36px tall; no dispersion, they sit over
+        // scrolling content) and title bar capsules (32px)
         ...[["{{BottomBarContainer.AddGameButton}}", "add", false],
             ["{{BottomBarContainer.DownloadStatus}}", "dl", false],
             ["{{BottomBarContainer.FriendsButton}}", "friends", false],

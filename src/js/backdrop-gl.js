@@ -1,5 +1,8 @@
 /*
- * WebGL backdrop and library-pane liquid-glass compositor.
+ * WebGL backdrop: the aurora, the wallpaper drawn in WebGL, and the liquid
+ * glass of the two library panes. They share one canvas and context, since
+ * the panes refract the backdrop drawn here and the windows share a limited
+ * number of WebGL contexts.
  *
  * Aurora mode (css/conditions/backdrop-aurora.css): draws drifting noise bands
  * behind the main window, friends list, dialogs and login window at 0.25x /
@@ -12,13 +15,13 @@
  *   light behind the left game list and right library pane.
  * - Wallpaper (picture, video, Wallpaper Engine scene; html.lm-gl-wall):
  *   uploads the media to WebGL, applies cover cropping, optional separable
- *   Gaussian blur (--lm-blur-px) and CSS-matched colour grading, and renders
+ *   Gaussian blur (--lm-blur-px) and CSS-matched color grading, and renders
  *   the same full-resolution liquid-glass panes. Web wallpapers, animated GIFs
  *   and Desktop Acrylic fall back to the DOM + SVG pipeline automatically.
  */
 (() => {
-    if (window.__lmAurora) return;
-    window.__lmAurora = true;
+    if (window.__lmBackdropGL) return;
+    window.__lmBackdropGL = true;
 
     const html = document.documentElement;
     const isMain = html.classList.contains("MillenniumWindow_MainSteamWindow");
@@ -64,7 +67,7 @@ float fbm(vec2 p) {
 }
 
 // One curtain: a bright lower edge, vertical rays rising from it and fading,
-// brightness varying along it; its colour turns toward c2 higher up.
+// brightness varying along it; its color turns toward c2 higher up.
 vec3 band(vec2 uv, float aspect, float seed, float height, float tilt, vec3 color) {
     float x = uv.x * aspect;
     float sway = fbm(vec2(x * 0.55 + seed, t * 0.08 + seed * 4.0));
@@ -149,7 +152,7 @@ void main() {
 
     // Full-resolution composite pass matching the SVG liquid-glass filter:
     // analytic rounded-rect SDF, t^2 inward bevel refraction, 3-channel RGB
-    // dispersion (SPREAD = 0.14), 4 px coloured rim and liquid-tone grading.
+    // dispersion (SPREAD = 0.14), 4 px colored rim and liquid-tone grading.
     const PANE_FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -230,7 +233,7 @@ vec3 applyPane(vec3 base, vec2 pos, vec2 uv, vec4 rect, vec4 meta) {
         body = uHasPaneTex > 0.5 ? texture2D(uPaneTex, clamp(uv, 0.001, 0.999)).rgb : base;
     }
 
-    // 4 px coloured rim band
+    // 4 px colored rim band
     float k = inside < 4.0 ? 1.0 - clamp(inside, 0.0, 4.0) / 4.0 : 0.0;
     float rimA = k * k;
     if (rimA > 0.0) {
@@ -253,7 +256,7 @@ void main() {
     gl_FragColor = vec4(col, 1.0);
 }`;
 
-    // the accent colour (#rgb, #rrggbb or rgb()) as rgb 0-1
+    // the accent color (#rgb, #rrggbb or rgb()) as rgb 0-1
     const parse = (v) => {
         let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
         if (m) {
@@ -686,8 +689,8 @@ void main() {
             paneObs.observe(canvas);
         }
         ensurePanes();
-        // Direct-child / style observers matching bottom-bar.js so 0-fps static
-        // picture mode updates immediately on Store / Library / Downloads switches.
+        // page switches (Store, Library, Downloads) are seen at once, as in
+        // js/bottom-bar.js: a still picture draws no frames that would notice them
         if (!navObs) navObs = new MutationObserver(() => { ensurePanes(); scheduleComposite(); });
         const frame = document.querySelector(CONTENT_FRAME);
         if (frame !== watchedFrame) {

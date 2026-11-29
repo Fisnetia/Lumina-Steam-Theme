@@ -1,6 +1,6 @@
-/* Lumina: modern flat-glass Friends List & Chat redesign (high density, zero layout jitter). */
+/* Lumina: friends list and chat windows. */
 
-/* ---- Backdrop & base typography ---- */
+/* ---- Backdrop and text ---- */
 
 html.friendsui-container,
 html.friendsui-container body {
@@ -36,7 +36,7 @@ html.friendsui-container body::before {
     background: transparent !important;
 }
 
-/* ---- Integrated Header & Clean Profile Strip ---- */
+/* ---- Header and profile strip ---- */
 
 .friendListHeaderContainer {
     min-height: 0 !important;
@@ -46,7 +46,7 @@ html.friendsui-container body::before {
     box-shadow: var(--lm-sheen) !important;
 }
 
-/* Keep native drag title-area spanning the entire top profile strip */
+/* the whole profile strip stays a window drag area */
 .friendListHeaderContainer .chatTitleBar {
     height: 61px !important;
 }
@@ -118,7 +118,7 @@ html.friendsui-container body::before {
     transform: none !important;
 }
 
-/* Remove native 1px border & extra ring so animated Steam avatar frames sit cleanly with zero ghost outline */
+/* no border or ring around the avatar, so animated avatar frames fit it */
 .currentUserContainer .currentUserAvatar img.avatar {
     width: 42px !important;
     height: 42px !important;
@@ -221,7 +221,7 @@ html.friendsui-container body::before {
     min-width: 0;
 }
 
-/* Crisp flat status tag (snug fit-content, left-aligned under nickname, real text-overflow ellipsis) */
+/* status tag under the name: as wide as its text, with an ellipsis when too long */
 .currentUserContainer .richPresenceLabel,
 .currentUserContainer .gameName {
     display: block !important;
@@ -249,7 +249,7 @@ html.friendsui-container body::before {
     color: #86efac !important;
 }
 
-/* Secondary rich presence detail line below game name: subtle plain text, no duplicate pill */
+/* rich presence line under the game name: plain text */
 .currentUserContainer .richPresenceContainer > :not(:first-child) {
     height: auto !important;
     padding: 0 2px !important;
@@ -282,7 +282,7 @@ html.friendsui-container body::before {
     z-index: 7;
 }
 
-/* ---- Self-collapsing Favorites Strip (0px height when empty) ---- */
+/* ---- Favorites strip (no height when empty) ---- */
 
 .quickAccessFriends {
     width: 100% !important;
@@ -311,7 +311,7 @@ html.friendsui-container body::before {
     transform: translateY(-2px);
 }
 
-/* ---- Unified Glass Search & Action Bar ---- */
+/* ---- Search and action bar ---- */
 
 .socialTabSearchContainer {
     width: 100% !important;
@@ -539,7 +539,7 @@ html.friendsui-container body::before {
     transform: scale(0.92);
 }
 
-/* ---- Flat Segmented Quick-Filter Bar (clean tabular counters, zero glowing dots) ---- */
+/* ---- Quick filter bar (js/friends-ui.js) ---- */
 
 .lm-fl-filters {
     padding: 4px 10px 8px;
@@ -547,7 +547,7 @@ html.friendsui-container body::before {
     user-select: none;
 }
 
-/* Hide filter bar immediately when signed out / offline / disconnected */
+/* hidden while signed out or offline */
 .friendListHeaderContainer:not(:has(.socialTabSearchContainer)) .lm-fl-filters,
 .errorDisconnected .lm-fl-filters,
 .lm-fl-filters[hidden] {
@@ -584,7 +584,7 @@ html.friendsui-container body::before {
         background-color 0.18s ease;
 }
 
-/* Full-width flat 2px bottom accent bar clipped cleanly to active tab corners */
+/* 2px accent line under the active tab, clipped to its corners */
 .lm-fl-indicator::after {
     content: "";
     position: absolute;
@@ -686,7 +686,7 @@ html.friendsui-container body::before {
     opacity: 0.4;
 }
 
-/* Filter visibility rules (automatically bypassed while searching) */
+/* the groups each filter shows; all of them while searching */
 .friendlist[data-lm-filter="ingame"]:not([data-lm-searching="1"]) .friendGroup:not(.gameGroup),
 .friendlist[data-lm-filter="online"]:not([data-lm-searching="1"]) .friendGroup:not(.onlineFriends),
 .friendlist[data-lm-filter="offline"]:not([data-lm-searching="1"]) .friendGroup:not(.offlineFriends) {
@@ -704,7 +704,7 @@ html.friendsui-container body::before {
     letter-spacing: 0.02em;
 }
 
-/* ---- Friends List Container & Rebuilt Group Headers ---- */
+/* ---- Friends list and group headers ---- */
 
 .friendlistListContainer {
     width: 100% !important;
@@ -730,7 +730,7 @@ html.friendsui-container body::before {
     padding: 0 !important;
 }
 
-/* Eliminate Steam's legacy margin-bottom: -44px layout transition that caused lag & upward bounce on expand/collapse */
+/* no transition of Steam's margin-bottom: -44px on expand and collapse */
 .friendlistListContainer .friendGroup .friend-anim-appear,
 .friendlistListContainer .friendGroup .friend-anim-enter,
 .friendlistListContainer .friendGroup .friend-anim-appear-active,
@@ -746,7 +746,7 @@ html.friendsui-container body::before {
     transition: none !important;
 }
 
-/* Skip off-screen layout/paint for large offline lists so expanding 80+ offline friends stays instant */
+/* off-screen rows skip layout and paint, for long offline lists */
 .friendlistListContainer .friendGroup.offlineFriends .friendCategoryContainer {
     content-visibility: auto;
     contain-intrinsic-size: auto 34px;
@@ -806,7 +806,7 @@ html.friendsui-container body::before {
     line-height: 1 !important;
 }
 
-/* Crisp rounded game icon inside multi-friend same-game group headers */
+/* game icon in the header of friends playing the same game */
 .friendGroup.gameGroup .groupIcon {
     width: 18px !important;
     height: 18px !important;
@@ -845,7 +845,7 @@ html.friendsui-container body::before {
     color: var(--lm-text) !important;
 }
 
-/* Always-visible crisp animated CSS chevron */
+/* expand chevron, always shown */
 .friendGroup .ExpandPlusMinus,
 .friendGroup .groupName .ExpandPlusMinus,
 .friendGroup .groupName:not(.Collapsed) .ExpandPlusMinus {
@@ -905,7 +905,7 @@ html.friendsui-container body::before {
     box-sizing: border-box;
 }
 
-/* Render pure bare number via data-lm-n without Steam's redundant parentheses */
+/* the count without parentheses (data-lm-n from js/friends-ui.js) */
 .friendGroup .groupName .groupCount[data-lm-n] {
     font-size: 0 !important;
 }
@@ -965,7 +965,7 @@ html.friendsui-container body::before {
     stroke: currentColor !important;
 }
 
-/* ---- Friend Rows: Base Tactile Styling ---- */
+/* ---- Friend rows ---- */
 
 .friendlistListContainer .friend,
 .chatRoomListContainer .ChatRoomListGroupItem {
@@ -980,7 +980,7 @@ html.friendsui-container body::before {
     transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
-/* Clean flat status rail on left edge (no blurred neon bloom) */
+/* status color as a rail on the left edge */
 .friendlistListContainer .friend::before,
 .chatRoomListContainer .ChatRoomListGroupItem::before {
     content: "";
@@ -1096,7 +1096,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: none !important;
 }
 
-/* ---- Tier 1: In-Game Spotlight Cards ---- */
+/* ---- In game: cards ---- */
 
 .friendlistListContainer .friend.ingame {
     height: auto !important;
@@ -1179,7 +1179,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     white-space: nowrap;
 }
 
-/* ---- Tier 2: Crisp Single-Line Online & Away Rows ---- */
+/* ---- Online and away: single-line rows ---- */
 
 .friendlistListContainer .friend.online:not(.ingame) {
     height: 38px !important;
@@ -1268,7 +1268,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     color: rgba(253, 224, 71, 0.85) !important;
 }
 
-/* ---- Tier 3: Ultra-Dense Single-Line Offline Rows ---- */
+/* ---- Offline: compact single-line rows ---- */
 
 .friendlistListContainer .friend.offline {
     height: 32px !important;
@@ -1331,7 +1331,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: block !important;
 }
 
-/* ---- Wide Window Adaptive 2-Column Grid (>= 540px) ---- */
+/* ---- Two columns in wide windows (540px and up) ---- */
 
 @media (min-width: 540px) {
     .friendlistListContainer .friendGroup .groupList,
@@ -1356,7 +1356,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     }
 }
 
-/* ---- Signed-out / Offline & Load-Failed States ---- */
+/* ---- Signed out, offline, failed to load ---- */
 
 {{OfflineContainer.OfflineContainer}} {
     background: var(--lm-panel) !important;
@@ -1462,7 +1462,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     color: #fff !important;
 }
 
-/* ---- Flush Group Chats Drawer ---- */
+/* ---- Group chats drawer ---- */
 
 .FriendsListChatSection {
     width: 100% !important;
@@ -1576,7 +1576,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     box-shadow: none !important;
 }
 
-/* ---- Flat-Modern Chat Panel & Standalone Chat Windows ---- */
+/* ---- Chat panel and chat windows ---- */
 
 .titleBarContainer.ChatTabs {
     height: 48px !important;
@@ -1632,7 +1632,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     align-items: center;
 }
 
-/* Flat rounded chat tabs (38px fits both single-line & two-line in-game tabs cleanly) */
+/* chat tabs: 38px fits one line, or two for a friend in game */
 .chatTabSetContainer .ChatTab {
     position: relative !important;
     height: 38px !important;
@@ -1794,7 +1794,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     height: 9px !important;
 }
 
-/* Transparent glass chat canvas over living wallpaper/aurora backdrop */
+/* chat area: transparent over the backdrop */
 .chatDialogs {
     background: var(--lm-panel) !important;
     background-image: none !important;
@@ -1833,7 +1833,7 @@ html.ChatPopup .chatDialogs {
     display: none !important;
 }
 
-/* Top-right invite friend button matching Friends List glass action buttons */
+/* invite button (top right), like the friends list's action buttons */
 .inviteAnotherFriendButton {
     width: 30px !important;
     height: 30px !important;
@@ -1877,14 +1877,14 @@ html.ChatPopup .chatDialogs {
     stroke: #fff !important;
 }
 
-/* ---- Message Stream & Typography ---- */
+/* ---- Messages ---- */
 
 .chatHistory {
     padding: 8px 6px 14px !important;
     box-sizing: border-box;
 }
 
-/* Clean flat date dividers */
+/* date dividers */
 .chatHistory .msg.timeDivision {
     margin: 14px 12px 10px !important;
     font-size: 11px !important;
@@ -1985,7 +1985,7 @@ html.ChatPopup .chatDialogs {
     margin-left: 6px !important;
 }
 
-/* Individual message rows aligned cleanly under speaker name */
+/* message lines aligned under the sender's name */
 .chatHistory .msg.MsgWithAddons {
     margin: 1px 6px !important;
     padding: 3px 10px 3px 45px !important;
@@ -2009,7 +2009,7 @@ html.ChatPopup .chatDialogs {
     text-decoration: underline;
 }
 
-/* Floating reaction & action toolbar on message hover */
+/* reaction and action toolbar, shown on hover */
 .chatHistory .msg .Addons {
     background: var(--lm-panel-strong) !important;
     border: 1px solid var(--lm-border-strong) !important;
@@ -2029,7 +2029,7 @@ html.ChatPopup .chatDialogs {
     color: #fff !important;
 }
 
-/* Rounded inline images & embeds */
+/* inline images and embeds: rounded */
 .chatHistory .BBCodeImageWrapper,
 .chatHistory .chatImageFull {
     border-radius: 10px !important;
@@ -2043,7 +2043,7 @@ html.ChatPopup .chatDialogs {
     box-shadow: var(--lm-sheen) !important;
 }
 
-/* Floating "Scroll to bottom" pill */
+/* "Scroll to bottom" pill */
 .ScrollToBottomButton {
     bottom: 8px !important;
     padding-top: 0 !important;
@@ -2077,7 +2077,7 @@ html.ChatPopup .chatDialogs {
     color: #fff !important;
 }
 
-/* ---- Unified Flat-Modern Glass Message Composer ---- */
+/* ---- Message box ---- */
 
 .chatEntry {
     background: var(--lm-panel-strong) !important;
@@ -2089,7 +2089,7 @@ html.ChatPopup .chatDialogs {
     box-sizing: border-box;
 }
 
-/* Strip Steam's opaque dark-grey wrapper boxes */
+/* Steam's grey wrapper boxes: transparent */
 .chatEntry .chatEntryControls,
 .chatEntry .chatEntryActionsContainer,
 .chatEntry .chatEntryActionsGroup,
@@ -2101,7 +2101,7 @@ html.ChatPopup .chatDialogs {
     margin: 0 !important;
 }
 
-/* Unified 40px glass pill holding textarea + embedded 32x32 Send button */
+/* one 40px pill holding the text box and the send button */
 .chatEntry .chatEntryControls {
     flex: 1 1 auto !important;
     min-height: 40px !important;
@@ -2145,7 +2145,7 @@ html.ChatPopup .chatDialogs {
     outline: none !important;
 }
 
-/* Dedicated 32x32 Send button inside composer pill */
+/* send button (32px) inside the pill */
 .chatEntry button[type="submit"].chatSubmitButton {
     width: 32px !important;
     min-width: 32px !important;
@@ -2188,7 +2188,7 @@ html.ChatPopup .chatDialogs {
     cursor: default !important;
 }
 
-/* Uniform 40x40 glass action buttons (Emoticon, Attachment, Voice) aligned dead-center with composer */
+/* emoticon, attachment and voice buttons: 40px, centered on the message box */
 .chatEntry .chatEntryActionsContainer {
     height: 40px !important;
     padding: 0 !important;
@@ -2309,7 +2309,7 @@ html.ChatPopup .chatDialogs {
     }
 }
 
-/* Thin flat glass scrollbars */
+/* thin scrollbars */
 html.friendsui-container ::-webkit-scrollbar {
     width: 5px;
     height: 5px;
