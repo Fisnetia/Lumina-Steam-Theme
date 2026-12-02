@@ -173,6 +173,7 @@ html.friendsui-container body::before {
     gap: 5px;
     height: auto !important;
     min-height: 20px;
+    -webkit-app-region: drag !important;
 }
 
 .currentUserContainer .playerName {
