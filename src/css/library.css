@@ -2391,6 +2391,32 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     overflow: hidden !important;
 }
 
+/* Event details over a game page. Steam blurs the page with a backdrop-filter on
+   the overlay itself, which would leave the cards nothing to blur, so that blur
+   moves to a pseudo-element under them. */
+{{AppDetailsOverlayTransitionGroup}} > div {
+    position: relative;
+    backdrop-filter: none !important;
+}
+
+{{AppDetailsOverlayTransitionGroup}} > div::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(5px) brightness(0.65) saturate(0.7);
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+/* fading in or out */
+{{AppDetailsOverlayTransitionGroup}} > div[class]:not([class=""])::before {
+    opacity: 0;
+}
+
+{{AppPartnerEventsPage.PartnerEvent}} {
+    backdrop-filter: blur(24px) saturate(1.2);
+}
+
 /* playtest invite and demo cards */
 {{SpotlightSimpleTextBox.SpotlightPlaytestInvites}} {{SpotlightSimpleTextBox.Description}} {
     color: var(--lm-text) !important;
