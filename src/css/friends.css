@@ -1221,7 +1221,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 
 /* the game name also carries richPresenceLabel */
 .friendlistListContainer .friend.ingame .richPresenceLabel:not(.gameName) {
-    color: #cde5d5 !important;
+    color: #bfe6a6 !important;
     font-weight: 500 !important;
 }
 

@@ -6,15 +6,22 @@
 The marketplace repo holds the built theme at its root; Millennium installs it
 into themes/lumina and updates users on every commit to main. Its READMEs and
 .github/ are kept; everything else is replaced by dist/.
+
+The plugin is zipped as release/market/lumina-extended-<version>.zip for that
+repo's release. Theme and plugin both carry the marketplace version there; the
+versions in this repo are separate.
 """
 import json
 import os
 import shutil
 import subprocess
 import sys
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
+PLUGIN = os.path.join(ROOT, "plugin", "lumina-extended")
+OUT_DIR = os.path.join(ROOT, "release", "market")
 REPO = os.environ.get("LUMINA_MARKET_REPO", os.path.join(os.path.dirname(ROOT), "lumina-millennium"))
 OWNER, NAME = "Fisnetia", "lumina"
 COVER = f"https://raw.githubusercontent.com/{OWNER}/{NAME}/main/.github/cover.webp"
@@ -23,6 +30,24 @@ KEEP = {".git", ".github", "README.md", "README.zh-CN.md"}
 
 def git(*args):
     return subprocess.run(["git", "-C", REPO, *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def zip_plugin(version):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    out = os.path.join(OUT_DIR, f"lumina-extended-{version}.zip")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for base, dirs, files in os.walk(PLUGIN):
+            dirs[:] = [d for d in dirs if d != "__pycache__"]
+            for f in files:
+                path = os.path.join(base, f)
+                arc = os.path.join("lumina-extended", os.path.relpath(path, PLUGIN))
+                if os.path.relpath(path, PLUGIN) == "plugin.json":
+                    meta = json.load(open(path, encoding="utf-8"))
+                    meta["version"] = version
+                    z.writestr(arc, json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+                else:
+                    z.write(path, arc)
+    return out
 
 
 def main():
@@ -58,6 +83,8 @@ def main():
     with open(os.path.join(REPO, "skin.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
         f.write("\n")
+
+    print("plugin", zip_plugin(version))
 
     git("add", "-A")
     if not git("status", "--porcelain"):
