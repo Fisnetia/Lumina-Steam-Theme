@@ -1127,6 +1127,47 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     margin: 0 !important;
 }
 
+/* friends in one lobby: a line from under each avatar down to the "+N" footer */
+.friendlistListContainer {
+    --lm-group-line: color-mix(in srgb, #4ade80 38%, #121820);
+}
+
+.friendlistListContainer .friend .SteamPlayerGroupLines {
+    position: absolute;
+    left: 30px;
+    width: 1px;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--lm-group-line);
+    pointer-events: none;
+}
+
+.friendlistListContainer .friend.firstInGroup .SteamPlayerGroupLines {
+    top: calc(50% + 19px);
+    bottom: -4px;
+}
+
+.friendlistListContainer .friend.inGroup .SteamPlayerGroupLines {
+    top: -4px;
+    bottom: -4px;
+    background: linear-gradient(var(--lm-group-line) calc(50% - 19px), transparent 0 calc(50% + 19px), var(--lm-group-line) 0);
+}
+
+.friendlistListContainer .friend.lastInGroup .SteamPlayerGroupLines {
+    top: -4px;
+    bottom: calc(50% + 19px);
+}
+
+.friendlistListContainer .friendGroup.gameGroup .SteamPlayerGroupFooter {
+    padding-inline-start: 48px !important;
+}
+
+.friendlistListContainer .SteamPlayerGroupFooter .SteamPlayerGroupLines {
+    border-color: var(--lm-group-line);
+}
+
 .friendlistListContainer .friend.ingame .labelHolder {
     height: auto !important;
     display: flex !important;
@@ -1176,6 +1217,18 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* the game name also carries richPresenceLabel */
+.friendlistListContainer .friend.ingame .richPresenceLabel:not(.gameName) {
+    color: #cde5d5 !important;
+    font-weight: 500 !important;
+}
+
+/* a soft dark halo keeps the small text legible over bright wallpapers */
+.friendlistListContainer .friend.ingame .gameName,
+.friendlistListContainer .friend.ingame .richPresenceLabel {
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 /* ---- Online and away: single-line rows ---- */
@@ -1352,6 +1405,11 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 
     .friendlistListContainer .friendGroup.gameGroup .friendsContainer .SteamPlayerGroupFooter {
         grid-column: 1 / -1;
+    }
+
+    /* side-by-side rows can't be joined by a line */
+    .friendlistListContainer .friendGroup.gameGroup .SteamPlayerGroupLines {
+        display: none;
     }
 }
 
