@@ -877,6 +877,11 @@ function Update-MillenniumConfig([string]$steamDir, [bool]$enablePlugin) {
         $backup = Join-Path $configDir ("config.json.bak_" + $stamp)
         Copy-Item -LiteralPath $configPath -Destination $backup -Force
         Write-Ok (Msg "已备份原配置：$backup" "Backed up existing config: $backup")
+        # keep the newest 5 of the backups made here; others are left alone
+        Get-ChildItem -LiteralPath $configDir -Filter "config.json.bak_*" -File |
+            Where-Object { $_.Name -match '^config\.json\.bak_\d{8}_\d{6}$' } |
+            Sort-Object Name -Descending | Select-Object -Skip 5 |
+            Remove-Item -Force -ErrorAction SilentlyContinue
         try {
             $raw = [System.IO.File]::ReadAllText($configPath, [System.Text.Encoding]::UTF8)
             $cfg = $raw | ConvertFrom-Json

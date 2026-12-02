@@ -65,6 +65,7 @@ int WideCharToMultiByte(uint32_t cp, uint32_t flags, const uint16_t *w, int wn, 
                         const char *def, int *used);
 int TerminateProcess(void *h, uint32_t code);
 int CloseHandle(void *h);
+int RemoveDirectoryW(const uint16_t *path);
 uint32_t GetCurrentProcessId(void);
 void *CreateToolhelp32Snapshot(uint32_t flags, uint32_t pid);
 int Process32FirstW(void *snap, LMWE_PROCESSENTRY32W *entry);
@@ -519,7 +520,16 @@ end
 
 -- lifecycle
 
+-- the folder that held the backdrop still before 1.2.0
+local function remove_old_share()
+    local dir = (os.getenv("TEMP") or "C:\\Windows\\Temp") .. "\\lumina-extended-share"
+    os.remove(dir .. "\\still.jpg")
+    os.remove(dir .. "\\still.tmp")
+    kernel32.RemoveDirectoryW(wide(dir))   -- only when empty
+end
+
 local function on_load()
+    pcall(remove_old_share)
     local ok, err = pcall(find_roots)
     if not ok then logger:error("[lumina-extended] " .. tostring(err)) end
     millennium.ready()

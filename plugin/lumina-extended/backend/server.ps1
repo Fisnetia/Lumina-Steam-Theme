@@ -13,6 +13,12 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
+# port files of earlier servers: Steam ends this process before it can delete its own
+try {
+    Get-ChildItem -LiteralPath ([IO.Path]::GetDirectoryName($PortFile)) -Filter 'lumina-extended-*.port' -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -ne $PortFile } | Remove-Item -Force -ErrorAction SilentlyContinue
+} catch { }
+
 $rootList = @($Roots -split '\|' | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFullPath($_).TrimEnd('\') + '\' })
 
 $listener = $null
