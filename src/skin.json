@@ -104,6 +104,12 @@
         "Off": { "TargetCss": { "affects": [".*"], "src": "css/conditions/wall-mouse-off.css" } }
       }
     },
+    "Wallpaper FPS": {
+      "tab": "Backdrop",
+      "description": "Frame rate cap of Scene and web wallpapers; lower uses less power.",
+      "default": 30,
+      "slider": { "cssVariable": "--lm-wall-fps", "min": 10, "max": 60, "step": 5, "unit": "fps" }
+    },
     "Desktop blur": {
       "tab": "Backdrop",
       "description": "Blur strength when the desktop shows through.",

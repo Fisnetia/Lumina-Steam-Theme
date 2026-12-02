@@ -23,7 +23,13 @@
     const DB = "lumina", STORE = "kv";
     const MAX_SIDE = 2560, QUALITY = 0.88, POSTER_SIDE = 1280;
     const MAX_FILE_MB = 600;
-    const SCENE_FPS = 30;
+    // Wallpaper FPS setting (10-60); empty while stylesheets reload, so the last value holds
+    let sceneFps = 30;
+    const readFps = () => {
+        const n = parseFloat(getComputedStyle(html).getPropertyValue("--lm-wall-fps"));
+        if (!Number.isNaN(n)) sceneFps = Math.min(Math.max(Math.round(n), 10), 60);
+        return sceneFps;
+    };
     const FRAME_SIDE = 1280, FRAME_DELAY = 2500;
     const CONDITION = "Backdrop";
     const PLUGIN = "lumina-extended";
@@ -243,7 +249,7 @@
         const W = await loadEngine();
         if (layer !== el) return null;
         const inst = await W.mount(el, {
-            source: makeSource(W), fit: "cover", fps: SCENE_FPS, renderDpr: sceneDpr(),
+            source: makeSource(W), fit: "cover", fps: readFps(), renderDpr: sceneDpr(),
             volume: 0, autoplay: !shouldPause(),
         });
         if (layer !== el) { inst.destroy({ releasePkgCache: true }); return null; }
@@ -319,12 +325,33 @@
         window.dispatchEvent(new Event("lm-wall-change"));
     };
 
+    // A scene is handed to js/backdrop-gl.js once its canvas exists, which can
+    // be a moment after the mount resolves.
+    const publishScene = (el) => {
+        if (el.querySelector("canvas")) { publishWallSource({ kind: "scene", el }); return; }
+        const mo = new MutationObserver(() => {
+            if (layer !== el) { mo.disconnect(); return; }
+            if (el.querySelector("canvas")) { mo.disconnect(); publishWallSource({ kind: "scene", el }); }
+        });
+        mo.observe(el, { childList: true, subtree: true });
+    };
+
+    // A live wallpaper that fails is tried again a few times: right after
+    // the computer starts, the GPU and the plugin's server may not be ready.
+    // The card shows the reason.
+    const RETRY = [3000, 10000, 30000];
+    let retries = 0, retryTimer = 0;
     function fail(err) {
         console.warn("[Lumina] wallpaper failed:", err);
         clearLayer();
-        state.error = T.failed;
+        const reason = String((err && err.message) || err || "").trim().slice(0, 120);
+        state.error = reason ? `${T.failed}${ZH ? "（" : " ("}${reason}${ZH ? "）" : ")"}` : T.failed;
         publishWallSource({ kind: "picture", url: currentStill });
         refreshCard();
+        clearTimeout(retryTimer);
+        if (retries < RETRY.length && wallpaperMode()) {
+            retryTimer = setTimeout(() => { retryTimer = 0; retries++; apply(); }, RETRY[retries]);
+        }
     }
 
     const syncPlayback = () => {
@@ -476,9 +503,8 @@
         const blobUrl = (b) => { const u = URL.createObjectURL(b); urls.push(u); return u; };
         const live = (start, kind) => start().then(inst => {
             if (!inst) return;
-            if (kind === "scene" && layer && layer.querySelector("canvas")) {
-                publishWallSource({ kind: "scene", el: layer });
-            }
+            retries = 0;
+            if (kind === "scene" && layer) publishScene(layer);
             if (!frame) captureFrame(inst, key);
         }).catch(fail);
 
@@ -523,6 +549,8 @@
     };
 
     const changed = async () => {
+        retries = 0;
+        clearTimeout(retryTimer);
         await apply();
         if (channel) channel.postMessage("wallpaper");
     };
@@ -1083,6 +1111,7 @@
             setHidden(document.querySelector('[data-condition="Blur"]'), mode === "acrylic");
             setHidden(document.querySelector('[data-condition="Wallpaper opacity"]'), mode !== "wallpaper");
             setHidden(document.querySelector('[data-condition="Wallpaper mouse"]'), mode !== "wallpaper");
+            setHidden(document.querySelector('[data-condition="Wallpaper FPS"]'), mode !== "wallpaper");
             const desktopBlurRow = document.querySelector('[data-condition="Desktop blur"]');
             setHidden(desktopBlurRow, mode !== "acrylic");
             if (desktopBlurRow && mode === "acrylic") {
@@ -1153,6 +1182,8 @@
     const syncLayer = () => {
         syncAcrylic();
         syncPlayback();
+        const fps = sceneFps;
+        if (readFps() !== fps && scene && typeof scene.setFps === "function") scene.setFps(sceneFps);
         if (wallpaperMode()) {
             clearTimeout(leaving); leaving = 0;
             if (!layer && liveKind && !state.error) { liveKind = false; apply(); }

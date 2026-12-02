@@ -38,6 +38,7 @@ The script auto-detects Steam, checks installed Millennium and Lumina versions (
 - **Wallpaper**: a picture or video file, or an item from the Wallpaper Engine library. Scenes run live in Steam; other windows show a still of them.
 - **Blur**: how much the backdrop is blurred (default 0 px).
 - **Wallpaper mouse**: Wallpaper Engine scenes follow the mouse (parallax and cursor effects).
+- **Wallpaper FPS**: frame rate cap of Scene and web wallpapers (10–60); lower uses less power.
 - **Desktop blur** (Acrylic backdrop only): *Soft* (default) uses lighter Windows DWM blur that keeps desktop shapes clearer; *Strong* uses heavier frosted acrylic.
 
 **Interface**
