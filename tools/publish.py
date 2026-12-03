@@ -2,8 +2,7 @@
 
   python tools/publish.py <version>          build, sync, commit
   python tools/publish.py <version> --push   also push and tag v<version> (never forced)
-  -m "<summary>"                             subject of the version commit
-                                             (default: Version <version>)
+  -m "<summary>"                             body of the version commit
 
 The marketplace repo holds the built theme at its root; Millennium installs it
 into themes/lumina and updates users on every commit to main. Its READMEs and
@@ -13,10 +12,11 @@ Changes are committed one source commit at a time, so each commit there
 holds exactly what one commit here changed, under its subject: every commit
 since the last publish is built in a scratch worktree and the difference from
 the previous build is committed. A commit and its revert, both in that range,
-are skipped. The version bump, uncommitted work and edits made in that repo
-itself (its READMEs) go into a final version commit, which records this
-repo's HEAD as "Source: <hash>" for the next publish. Without that record
-everything goes into the version commit.
+are skipped. The version bump and uncommitted work go into a final
+"Version <version>" commit, which records this repo's HEAD as
+"Source: <hash>" for the next publish. Without that record everything goes
+into the version commit. Edits made in that repo itself (its READMEs) must be
+committed there first, under their own subject.
 
 The plugin is zipped as release/market/lumina-extended-<version>.zip for that
 repo's release. Theme and plugin both carry the marketplace version there; the
@@ -142,8 +142,8 @@ def commit_changes(version, summary):
     sync(build(ROOT), version)
     git("add", "-A")
     if made or git("status", "--porcelain"):
-        msg = ["-m", summary, "-m", f"Version {version}"] if summary else ["-m", f"Version {version}"]
-        git("commit", "-q", "--allow-empty", *msg, "-m", f"Source: {head}")
+        body = ["-m", summary] if summary else []
+        git("commit", "-q", "--allow-empty", "-m", f"Version {version}", *body, "-m", f"Source: {head}")
         print("committed", git("log", "-1", "--format=%h %s"))
         made += 1
     return made
@@ -181,6 +181,9 @@ def main():
         summary = rest[i + 1].strip()
     if not os.path.isdir(os.path.join(REPO, ".git")):
         sys.exit(f"not a git repo: {REPO}")
+    own = git("status", "--porcelain", "--", *(k for k in KEEP if k != ".git"))
+    if own:
+        sys.exit(f"uncommitted changes to the marketplace repo's own files; commit them there first:\n{own}")
     print("plugin", zip_plugin(version))
 
     if not commit_changes(version, summary):
