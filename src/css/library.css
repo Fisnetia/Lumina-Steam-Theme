@@ -2361,7 +2361,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 /* Activity feed cards, partner news updates, major updates, post composer and load-more button */
-{{EventBody}},
+.EventBody,
 {{PartnerEvent.PartnerEvent}},
 {{PartnerEvent.PartnerEventTextOnly}},
 {{PartnerEvent.PartnerEventMediumImage}},

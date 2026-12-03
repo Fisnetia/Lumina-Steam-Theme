@@ -570,11 +570,11 @@ html.ModalDialogPopup body::before {
     filter: blur(var(--lm-blur-px)) saturate(1.15);
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog.PagedSettingsDialog_PageListColumn}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListColumn {
     background: var(--lm-panel-strong) !important;
     border-right: 1px solid var(--lm-border);
     box-shadow: var(--lm-sheen);
@@ -593,37 +593,37 @@ html.MillenniumWindow_GameProperties {{AppProperties.SubscriptionTime}} {
     color: rgba(235, 240, 248, 0.84) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog.PagedSettingsDialog_PageListItem}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListItem {
     border-radius: var(--lm-r-sm);
     transition: background-color 0.12s ease;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog.PagedSettingsDialog_PageListItem}}:hover {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListItem:hover {
     background: var(--lm-hover) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog.PagedSettingsDialog_PageListItem}}{{PagedSettingsDialog_PageListItem.Active}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListItem.Active {
     background: var(--lm-selected) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog.PagedSettingDialog_ContentColumn}},
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog.PagedSettingsDialog_PageContent}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingDialog_ContentColumn,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageContent {
     background: var(--lm-panel) !important;
     background-image: none !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{PagedSettingsDialog.PagedSettingsDialog_PageContent}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageContent {
     background: transparent !important;
 }
 
 /* setting rows and the big buttons on the Account page */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{GamepadDialogContent.Field}}{{GamepadDialogContent.Background}},
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{SettingsDialogFatButton}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .Field.Background,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .SettingsDialogFatButton {
     background: var(--lm-panel-soft) !important;
     border-radius: var(--lm-r-sm) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{SettingsDialogFatButton}}:hover {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .SettingsDialogFatButton:hover {
     background: var(--lm-hover) !important;
 }
 
@@ -634,7 +634,7 @@ html.MillenniumWindow_GameProperties {{AppProperties.SubscriptionTime}} {
 }
 
 /* segmented choices (Library: UI element size; Game Properties toggles) */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{CenteredPill.Group}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .Shared_Radio_Group,
 html.MillenniumWindow_GameProperties .DialogToggleField_Control {
     gap: 2px;
     padding: 3px;
@@ -642,7 +642,7 @@ html.MillenniumWindow_GameProperties .DialogToggleField_Control {
     border-radius: var(--lm-r-sm) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{CenteredPill.Group}} {{CenteredPill.Button}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .Shared_Radio_Group .RadioButton,
 html.MillenniumWindow_GameProperties .DialogToggleField_Option {
     background: transparent !important;
     background-image: none !important;
@@ -652,13 +652,13 @@ html.MillenniumWindow_GameProperties .DialogToggleField_Option {
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{CenteredPill.Group}} {{CenteredPill.Button}}:hover,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .Shared_Radio_Group .RadioButton:hover,
 html.MillenniumWindow_GameProperties .DialogToggleField_Option:hover:not(.Active) {
     background: var(--lm-hover) !important;
     color: var(--lm-text) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{CenteredPill.Group}} {{CenteredPill.Button}}{{CenteredPill.Active}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .Shared_Radio_Group .RadioButton.Active,
 html.MillenniumWindow_GameProperties .DialogToggleField_Option.Active {
     background: var(--lm-selected) !important;
     color: #fff !important;
@@ -1000,7 +1000,7 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
 }
 
 /* setting rows */
-.MillenniumDesktopSidebar_EditorContent {{Field}} {
+.MillenniumDesktopSidebar_EditorContent .Field {
     margin-bottom: 6px !important;
     padding: 12px 14px !important;
     background: var(--lm-panel-soft) !important;
@@ -1009,34 +1009,34 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     transition: background-color 0.12s ease;
 }
 
-.MillenniumDesktopSidebar_EditorContent {{Field}}:hover {
+.MillenniumDesktopSidebar_EditorContent .Field:hover {
     background: var(--lm-hover) !important;
 }
 
-.MillenniumDesktopSidebar_EditorContent {{Field}}::after {
+.MillenniumDesktopSidebar_EditorContent .Field::after {
     display: none !important;
 }
 
-.MillenniumDesktopSidebar {{FieldLabel}} {
+.MillenniumDesktopSidebar .FieldLabel {
     color: var(--lm-text) !important;
 }
 
-.MillenniumDesktopSidebar {{FieldDescription}} {
+.MillenniumDesktopSidebar .FieldDescription {
     color: var(--lm-text-dim) !important;
 }
 
 /* sliders: always below the text, full width; the value sits on the label line */
-.MillenniumDesktopSidebar {{Field}}:has(.SliderControlPanelGroup) {{FieldLabelRow}} {
+.MillenniumDesktopSidebar .Field:has(.SliderControlPanelGroup) .FieldLabelRow {
     padding-right: 64px;
 }
 
-.MillenniumDesktopSidebar {{Field}}:has(.SliderControlPanelGroup) {{FieldRightColumn}} {
+.MillenniumDesktopSidebar .Field:has(.SliderControlPanelGroup) .FieldRightColumn {
     flex: 1 0 100% !important;
     width: 100% !important;
     margin: 6px 0 0 !important;
 }
 
-.MillenniumDesktopSidebar {{Field}}:has(.SliderControlPanelGroup) {{FieldChildrenInner}},
+.MillenniumDesktopSidebar .Field:has(.SliderControlPanelGroup) .FieldChildrenInner,
 .MillenniumDesktopSidebar .SliderControlPanelGroup {
     width: 100% !important;
 }
@@ -1068,7 +1068,7 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     transition: transform 0.12s ease;
 }
 
-.MillenniumDesktopSidebar {{SliderControlAndNotches}}:hover .SliderHandle {
+.MillenniumDesktopSidebar .SliderControlAndNotches:hover .SliderHandle {
     transform: scale(0.8);
 }
 
@@ -1119,9 +1119,9 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
 }
 
 /* full row width (the cloned slider row sizes this column to the slider) */
-[data-lm-wallpaper] {{GamepadDialogContent.FieldRightColumn}},
-[data-lm-wallpaper] {{GamepadDialogContent.FieldChildrenWithIcon}},
-[data-lm-wallpaper] {{GamepadDialogContent.FieldChildrenInner}} {
+[data-lm-wallpaper] .FieldRightColumn,
+[data-lm-wallpaper] .FieldChildrenWithIcon,
+[data-lm-wallpaper] .FieldChildrenInner {
     flex: 1 1 auto;
     width: 100%;
     max-width: none;
@@ -1467,7 +1467,7 @@ html.lm-morph-host body {
     overflow: hidden !important;
 }
 
-html.lm-morph-host {{contextMenu.contextMenu}} {
+html.lm-morph-host .contextMenu {
     display: none !important;
 }
 
