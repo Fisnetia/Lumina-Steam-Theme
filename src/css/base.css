@@ -413,7 +413,8 @@ html {{DialogDropDownMenu_Item.DialogDropDownMenu}} {
 }
 
 html .DialogMenuPosition > {{DialogDropDownMenu_Item.DialogDropDownMenu}}._DialogInputContainer,
-html .DialogMenuPosition > {{DialogDropDownMenu_Item.DialogDropDownMenu}} {
+html .DialogMenuPosition > {{DialogDropDownMenu_Item.DialogDropDownMenu}},
+html .DesktopUI {{CollectionDropDownContainer}} > {{DialogDropDownMenu_Item.DialogDropDownMenu}}._DialogInputContainer {
     margin: 0 !important;
     padding: 4px !important;
     background: transparent !important;
