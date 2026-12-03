@@ -15,9 +15,12 @@ STEAMUI = r"C:\Program Files (x86)\Steam\steamui"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "classmap.json")
 
-# key:"value" where value looks like a CSS-module hash (has a digit or _ and is long)
+# key:"value" where value looks like a CSS-module hash: long, with a digit.
+# Once two such pairs mark an object as a class map, its other long values
+# are hashes too (some, like EventBody:"NEMXhMlqXOCJwfgWlHXhT", have no digit).
 PAIR = re.compile(r'([A-Za-z_$][\w$-]*|"[^"]+"):"([A-Za-z_-][\w-]{8,})"')
 HASHY = re.compile(r"^(?=.*\d)[_A-Za-z][\w-]{14,}$")
+LONG = re.compile(r"^[_A-Za-z][\w-]{14,}$")
 
 
 def build():
@@ -32,8 +35,10 @@ def build():
             # walk object literals: split on "{" boundaries and collect runs of pairs
             for block in re.finditer(r"\{((?:[^{}]){20,}?)\}", text):
                 pairs = PAIR.findall(block.group(1))
-                pairs = [(k.strip('"'), v) for k, v in pairs if HASHY.match(v)]
-                if len(pairs) >= 2:
+                if sum(1 for _, v in pairs if HASHY.match(v)) < 2:
+                    continue
+                pairs = [(k.strip('"'), v) for k, v in pairs if LONG.match(v)]
+                if pairs:
                     modules.append({"file": os.path.relpath(path, STEAMUI), "classes": dict(pairs)})
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(modules, fh, ensure_ascii=False, indent=0)
