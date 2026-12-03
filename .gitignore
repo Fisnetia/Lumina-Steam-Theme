@@ -1,6 +1,5 @@
 /dist/
 tools/classmap.json
-tools/literals.json
 __pycache__/
 shots/
 /release/

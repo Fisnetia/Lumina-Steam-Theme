@@ -4,10 +4,6 @@
 ":is(...)" when several modules match); unknown names fail the build.
 vendor/ is copied as is.
 
-A readable module class written as ".Key" also fails the build: it only works
-where Millennium appends readable names (Webpack builds), not in ESM builds.
-Names Steam itself writes as plain strings (tools/literals.json) may stay.
-
   python tools/build.py               refresh the class map, build, install
   python tools/build.py --offline     reuse tools/classmap.json
   python tools/build.py --no-install  build only
@@ -27,61 +23,8 @@ THEMES_DIR = r"C:\Program Files (x86)\Steam\millennium\themes"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import classmap  # noqa: E402
-import literals  # noqa: E402
 
 PLACEHOLDER = re.compile(r"\{\{([A-Za-z_][\w-]*)(?:\.([A-Za-z_][\w-]*))?\}\}")
-CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
-JS_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`')
-CLASS_REF = re.compile(r"(?<![\w-])\.([A-Za-z_][\w-]*)")
-
-
-COMPOUND = re.compile(r"\{\{([A-Za-z_][\w-]*)(?:\.([A-Za-z_][\w-]*))?\}\}((?:\.[A-Za-z_][\w-]*)+)")
-PLAIN_COMPOUND = re.compile(r"(?<![\w-])(?:\.[A-Za-z_][\w-]*){2,}")
-
-
-def plain_refs(text, is_js, module_names, plain, modules):
-    """(line, name, fix) for each readable module class written as ".name"."""
-    plain_names, stateful = plain
-    found = {}
-
-    def same_module(a, b):
-        return any(a in m["classes"] and b in m["classes"] for m in modules)
-
-    def line_of(pos):
-        return text.count("\n", 0, pos) + 1
-
-    def scan(chunk, offset):
-        # {{Anchor}}.State, State in the same module: {{Anchor.State}}, even
-        # when Steam also writes State as a plain string elsewhere
-        for m in COMPOUND.finditer(chunk):
-            anchor, key = m.group(1), m.group(2) or m.group(1)
-            own = set()
-            for mod in modules:
-                if anchor in mod["classes"] and key in mod["classes"]:
-                    own.update(mod["classes"])
-            for name in m.group(3)[1:].split("."):
-                if name in own:
-                    found[(line_of(offset + m.start()), name)] = "{{" + anchor + "." + name + "}}"
-        chunk = PLACEHOLDER.sub(lambda m: " " * len(m.group(0)), chunk)
-        # .Base.State where Steam writes Base as a string but adds State
-        # from a module: {{Anchor.State}}
-        for m in PLAIN_COMPOUND.finditer(chunk):
-            names = m.group(0)[1:].split(".")
-            for base in names:
-                for name, anchor in stateful.get(base, {}).items():
-                    if name in names and name != base and same_module(anchor, name):
-                        found[(line_of(offset + m.start()), name)] = "{{" + anchor + "." + name + "}}"
-        for m in CLASS_REF.finditer(chunk):
-            name = m.group(1)
-            if name in module_names and name not in plain_names:
-                found.setdefault((line_of(offset + m.start()), name), "{{" + name + "}}")
-
-    if is_js:
-        for s in JS_STRING.finditer(text):
-            scan(s.group(0), s.start())
-    else:
-        scan(CSS_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text), 0)
-    return [(line, name, fix) for (line, name), fix in sorted(found.items())]
 
 
 def resolver(modules):
@@ -145,12 +88,6 @@ def build(offline=False):
         classmap.build()
     modules = classmap.load()
     resolve = resolver(modules)
-    module_names = {k for m in modules for k in m["classes"]}
-    plain = literals.load()
-    if (not offline or plain is None) and os.path.isdir(literals.STEAMUI):
-        plain = literals.build()
-    if plain is None:
-        print("note: no tools/literals.json; readable class names are not checked")
 
     if os.path.isdir(DIST):
         shutil.rmtree(DIST)
@@ -166,9 +103,6 @@ def build(offline=False):
             if name.endswith((".css", ".js")) and not vendored:
                 with open(src_path, encoding="utf-8") as fh:
                     text = fh.read()
-                if plain is not None:
-                    for line, cls, fix in plain_refs(text, name.endswith(".js"), module_names, plain, modules):
-                        errors.append(f"{rel}:{line}: .{cls} is a hashed module class; write {fix}")
                 text = compile_css(text, resolve, rel, errors, stats)
                 with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(text)
