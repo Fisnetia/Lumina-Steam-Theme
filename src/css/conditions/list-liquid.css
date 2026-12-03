@@ -28,7 +28,7 @@ html.lm-liquid-ready {{GameListHomeAndSearch.Container}} {
 }
 
 /* When WebGL draws the liquid-glass refraction directly in the backdrop behind
-   the library panes (js/aurora.js), skip the slow SVG backdrop-filter here. */
+   the library panes (js/backdrop-gl.js), skip the slow SVG backdrop-filter here. */
 html.lm-gl-panes {{GameListHomeAndSearch.Container}} {
     backdrop-filter: none !important;
 }

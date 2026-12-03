@@ -1,5 +1,5 @@
 /*
- * Steam's stylesheet sets its colour scales on :root through rules like
+ * Steam's stylesheet sets its color scales on :root through rules like
  * :root:has(<root container> > div[data-accent-color="blue"]). The condition
  * depends on the root container's children, so each popup, tooltip or modal
  * added there re-evaluates it and restyles the whole page.
@@ -72,7 +72,7 @@
         if (!style.isConnected) document.head.appendChild(style);
     };
 
-    // the root container's children carry the colour attributes
+    // the root container's children carry the color attributes
     const attrs = new MutationObserver(apply);
     let watched = null;
     const watch = () => {

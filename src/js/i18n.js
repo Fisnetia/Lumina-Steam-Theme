@@ -18,7 +18,7 @@
         "Backdrop": "背景", "Interface": "界面", "Motion": "动效",
         "Blur": "模糊", "Opacity": "不透明度", "Corner radius": "圆角",
         "Menu animation": "菜单动画", "Smooth scrolling": "平滑滚动", "Nav menu": "导航菜单",
-        "Wallpaper opacity": "不透明度", "Wallpaper mouse": "壁纸鼠标响应", "Desktop blur": "桌面模糊", "Game list": "玻璃材质",
+        "Wallpaper opacity": "不透明度", "Wallpaper mouse": "壁纸鼠标响应", "Wallpaper FPS": "帧率", "Desktop blur": "桌面模糊", "Game list": "玻璃材质",
         "Liquid opacity": "液态玻璃不透明度", "Refraction": "折射强度", "Liquid blur": "模糊", "Acrylic blur": "模糊",
         "Nav position": "导航位置", "Play bar": "开始栏位置", "URL bar": "URL 栏",
     };
@@ -34,6 +34,7 @@
         "Blur": "背景的模糊程度",
         "Wallpaper opacity": "壁纸暗化不透明度，越高越暗",
         "Wallpaper mouse": "Scene 壁纸跟随鼠标",
+        "Wallpaper FPS": "Scene 与网页壁纸的帧率上限，越低越省电",
         "Desktop blur": "透出桌面时的模糊强度",
         "Game list": "液态玻璃：边缘折射；亚克力：磨砂模糊",
         "Liquid opacity": "液态玻璃的着色深浅",

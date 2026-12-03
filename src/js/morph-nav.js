@@ -541,8 +541,7 @@
     // window capture runs before React's own document listeners
     const hovering = () => current && current.kind === "nav";
 
-    // Coalesce multiple hover crossings within the same animation frame into
-    // one DOM/reflow pass with zero extra frame latency.
+    // hover crossings within one frame become one switch, made in that frame
     const hoverOpen = (m) => {
         clearTimeout(closeTimer);
         if (!current || current.kind !== m.kind) return open(m.wrapper, m.title);

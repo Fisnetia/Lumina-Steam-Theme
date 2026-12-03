@@ -23,7 +23,13 @@
     const DB = "lumina", STORE = "kv";
     const MAX_SIDE = 2560, QUALITY = 0.88, POSTER_SIDE = 1280;
     const MAX_FILE_MB = 600;
-    const SCENE_FPS = 30;
+    // Wallpaper FPS setting (10-60); empty while stylesheets reload, so the last value holds
+    let sceneFps = 30;
+    const readFps = () => {
+        const n = parseFloat(getComputedStyle(html).getPropertyValue("--lm-wall-fps"));
+        if (!Number.isNaN(n)) sceneFps = Math.min(Math.max(Math.round(n), 10), 60);
+        return sceneFps;
+    };
     const FRAME_SIDE = 1280, FRAME_DELAY = 2500;
     const CONDITION = "Backdrop";
     const PLUGIN = "lumina-extended";
@@ -58,6 +64,8 @@
             failed: "Live wallpaper failed to load. Showing preview.",
             pluginOff: "Companion plugin not running. Showing default.",
             noLibrary: "Companion plugin found no Wallpaper Engine library. Choose its folder instead.",
+            chooseEngineFolder: "Companion plugin not installed. Choose a Wallpaper Engine wallpaper or library folder.",
+            chooseEngineAt: (dir) => `Companion plugin not installed. Choose the library folder: ${dir} (copied; paste it into the dialog's address bar)`,
             serverDown: "Companion plugin's file server did not start. Choose a folder instead.",
             tooBig: (mb) => `File exceeds the ${mb} MB limit.`,
             readingVideo: "Reading video…", savingScene: "Saving scene…", savingVideo: "Saving video…",
@@ -82,6 +90,8 @@
             failed: "动态壁纸加载失败，已显示预览图",
             pluginOff: "配套插件未运行，已使用默认壁纸",
             noLibrary: "配套插件未找到 Wallpaper Engine 壁纸库，请手动选择文件夹",
+            chooseEngineFolder: "未安装配套插件，请选择 Wallpaper Engine 的壁纸或壁纸库文件夹",
+            chooseEngineAt: (dir) => `未安装配套插件，请选择壁纸库文件夹：${dir}（路径已复制，可粘贴到对话框地址栏）`,
             serverDown: "配套插件的文件服务未能启动，请手动选择文件夹",
             tooBig: (mb) => `文件超过 ${mb} MB 上限`,
             readingVideo: "正在读取视频…", savingScene: "正在保存 Scene…", savingVideo: "正在保存视频…",
@@ -239,7 +249,7 @@
         const W = await loadEngine();
         if (layer !== el) return null;
         const inst = await W.mount(el, {
-            source: makeSource(W), fit: "cover", fps: SCENE_FPS, renderDpr: sceneDpr(),
+            source: makeSource(W), fit: "cover", fps: readFps(), renderDpr: sceneDpr(),
             volume: 0, autoplay: !shouldPause(),
         });
         if (layer !== el) { inst.destroy({ releasePkgCache: true }); return null; }
@@ -315,12 +325,33 @@
         window.dispatchEvent(new Event("lm-wall-change"));
     };
 
+    // A scene is handed to js/backdrop-gl.js once its canvas exists, which can
+    // be a moment after the mount resolves.
+    const publishScene = (el) => {
+        if (el.querySelector("canvas")) { publishWallSource({ kind: "scene", el }); return; }
+        const mo = new MutationObserver(() => {
+            if (layer !== el) { mo.disconnect(); return; }
+            if (el.querySelector("canvas")) { mo.disconnect(); publishWallSource({ kind: "scene", el }); }
+        });
+        mo.observe(el, { childList: true, subtree: true });
+    };
+
+    // A live wallpaper that fails is tried again a few times: right after
+    // the computer starts, the GPU and the plugin's server may not be ready.
+    // The card shows the reason.
+    const RETRY = [3000, 10000, 30000];
+    let retries = 0, retryTimer = 0;
     function fail(err) {
         console.warn("[Lumina] wallpaper failed:", err);
         clearLayer();
-        state.error = T.failed;
+        const reason = String((err && err.message) || err || "").trim().slice(0, 120);
+        state.error = reason ? `${T.failed}${ZH ? "（" : " ("}${reason}${ZH ? "）" : ")"}` : T.failed;
         publishWallSource({ kind: "picture", url: currentStill });
         refreshCard();
+        clearTimeout(retryTimer);
+        if (retries < RETRY.length && wallpaperMode()) {
+            retryTimer = setTimeout(() => { retryTimer = 0; retries++; apply(); }, RETRY[retries]);
+        }
     }
 
     const syncPlayback = () => {
@@ -394,11 +425,14 @@
     const isWeb = /(^|\.)(steampowered|steamcommunity)\.com$/.test(location.hostname);
     let shared = null;
 
+    // the plugin is enabled (it answers); its file server is not needed here
+    let pluginOn = null;
+    const pluginEnabled = () => pluginOn || (pluginOn = callPlugin("AcrylicState").then(() => true, () => false));
+
     async function shareStill(src) {
         if (!isMain || src === shared) return;
         shared = src;
-        if (!plugin) await findPlugin();
-        if (!plugin || shared !== src) return;
+        if (!(await pluginEnabled()) || shared !== src) return;
         try {
             const jpeg = await firstFrame(src);
             const data = await new Promise((resolve, reject) => {
@@ -413,10 +447,21 @@
 
     if (isWeb) {
         html.classList.add("lm-web");
+        // the still comes over IPC, sent again only when it changed; plugins
+        // before Still serve it from their file server (Status().still)
+        let version = null, url = DEFAULT_URL;
         const refresh = async () => {
-            let url = DEFAULT_URL;
-            try { const s = await callPlugin("Status"); if (s && s.still) url = s.still; } catch {}
-            html.style.setProperty("--lm-web-wallpaper", `url("${url}")`);
+            try {
+                const s = await callPlugin("Still", { have: version });
+                if (s && s.version && s.version !== version && s.data) {
+                    version = s.version;
+                    url = `data:image/jpeg;base64,${s.data}`;
+                }
+            } catch {
+                try { const s = await callPlugin("Status"); if (s && s.still) url = s.still; } catch {}
+            }
+            const value = `url("${url}")`;
+            if (html.style.getPropertyValue("--lm-web-wallpaper") !== value) html.style.setProperty("--lm-web-wallpaper", value);
         };
         refresh();
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
@@ -458,9 +503,8 @@
         const blobUrl = (b) => { const u = URL.createObjectURL(b); urls.push(u); return u; };
         const live = (start, kind) => start().then(inst => {
             if (!inst) return;
-            if (kind === "scene" && layer && layer.querySelector("canvas")) {
-                publishWallSource({ kind: "scene", el: layer });
-            }
+            retries = 0;
+            if (kind === "scene" && layer) publishScene(layer);
             if (!frame) captureFrame(inst, key);
         }).catch(fail);
 
@@ -505,6 +549,8 @@
     };
 
     const changed = async () => {
+        retries = 0;
+        clearTimeout(retryTimer);
         await apply();
         if (channel) channel.postMessage("wallpaper");
     };
@@ -641,7 +687,9 @@
     let closeGallery = null;
     const gallery = (items, heading) => {
         if (closeGallery) closeGallery();
-        const PAGE_SIZE = 24;
+        // about 24 per page, in whole rows of the grid's current columns
+        const PAGE_TARGET = 24;
+        let pageSize = PAGE_TARGET;
         const indexed = items.map(it => ({
             it,
             hay: `${it.title || ""} ${it.id || ""}`.toLowerCase(),
@@ -669,11 +717,12 @@
             blobUrls.forEach(u => URL.revokeObjectURL(u));
             blobUrls.clear();
             document.removeEventListener("keydown", onKey, true);
+            fit.disconnect();
         };
         closeGallery = close;
 
         let activeKind = null, query = "", filtered = items, page = 0;
-        const totalPages = () => Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        const totalPages = () => Math.max(1, Math.ceil(filtered.length / pageSize));
 
         const panel = document.createElement("div");
         panel.className = "lm-gallery-panel";
@@ -796,7 +845,7 @@
                 renderPager();
                 return;
             }
-            const slice = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+            const slice = filtered.slice(page * pageSize, (page + 1) * pageSize);
             grid.replaceChildren(...slice.map(it => {
                 const card = document.createElement("button");
                 card.className = "lm-gallery-card";
@@ -871,6 +920,21 @@
         panel.append(head, grid, foot);
         root.appendChild(panel);
         document.body.appendChild(root);
+
+        // the column count follows the window; the first card shown stays on the page
+        const columns = () => getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+        const fitPage = () => {
+            const cols = columns();
+            const size = Math.max(1, Math.round(PAGE_TARGET / cols)) * cols;
+            if (size === pageSize) return false;
+            const first = page * pageSize;
+            pageSize = size;
+            page = Math.floor(first / size);
+            return true;
+        };
+        const fit = new ResizeObserver(() => { if (fitPage()) showPage(page); });
+        fit.observe(grid);
+        fitPage();
         updateView();
     };
 
@@ -891,6 +955,15 @@
             try { await useFile(file); await changed(); } catch (err) { report(err); }
         };
         input.click();
+    };
+
+    // Wallpaper Engine's workshop folder, in the Steam library it is installed in
+    const engineLibrary = async () => {
+        try {
+            const folders = await (window.opener || window).SteamClient.InstallFolder.GetInstallFolders();
+            const lib = folders.find(f => (f.vecApps || []).some(a => a.nAppID === 431960));
+            return lib ? lib.strFolderPath.replace(/[\\/]+$/, "") + "\\steamapps\\workshop\\content\\431960" : null;
+        } catch { return null; }
     };
 
     const pickEngine = async () => {
@@ -916,13 +989,23 @@
         }
         if (p && p.hasLibrary === false) pluginIssue = T.noLibrary;
         // No plugin or no WE library: pick one item folder, or the whole library folder.
-        // If the plugin is enabled but can't serve the library, say why first.
+        // The folder dialog's title and start folder can't be set, so the card
+        // says what to pick (or why the plugin can't serve the library) until
+        // the dialog closes; the library path, when Steam knows it, is copied.
         if (pluginIssue) note(pluginIssue);
+        else {
+            const dir = await engineLibrary();
+            if (dir) {
+                navigator.clipboard.writeText(dir).catch(() => {});
+                note(T.chooseEngineAt(dir));
+            } else note(T.chooseEngineFolder);
+        }
         const input = document.createElement("input");
         input.type = "file";
         input.webkitdirectory = true;
+        input.oncancel = () => note("");
         input.onchange = async () => {
-            if (!input.files || !input.files.length) return;
+            if (!input.files || !input.files.length) { note(""); return; }
             note(T.readingFolder);
             try {
                 const items = await itemsFromFolder(input.files);
@@ -1028,6 +1111,7 @@
             setHidden(document.querySelector('[data-condition="Blur"]'), mode === "acrylic");
             setHidden(document.querySelector('[data-condition="Wallpaper opacity"]'), mode !== "wallpaper");
             setHidden(document.querySelector('[data-condition="Wallpaper mouse"]'), mode !== "wallpaper");
+            setHidden(document.querySelector('[data-condition="Wallpaper FPS"]'), mode !== "wallpaper");
             const desktopBlurRow = document.querySelector('[data-condition="Desktop blur"]');
             setHidden(desktopBlurRow, mode !== "acrylic");
             if (desktopBlurRow && mode === "acrylic") {
@@ -1098,6 +1182,8 @@
     const syncLayer = () => {
         syncAcrylic();
         syncPlayback();
+        const fps = sceneFps;
+        if (readFps() !== fps && scene && typeof scene.setFps === "function") scene.setFps(sceneFps);
         if (wallpaperMode()) {
             clearTimeout(leaving); leaving = 0;
             if (!layer && liveKind && !state.error) { liveKind = false; apply(); }

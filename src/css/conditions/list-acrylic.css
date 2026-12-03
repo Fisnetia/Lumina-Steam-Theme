@@ -15,22 +15,38 @@
     display: none !important;
 }
 
-html {{GameListHomeAndSearch.Container}} {
-    background-color: color-mix(in srgb, var(--lm-t) var(--lm-alpha, 38%), transparent) !important;
-    background-image: var(--lm-acrylic-noise) !important;
-    backdrop-filter: var(--lm-acrylic-pane);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.09),
-        0 10px 28px rgba(0, 0, 0, 0.3) !important;
+/* Game list and right library pane. The material sits on a ::before under the
+   content rather than on the pane: a pane with backdrop-filter would let glass
+   inside it (cards, overlays, the filter pane) blur only the pane's content,
+   never the wallpaper behind. */
+html {{GameListHomeAndSearch.Container}},
+html {{LeftListSizableContainer.AppDetailsTransitionGroup}} {
+    position: relative;
+    background: transparent !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Right library pane: the same acrylic as the game list */
 html {{LeftListSizableContainer.AppDetailsTransitionGroup}} {
-    background-color: color-mix(in srgb, var(--lm-t) var(--lm-alpha, 38%), transparent) !important;
-    background-image: var(--lm-acrylic-noise) !important;
+    z-index: 0;
+}
+
+html {{GameListHomeAndSearch.Container}}::before,
+html {{LeftListSizableContainer.AppDetailsTransitionGroup}}::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: color-mix(in srgb, var(--lm-t) var(--lm-alpha, 38%), transparent);
+    background-image: var(--lm-acrylic-noise);
     backdrop-filter: var(--lm-acrylic-pane);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3) !important;
+    pointer-events: none;
+}
+
+html {{GameListHomeAndSearch.Container}}::before {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
 
 html {{LeftListSizableContainer.AppDetailsTransitionGroup}}::after {

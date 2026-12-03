@@ -538,7 +538,7 @@ function Initialize-Network([string]$millenniumProxy) {
         }
     }
 
-    # 4. Interactive fallback (Steam has NOT been closed yet!)
+    # 4. Ask the user (Steam is still running)
     Write-Err (Msg "无法连接 GitHub，且自动探测代理与镜像均失败。" "Unable to reach GitHub directly, via local proxy, or via mirrors.")
     $manual = Read-Host (Msg "请输入本机代理（如 http://127.0.0.1:7890）或镜像前缀（如 https://gh-proxy.org/），直接回车退出" "Enter HTTP proxy (e.g. http://127.0.0.1:7890) or mirror URL, or press Enter to exit")
     $manual = $manual.Trim()
@@ -877,6 +877,11 @@ function Update-MillenniumConfig([string]$steamDir, [bool]$enablePlugin) {
         $backup = Join-Path $configDir ("config.json.bak_" + $stamp)
         Copy-Item -LiteralPath $configPath -Destination $backup -Force
         Write-Ok (Msg "已备份原配置：$backup" "Backed up existing config: $backup")
+        # keep the newest 5 of the backups made here; others are left alone
+        Get-ChildItem -LiteralPath $configDir -Filter "config.json.bak_*" -File |
+            Where-Object { $_.Name -match '^config\.json\.bak_\d{8}_\d{6}$' } |
+            Sort-Object Name -Descending | Select-Object -Skip 5 |
+            Remove-Item -Force -ErrorAction SilentlyContinue
         try {
             $raw = [System.IO.File]::ReadAllText($configPath, [System.Text.Encoding]::UTF8)
             $cfg = $raw | ConvertFrom-Json
@@ -983,7 +988,7 @@ try {
         Write-Info (Msg "未检测到 Lumina 主题" "Lumina theme not installed")
     }
 
-    # Step 2: Check GitHub connectivity (direct -> local proxy -> mirror) BEFORE touching Steam
+    # Step 2: Check GitHub connectivity (direct, local proxy, mirror) before touching Steam
     $hasLocalLumina = (-not [string]::IsNullOrWhiteSpace($LocalZip)) -or (-not [string]::IsNullOrWhiteSpace($LocalDir))
     $needOnline = (-not $SkipMillennium) -or (-not $hasLocalLumina)
     Write-Step 2 $totalSteps (Msg "检测网络连接与版本更新..." "Checking network connectivity and latest versions...")
@@ -1122,7 +1127,7 @@ try {
         }
     }
 
-    # Step 3: Pre-download & verify needed packages WHILE Steam is still running
+    # Step 3: Download and verify packages while Steam is still running
     Write-Step 3 $totalSteps (Msg "下载并校验所需安装包..." "Downloading and verifying packages...")
     [System.IO.Directory]::CreateDirectory($tmpRoot) | Out-Null
 

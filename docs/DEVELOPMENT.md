@@ -72,8 +72,8 @@ src/js/liquid-glass.js           液态玻璃的折射滤镜（游戏栏、菜�
 src/js/wallpaper.js              壁纸设置卡片、WE 预览图墙，各窗口的图片 / 视频 / Scene / 网页壁纸；设置行显隐；同步桌面亚克力
 src/js/i18n.js                   中文界面下的设置页文字
 src/js/root-has.js               把 Steam 的 :root:has() 颜色规则改成静态的 :root 规则（性能）
-src/js/aurora.js                 极光背景：WebGL 着色器，主窗口、好友、对话框和登录窗口
-src/vendor/webwallgl/            Wallpaper Engine 场景渲染引擎（MIT，第三方，原样复制）
+src/js/backdrop-gl.js            WebGL 背景：极光（各窗口）、主窗口的 WebGL 壁纸和两块库面板的液态玻璃
+src/vendor/webwallgl/            Wallpaper Engine 场景渲染引擎（MIT，第三方，有两处补丁，见"壁纸"）
 plugin/lumina-extended/          可选配套插件：壁纸库列表、本机文件服务、共享背景静态图、桌面亚克力
 tools/                           构建、打包、调试和测试脚本
 ```
@@ -118,20 +118,22 @@ tools/                           构建、打包、调试和测试脚本
 - 其他窗口显示静态画面：主窗口渲染约 2.5 秒后，从画布截一帧（webwallgl 的画布保留绘制缓冲，可以直接复制）存进 IndexedDB 的 `frame`（换壁纸时清空）并广播；截到之前用预览图的第一帧，所以 GIF 预览不会在背景里循环。动图只在主窗口里动。
 - Steam 界面盖在画布上，画布收不到鼠标，所以主窗口的鼠标移动每帧转发一次给它；设置关闭时把指针放回中心；点击属于界面，不转发。
 - 挂载过程中窗口可能从隐藏变为可见，所以挂载完成时如果窗口已经可见，要主动恢复播放。
+- webwallgl 补丁：网页壁纸只有一个铺满窗口的 canvas 时，webwallgl 把它改成 `position: fixed` 铺满。若这个 canvas 撑着父元素的宽度（如 flex 居中的 `body` 里的头部区域），父元素会塌成 0 宽，背景随之消失。补丁在钉住后检查父元素宽度，缩到一半以下就还原 canvas 的样式。升级 webwallgl 时要重新打上（搜索 `__weFluid=1`）。
+- webwallgl 补丁：网页壁纸的帧率上限只作用于 `requestAnimationFrame`，CSS 动画和过渡仍按显示器刷新率运行（如“Time lapse”的时钟）。壁纸 iframe 与主窗口共用合成器，主窗口因此按刷新率出帧，每帧重新合成所有毛玻璃。补丁把壁纸里运行中的 CSS 动画暂停，在壁纸自己的帧里（没有 rAF 循环时按帧率上限）设置 `currentTime` 推进；帧率上限为 60 时交还浏览器。升级时重新打上（搜索 `lmCss`、`lmF`）。
 - 视频、Scene、网页壁纸在窗口最小化或隐藏时暂停。实测（3D 引擎占用，8 秒平均）：静态图片 0%，Scene 约 2%，视频约 2%（视频解码不算在内）。液态玻璃开启后多几个百分点。
 
 ## 极光
 
-- `aurora.js` 用 WebGL 片元着色器画极光：深色夜空上几条光带，光带中线随低频噪声摆动，下沿亮、向上拖出竖直光丝并淡出，颜色从下沿过渡到紫色；主光带用强调色。
+- `backdrop-gl.js` 用 WebGL 片元着色器画极光：深色夜空上几条光带，光带中线随低频噪声摆动，下沿亮、向上拖出竖直光丝并淡出，颜色从下沿过渡到紫色；主光带用强调色。
 - 按窗口 1/4 的分辨率渲染再放大，最多 30 帧，窗口隐藏时暂停，系统要求减少动画时只画一帧。时间取系统时钟（`Date.now()`），各窗口显示同一时刻；着色器用 highp，时间值大了也不会量化。
 - 挂载位置：主窗口在外框里，登录窗口在 `LoginStaticBackground` 里，好友和对话框窗口在 `body` 里（`position: fixed`）；菜单弹窗跳过。Steam 的窗口共用一个渲染进程和它的 WebGL 上下文上限，上下文丢失时移除画布，退回样式表里的静态渐变。
 - 背景一动，液态玻璃面板的 SVG 折射就要每帧重算，开销与视频壁纸相近；亚克力材质下几乎没有额外开销。
 
 ## 配套插件 lumina-extended
 
-- 后端是 Lua：读 Steam 的 `libraryfolders.vdf` 找到所有 `steamapps/workshop/content/431960`（以及 Wallpaper Engine 的 `projects/myprojects`），提供 `Status`、`List`、`SetStill`、`PatchAcrylic`。主题通过 `Millennium.callServerMethod` 调用（主窗口里它在 `window.opener`，也就是 SharedJSContext 上）。
-- 文件由后端用 Windows API 隐藏启动的 `backend/server.ps1`（PowerShell `HttpListener`）提供：只监听 `localhost`，网址必须带 128 位随机令牌，只允许访问壁纸库目录和共享目录内的文件，支持 Range；插件进程退出时它也退出。
-- 商店、社区是另一个网站，读不到客户端的 IndexedDB。主窗口每次换背景静态图时，通过 `SetStill` 把它交给插件，存在临时文件夹的 `lumina-extended-share`（文件服务的最后一个根目录）；网页从 `Status().still` 取地址，作为模糊加深的背景（至少 12px，只在壁纸模式下）。
+- 后端是 Lua：读 Steam 的 `libraryfolders.vdf` 找到所有 `steamapps/workshop/content/431960`（以及 Wallpaper Engine 的 `projects/myprojects`），提供 `Status`、`List`、`SetStill`、`Still`、`PatchAcrylic`。`List` 按目录缓存解析过的 `project.json`，新增的目录在下次列出时解析。主题通过 `Millennium.callServerMethod` 调用（主窗口里它在 `window.opener`，也就是 SharedJSContext 上）。
+- 文件由后端用 Windows API 隐藏启动的 `backend/server.ps1`（PowerShell `HttpListener`）提供，第一次调用 `Status` 时才启动（只有 WE 壁纸库用得到），没有壁纸库就不启动：只监听 `localhost`，网址必须带 128 位随机令牌，只允许访问壁纸库目录内的文件，支持 Range；插件进程退出时它也退出。
+- 商店、社区是另一个网站，读不到客户端的 IndexedDB。主窗口每次换背景静态图时，通过 `SetStill` 把 base64 的 JPEG 交给插件，存在内存里；网页调用 `Still({ have })` 取图（版本没变时不重发数据），以 data URL 作为模糊加深的背景（至少 12px，只在壁纸模式下）。文件服务的令牌不会出现在网页里。旧版插件没有 `Still`，网页退回读 `Status().still`。
 
 ### 桌面亚克力
 

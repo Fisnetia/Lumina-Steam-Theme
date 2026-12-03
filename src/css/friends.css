@@ -1,6 +1,6 @@
-/* Lumina: modern flat-glass Friends List & Chat redesign (high density, zero layout jitter). */
+/* Lumina: friends list and chat windows. */
 
-/* ---- Backdrop & base typography ---- */
+/* ---- Backdrop and text ---- */
 
 html.friendsui-container,
 html.friendsui-container body {
@@ -25,8 +25,8 @@ html.friendsui-container body::before {
 
 .singleWindowFocusBar,
 .statusHeaderGlow,
-.FriendListInsetShadowTop,
-.FriendListInsetShadowBottom {
+{{FriendListInsetShadowTop}},
+{{FriendListInsetShadowBottom}} {
     display: none !important;
 }
 
@@ -36,7 +36,7 @@ html.friendsui-container body::before {
     background: transparent !important;
 }
 
-/* ---- Integrated Header & Clean Profile Strip ---- */
+/* ---- Header and profile strip ---- */
 
 .friendListHeaderContainer {
     min-height: 0 !important;
@@ -46,7 +46,7 @@ html.friendsui-container body::before {
     box-shadow: var(--lm-sheen) !important;
 }
 
-/* Keep native drag title-area spanning the entire top profile strip */
+/* the whole profile strip stays a window drag area */
 .friendListHeaderContainer .chatTitleBar {
     height: 61px !important;
 }
@@ -118,7 +118,7 @@ html.friendsui-container body::before {
     transform: none !important;
 }
 
-/* Remove native 1px border & extra ring so animated Steam avatar frames sit cleanly with zero ghost outline */
+/* no border or ring around the avatar, so animated avatar frames fit it */
 .currentUserContainer .currentUserAvatar img.avatar {
     width: 42px !important;
     height: 42px !important;
@@ -141,7 +141,7 @@ html.friendsui-container body::before {
     pointer-events: none;
 }
 
-.currentUserContainer .currentUserAvatar .avatarFrameImg {
+.currentUserContainer .currentUserAvatar {{avatarFrameImg}} {
     width: 100% !important;
     height: 100% !important;
 }
@@ -167,12 +167,13 @@ html.friendsui-container body::before {
     -webkit-app-region: drag !important;
 }
 
-.currentUserContainer .statusAndName {
+.currentUserContainer {{statusAndName}} {
     display: flex !important;
     align-items: center !important;
     gap: 5px;
     height: auto !important;
     min-height: 20px;
+    -webkit-app-region: drag !important;
 }
 
 .currentUserContainer .playerName {
@@ -180,7 +181,6 @@ html.friendsui-container body::before {
     font-weight: 600 !important;
     letter-spacing: -0.015em;
     line-height: 1.2 !important;
-    color: #fff !important;
     -webkit-app-region: no-drag !important;
 }
 
@@ -209,7 +209,7 @@ html.friendsui-container body::before {
     transform: translateY(1px);
 }
 
-.currentUserContainer .richPresenceContainer {
+.currentUserContainer {{richPresenceContainer}} {
     margin: 0 !important;
     height: auto !important;
     display: flex !important;
@@ -221,9 +221,9 @@ html.friendsui-container body::before {
     min-width: 0;
 }
 
-/* Crisp flat status tag (snug fit-content, left-aligned under nickname, real text-overflow ellipsis) */
-.currentUserContainer .richPresenceLabel,
-.currentUserContainer .gameName {
+/* status tag under the name: as wide as its text, with an ellipsis when too long */
+.currentUserContainer {{richPresenceLabel}},
+.currentUserContainer {{gameName}} {
     display: block !important;
     box-sizing: border-box;
     width: fit-content !important;
@@ -243,14 +243,14 @@ html.friendsui-container body::before {
     text-overflow: ellipsis;
 }
 
-.currentUserContainer.ingame .richPresenceLabel,
-.currentUserContainer.ingame .gameName {
+.currentUserContainer.ingame {{richPresenceLabel}},
+.currentUserContainer.ingame {{gameName}} {
     background: rgba(74, 222, 128, 0.15);
     color: #86efac !important;
 }
 
-/* Secondary rich presence detail line below game name: subtle plain text, no duplicate pill */
-.currentUserContainer .richPresenceContainer > :not(:first-child) {
+/* rich presence line under the game name: plain text */
+.currentUserContainer {{richPresenceContainer}} > :not(:first-child) {
     height: auto !important;
     padding: 0 2px !important;
     border-radius: 0 !important;
@@ -260,18 +260,18 @@ html.friendsui-container body::before {
     opacity: 0.78;
 }
 
-.currentUserContainer.awayOrSnooze:not(.ingame) .richPresenceLabel {
+.currentUserContainer.awayOrSnooze:not(.ingame) {{richPresenceLabel}} {
     background: rgba(251, 191, 36, 0.12);
     color: rgba(253, 224, 71, 0.88) !important;
 }
 
-.currentUserContainer.ingame.awayOrSnooze .richPresenceLabel,
-.currentUserContainer.ingame.awayOrSnooze .gameName {
+.currentUserContainer.ingame.awayOrSnooze {{richPresenceLabel}},
+.currentUserContainer.ingame.awayOrSnooze {{gameName}} {
     background: rgba(251, 191, 36, 0.12);
     color: rgba(253, 224, 71, 0.88) !important;
 }
 
-.currentUserContainer.offline .richPresenceLabel {
+.currentUserContainer.offline {{richPresenceLabel}} {
     background: rgba(255, 255, 255, 0.06);
     color: var(--lm-text-dim) !important;
 }
@@ -282,7 +282,7 @@ html.friendsui-container body::before {
     z-index: 7;
 }
 
-/* ---- Self-collapsing Favorites Strip (0px height when empty) ---- */
+/* ---- Favorites strip (no height when empty) ---- */
 
 .quickAccessFriends {
     width: 100% !important;
@@ -311,7 +311,7 @@ html.friendsui-container body::before {
     transform: translateY(-2px);
 }
 
-/* ---- Unified Glass Search & Action Bar ---- */
+/* ---- Search and action bar ---- */
 
 .socialTabSearchContainer {
     width: 100% !important;
@@ -539,7 +539,7 @@ html.friendsui-container body::before {
     transform: scale(0.92);
 }
 
-/* ---- Flat Segmented Quick-Filter Bar (clean tabular counters, zero glowing dots) ---- */
+/* ---- Quick filter bar (js/friends-ui.js) ---- */
 
 .lm-fl-filters {
     padding: 4px 10px 8px;
@@ -547,7 +547,7 @@ html.friendsui-container body::before {
     user-select: none;
 }
 
-/* Hide filter bar immediately when signed out / offline / disconnected */
+/* hidden while signed out or offline */
 .friendListHeaderContainer:not(:has(.socialTabSearchContainer)) .lm-fl-filters,
 .errorDisconnected .lm-fl-filters,
 .lm-fl-filters[hidden] {
@@ -584,7 +584,7 @@ html.friendsui-container body::before {
         background-color 0.18s ease;
 }
 
-/* Full-width flat 2px bottom accent bar clipped cleanly to active tab corners */
+/* 2px accent line under the active tab, clipped to its corners */
 .lm-fl-indicator::after {
     content: "";
     position: absolute;
@@ -686,7 +686,7 @@ html.friendsui-container body::before {
     opacity: 0.4;
 }
 
-/* Filter visibility rules (automatically bypassed while searching) */
+/* the groups each filter shows; all of them while searching */
 .friendlist[data-lm-filter="ingame"]:not([data-lm-searching="1"]) .friendGroup:not(.gameGroup),
 .friendlist[data-lm-filter="online"]:not([data-lm-searching="1"]) .friendGroup:not(.onlineFriends),
 .friendlist[data-lm-filter="offline"]:not([data-lm-searching="1"]) .friendGroup:not(.offlineFriends) {
@@ -704,7 +704,7 @@ html.friendsui-container body::before {
     letter-spacing: 0.02em;
 }
 
-/* ---- Friends List Container & Rebuilt Group Headers ---- */
+/* ---- Friends list and group headers ---- */
 
 .friendlistListContainer {
     width: 100% !important;
@@ -730,7 +730,7 @@ html.friendsui-container body::before {
     padding: 0 !important;
 }
 
-/* Eliminate Steam's legacy margin-bottom: -44px layout transition that caused lag & upward bounce on expand/collapse */
+/* no transition of Steam's margin-bottom: -44px on expand and collapse */
 .friendlistListContainer .friendGroup .friend-anim-appear,
 .friendlistListContainer .friendGroup .friend-anim-enter,
 .friendlistListContainer .friendGroup .friend-anim-appear-active,
@@ -746,7 +746,7 @@ html.friendsui-container body::before {
     transition: none !important;
 }
 
-/* Skip off-screen layout/paint for large offline lists so expanding 80+ offline friends stays instant */
+/* off-screen rows skip layout and paint, for long offline lists */
 .friendlistListContainer .friendGroup.offlineFriends .friendCategoryContainer {
     content-visibility: auto;
     contain-intrinsic-size: auto 34px;
@@ -806,7 +806,7 @@ html.friendsui-container body::before {
     line-height: 1 !important;
 }
 
-/* Crisp rounded game icon inside multi-friend same-game group headers */
+/* game icon in the header of friends playing the same game */
 .friendGroup.gameGroup .groupIcon {
     width: 18px !important;
     height: 18px !important;
@@ -845,7 +845,7 @@ html.friendsui-container body::before {
     color: var(--lm-text) !important;
 }
 
-/* Always-visible crisp animated CSS chevron */
+/* expand chevron, always shown */
 .friendGroup .ExpandPlusMinus,
 .friendGroup .groupName .ExpandPlusMinus,
 .friendGroup .groupName:not(.Collapsed) .ExpandPlusMinus {
@@ -905,7 +905,7 @@ html.friendsui-container body::before {
     box-sizing: border-box;
 }
 
-/* Render pure bare number via data-lm-n without Steam's redundant parentheses */
+/* the count without parentheses (data-lm-n from js/friends-ui.js) */
 .friendGroup .groupName .groupCount[data-lm-n] {
     font-size: 0 !important;
 }
@@ -965,7 +965,7 @@ html.friendsui-container body::before {
     stroke: currentColor !important;
 }
 
-/* ---- Friend Rows: Base Tactile Styling ---- */
+/* ---- Friend rows ---- */
 
 .friendlistListContainer .friend,
 .chatRoomListContainer .ChatRoomListGroupItem {
@@ -980,7 +980,7 @@ html.friendsui-container body::before {
     transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
-/* Clean flat status rail on left edge (no blurred neon bloom) */
+/* status color as a rail on the left edge */
 .friendlistListContainer .friend::before,
 .chatRoomListContainer .ChatRoomListGroupItem::before {
     content: "";
@@ -1059,7 +1059,7 @@ html.friendsui-container body::before {
     margin-left: 8px !important;
 }
 
-.friendlistListContainer .friend .statusAndName {
+.friendlistListContainer .friend {{statusAndName}} {
     display: flex !important;
     align-items: center !important;
     min-width: 0;
@@ -1074,7 +1074,7 @@ html.friendsui-container body::before {
     white-space: nowrap;
 }
 
-.friendlistListContainer .friend .gameName {
+.friendlistListContainer .friend {{gameName}} {
     font-size: 11.5px !important;
     line-height: 1.25 !important;
 }
@@ -1096,7 +1096,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: none !important;
 }
 
-/* ---- Tier 1: In-Game Spotlight Cards ---- */
+/* ---- In game: cards ---- */
 
 .friendlistListContainer .friend.ingame {
     height: auto !important;
@@ -1126,6 +1126,47 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 .friendlistListContainer .friend.ingame .avatarHolder {
     padding: 0 !important;
     margin: 0 !important;
+}
+
+/* friends in one lobby: a line from under each avatar down to the "+N" footer */
+.friendlistListContainer {
+    --lm-group-line: color-mix(in srgb, #4ade80 38%, #121820);
+}
+
+.friendlistListContainer .friend .SteamPlayerGroupLines {
+    position: absolute;
+    left: 30px;
+    width: 1px;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--lm-group-line);
+    pointer-events: none;
+}
+
+.friendlistListContainer .friend.firstInGroup .SteamPlayerGroupLines {
+    top: calc(50% + 19px);
+    bottom: -4px;
+}
+
+.friendlistListContainer .friend.inGroup .SteamPlayerGroupLines {
+    top: -4px;
+    bottom: -4px;
+    background: linear-gradient(var(--lm-group-line) calc(50% - 19px), transparent 0 calc(50% + 19px), var(--lm-group-line) 0);
+}
+
+.friendlistListContainer .friend.lastInGroup .SteamPlayerGroupLines {
+    top: -4px;
+    bottom: calc(50% + 19px);
+}
+
+.friendlistListContainer .friendGroup.gameGroup .SteamPlayerGroupFooter {
+    padding-inline-start: 48px !important;
+}
+
+.friendlistListContainer .SteamPlayerGroupFooter .SteamPlayerGroupLines {
+    border-color: var(--lm-group-line);
 }
 
 .friendlistListContainer .friend.ingame .labelHolder {
@@ -1159,7 +1200,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     font-weight: 600 !important;
 }
 
-.friendlistListContainer .friend.ingame .gameName {
+.friendlistListContainer .friend.ingame {{gameName}} {
     color: #6ee7b7 !important;
     font-weight: 500 !important;
     line-height: 1.3 !important;
@@ -1168,18 +1209,30 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     white-space: nowrap;
 }
 
-.friendlistListContainer .friend.ingame .richPresenceContainer {
+.friendlistListContainer .friend.ingame {{richPresenceContainer}} {
     min-width: 0;
     line-height: 1.3 !important;
 }
 
-.friendlistListContainer .friend.ingame .richPresenceLabel {
+.friendlistListContainer .friend.ingame {{richPresenceLabel}} {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* ---- Tier 2: Crisp Single-Line Online & Away Rows ---- */
+/* the game name also carries richPresenceLabel */
+.friendlistListContainer .friend.ingame {{richPresenceLabel}}:not({{gameName}}) {
+    color: #bfe6a6 !important;
+    font-weight: 500 !important;
+}
+
+/* a soft dark halo keeps the small text legible over bright wallpapers */
+.friendlistListContainer .friend.ingame {{gameName}},
+.friendlistListContainer .friend.ingame {{richPresenceLabel}} {
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Online and away: single-line rows ---- */
 
 .friendlistListContainer .friend.online:not(.ingame) {
     height: 38px !important;
@@ -1222,20 +1275,20 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     margin-left: 8px !important;
 }
 
-.friendlistListContainer .friend.online:not(.ingame) .statusAndName {
+.friendlistListContainer .friend.online:not(.ingame) {{statusAndName}} {
     flex: 1 1 auto !important;
     min-width: 0 !important;
 }
 
-.friendlistListContainer .friend.online:not(.ingame) .richPresenceContainer {
+.friendlistListContainer .friend.online:not(.ingame) {{richPresenceContainer}} {
     flex: 0 1 auto !important;
     max-width: 38% !important;
     margin: 0 !important;
     min-width: 0;
 }
 
-.friendlistListContainer .friend.online:not(.ingame) .richPresenceLabel,
-.friendlistListContainer .friend.online:not(.ingame) .gameName {
+.friendlistListContainer .friend.online:not(.ingame) {{richPresenceLabel}},
+.friendlistListContainer .friend.online:not(.ingame) {{gameName}} {
     display: inline-flex !important;
     align-items: center;
     height: 20px;
@@ -1252,23 +1305,23 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     text-overflow: ellipsis !important;
 }
 
-.friendlistListContainer .friend.awayOrSnooze:not(.ingame) .richPresenceLabel,
-.friendlistListContainer .friend.awayOrSnooze:not(.ingame) .gameName,
-.friendlistListContainer .friend:not(.ingame) .labelHolder.awayOrSnooze .richPresenceLabel,
-.friendlistListContainer .friend:not(.ingame) .labelHolder.awayOrSnooze .gameName {
+.friendlistListContainer .friend.awayOrSnooze:not(.ingame) {{richPresenceLabel}},
+.friendlistListContainer .friend.awayOrSnooze:not(.ingame) {{gameName}},
+.friendlistListContainer .friend:not(.ingame) .labelHolder.awayOrSnooze {{richPresenceLabel}},
+.friendlistListContainer .friend:not(.ingame) .labelHolder.awayOrSnooze {{gameName}} {
     background: rgba(251, 191, 36, 0.08);
     box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.18);
     color: rgba(253, 224, 71, 0.78) !important;
 }
 
-.friendlistListContainer .friend.ingame.awayOrSnooze .gameName,
-.friendlistListContainer .friend.ingame .labelHolder.awayOrSnooze .gameName,
-.chatTabSetContainer .ChatTab .friend.ingame.awayOrSnooze .gameName,
-.chatTabSetContainer .ChatTab .friend.ingame .labelHolder.awayOrSnooze .gameName {
+.friendlistListContainer .friend.ingame.awayOrSnooze {{gameName}},
+.friendlistListContainer .friend.ingame .labelHolder.awayOrSnooze {{gameName}},
+.chatTabSetContainer {{ChatTab}} .friend.ingame.awayOrSnooze {{gameName}},
+.chatTabSetContainer {{ChatTab}} .friend.ingame .labelHolder.awayOrSnooze {{gameName}} {
     color: rgba(253, 224, 71, 0.85) !important;
 }
 
-/* ---- Tier 3: Ultra-Dense Single-Line Offline Rows ---- */
+/* ---- Offline: compact single-line rows ---- */
 
 .friendlistListContainer .friend.offline {
     height: 32px !important;
@@ -1302,7 +1355,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     margin-left: 6px !important;
 }
 
-.friendlistListContainer .friend.offline .statusAndName {
+.friendlistListContainer .friend.offline {{statusAndName}} {
     flex: 1 1 auto !important;
     min-width: 0 !important;
 }
@@ -1313,15 +1366,15 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     color: rgba(226, 232, 240, 0.88) !important;
 }
 
-.friendlistListContainer .friend.offline .richPresenceContainer {
+.friendlistListContainer .friend.offline {{richPresenceContainer}} {
     flex: 0 1 auto !important;
     max-width: 44% !important;
     margin: 0 !important;
     min-width: 0;
 }
 
-.friendlistListContainer .friend.offline .richPresenceLabel,
-.friendlistListContainer .friend.offline .gameName {
+.friendlistListContainer .friend.offline {{richPresenceLabel}},
+.friendlistListContainer .friend.offline {{gameName}} {
     font-size: 11px !important;
     color: rgba(148, 163, 184, 0.62) !important;
     white-space: nowrap !important;
@@ -1331,7 +1384,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: block !important;
 }
 
-/* ---- Wide Window Adaptive 2-Column Grid (>= 540px) ---- */
+/* ---- Two columns in wide windows (540px and up) ---- */
 
 @media (min-width: 540px) {
     .friendlistListContainer .friendGroup .groupList,
@@ -1354,9 +1407,14 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     .friendlistListContainer .friendGroup.gameGroup .friendsContainer .SteamPlayerGroupFooter {
         grid-column: 1 / -1;
     }
+
+    /* side-by-side rows can't be joined by a line */
+    .friendlistListContainer .friendGroup.gameGroup .SteamPlayerGroupLines {
+        display: none;
+    }
 }
 
-/* ---- Signed-out / Offline & Load-Failed States ---- */
+/* ---- Signed out, offline, failed to load ---- */
 
 {{OfflineContainer.OfflineContainer}} {
     background: var(--lm-panel) !important;
@@ -1462,7 +1520,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     color: #fff !important;
 }
 
-/* ---- Flush Group Chats Drawer ---- */
+/* ---- Group chats drawer ---- */
 
 .FriendsListChatSection {
     width: 100% !important;
@@ -1576,7 +1634,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     box-shadow: none !important;
 }
 
-/* ---- Flat-Modern Chat Panel & Standalone Chat Windows ---- */
+/* ---- Chat panel and chat windows ---- */
 
 .titleBarContainer.ChatTabs {
     height: 48px !important;
@@ -1624,7 +1682,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 
 .titleBarContainer.ChatTabs .HorizontalMiniSlider,
 .titleBarContainer.ChatTabs .chatTabList,
-.titleBarContainer.ChatTabs .ChatTabTransitionGroup {
+.titleBarContainer.ChatTabs {{ChatTabTransitionGroup}} {
     height: 38px !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -1632,8 +1690,8 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     align-items: center;
 }
 
-/* Flat rounded chat tabs (38px fits both single-line & two-line in-game tabs cleanly) */
-.chatTabSetContainer .ChatTab {
+/* chat tabs: 38px fits one line, or two for a friend in game */
+.chatTabSetContainer {{ChatTab}} {
     position: relative !important;
     height: 38px !important;
     min-height: 38px !important;
@@ -1649,7 +1707,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     transition: background-color 0.14s ease, border-color 0.14s ease !important;
 }
 
-.chatTabSetContainer .ChatTab::after {
+.chatTabSetContainer {{ChatTab}}::after {
     content: "";
     position: absolute;
     left: 0;
@@ -1662,35 +1720,35 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     pointer-events: none;
 }
 
-.chatTabSetContainer .ChatTab:hover {
+.chatTabSetContainer {{ChatTab}}:hover {
     background: var(--lm-hover) !important;
     border-color: var(--lm-border) !important;
 }
 
-.chatTabSetContainer .ChatTab.Active {
+.chatTabSetContainer {{ChatTab}}.Active {
     background: rgba(255, 255, 255, 0.11) !important;
     border-color: var(--lm-border) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
-.chatTabSetContainer .ChatTab.Active::after {
+.chatTabSetContainer {{ChatTab}}.Active::after {
     transform: scaleX(1);
 }
 
-.chatTabSetContainer .ChatTab .ChatTabRow {
+.chatTabSetContainer {{ChatTab}} {{ChatTabRow}} {
     height: 100% !important;
     align-items: center;
     gap: 6px;
 }
 
-.chatTabSetContainer .ChatTab .friend {
+.chatTabSetContainer {{ChatTab}} .friend {
     padding: 0 !important;
     margin: 0 !important;
     background: transparent !important;
     align-items: center !important;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder {
+.chatTabSetContainer {{ChatTab}} .avatarHolder {
     position: relative !important;
     width: 24px !important;
     height: 24px !important;
@@ -1700,7 +1758,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     flex: none !important;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder img.avatar {
+.chatTabSetContainer {{ChatTab}} .avatarHolder img.avatar {
     width: 24px !important;
     height: 24px !important;
     border-radius: 6px !important;
@@ -1708,7 +1766,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: block;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder .avatarFrame {
+.chatTabSetContainer {{ChatTab}} .avatarHolder .avatarFrame {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -1718,17 +1776,17 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     pointer-events: none;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder .avatarFrameImg {
+.chatTabSetContainer {{ChatTab}} .avatarHolder {{avatarFrameImg}} {
     width: 100% !important;
     height: 100% !important;
     display: block;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder .avatarStatus {
+.chatTabSetContainer {{ChatTab}} .avatarHolder .avatarStatus {
     display: none !important;
 }
 
-.chatTabSetContainer .ChatTab .labelHolder {
+.chatTabSetContainer {{ChatTab}} .labelHolder {
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
@@ -1739,26 +1797,26 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     min-width: 0 !important;
 }
 
-.chatTabSetContainer .ChatTab .statusAndName {
+.chatTabSetContainer {{ChatTab}} {{statusAndName}} {
     height: auto !important;
     line-height: 15px !important;
 }
 
-.chatTabSetContainer .ChatTab .playerName {
+.chatTabSetContainer {{ChatTab}} .playerName {
     font-size: 12.5px !important;
     font-weight: 500 !important;
     line-height: 15px !important;
-    color: var(--lm-text) !important;
+    color: inherit !important;   /* the status color Steam puts on .friend */
 }
 
-.chatTabSetContainer .ChatTab .richPresenceContainer {
+.chatTabSetContainer {{ChatTab}} {{richPresenceContainer}} {
     height: auto !important;
     margin: 0 !important;
     line-height: 13px !important;
 }
 
-.chatTabSetContainer .ChatTab .gameName,
-.chatTabSetContainer .ChatTab .richPresenceLabel {
+.chatTabSetContainer {{ChatTab}} {{gameName}},
+.chatTabSetContainer {{ChatTab}} {{richPresenceLabel}} {
     font-size: 10.5px !important;
     line-height: 13px !important;
     overflow: hidden;
@@ -1766,12 +1824,11 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     white-space: nowrap;
 }
 
-.chatTabSetContainer .ChatTab.Active .playerName {
-    color: #fff !important;
+.chatTabSetContainer {{ChatTab}}.Active .playerName {
     font-weight: 600 !important;
 }
 
-.chatTabSetContainer .ChatTab .CloseButton {
+.chatTabSetContainer {{ChatTab}} {{CloseButton}} {
     width: 20px !important;
     height: 20px !important;
     margin: 0 !important;
@@ -1784,17 +1841,17 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
-.chatTabSetContainer .ChatTab .CloseButton:hover {
+.chatTabSetContainer {{ChatTab}} {{CloseButton}}:hover {
     opacity: 1;
     background: rgba(255, 255, 255, 0.14) !important;
 }
 
-.chatTabSetContainer .ChatTab .CloseButton svg {
+.chatTabSetContainer {{ChatTab}} {{CloseButton}} svg {
     width: 9px !important;
     height: 9px !important;
 }
 
-/* Transparent glass chat canvas over living wallpaper/aurora backdrop */
+/* chat area: transparent over the backdrop */
 .chatDialogs {
     background: var(--lm-panel) !important;
     background-image: none !important;
@@ -1833,7 +1890,7 @@ html.ChatPopup .chatDialogs {
     display: none !important;
 }
 
-/* Top-right invite friend button matching Friends List glass action buttons */
+/* invite button (top right), like the friends list's action buttons */
 .inviteAnotherFriendButton {
     width: 30px !important;
     height: 30px !important;
@@ -1877,14 +1934,14 @@ html.ChatPopup .chatDialogs {
     stroke: #fff !important;
 }
 
-/* ---- Message Stream & Typography ---- */
+/* ---- Messages ---- */
 
 .chatHistory {
     padding: 8px 6px 14px !important;
     box-sizing: border-box;
 }
 
-/* Clean flat date dividers */
+/* date dividers */
 .chatHistory .msg.timeDivision {
     margin: 14px 12px 10px !important;
     font-size: 11px !important;
@@ -1957,20 +2014,16 @@ html.ChatPopup .chatDialogs {
     transform: scale(1.2) !important;
 }
 
-.chatHistory .ChatSpeaker .speakerAvatar .avatarFrameImg {
+.chatHistory .ChatSpeaker .speakerAvatar {{avatarFrameImg}} {
     width: 100% !important;
     height: 100% !important;
 }
 
+/* status colors (SpeakerName_Online, _InGame, ...) come from Steam */
 .chatHistory .ChatSpeaker .speakerName {
     font-size: 13.5px !important;
     font-weight: 600 !important;
     line-height: 1.25 !important;
-    color: #fff !important;
-}
-
-.chatHistory .ChatSpeaker.isCurrentUser .speakerName {
-    color: color-mix(in srgb, var(--lm-a) 84%, #fff) !important;
 }
 
 .chatHistory .ChatSpeaker .playerNickname {
@@ -1985,19 +2038,52 @@ html.ChatPopup .chatDialogs {
     margin-left: 6px !important;
 }
 
-/* Individual message rows aligned cleanly under speaker name */
+/* message lines aligned under the sender's name */
 .chatHistory .msg.MsgWithAddons {
     margin: 1px 6px !important;
-    padding: 3px 10px 3px 45px !important;
-    border-radius: 7px !important;
+    padding: 2px 10px 2px 45px !important;
     font-size: 13.5px !important;
     line-height: 1.52 !important;
     color: rgba(241, 245, 249, 0.94) !important;
-    transition: background-color 0.12s ease !important;
 }
 
+/* each message in a glass bubble as wide as its text; the corner toward the
+   avatar is tighter. Mine take the accent color. */
+.chatHistory .msg .msgText {
+    display: inline-block !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 4px 11px;
+    border-radius: 4px calc(var(--lm-r) * 0.8) calc(var(--lm-r) * 0.8) calc(var(--lm-r) * 0.8);
+    background: var(--lm-panel-strong);
+    border: 1px solid var(--lm-border);
+    box-shadow: var(--lm-sheen);
+    backdrop-filter: blur(2px);
+    overflow-wrap: anywhere;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.chatHistory .msg.isCurrentUser .msgText {
+    background: color-mix(in srgb, var(--lm-a) 24%, var(--lm-panel-strong));
+    border-color: color-mix(in srgb, var(--lm-a) 32%, transparent);
+}
+
+/* hover lights the bubble's edge instead of Steam's solid row background */
 .chatHistory .msg.MsgWithAddons:hover {
-    background: rgba(255, 255, 255, 0.055) !important;
+    background: none !important;
+}
+
+.chatHistory .msg.MsgWithAddons:hover .msgText {
+    border-color: var(--lm-border-strong);
+}
+
+/* images, link previews and invites keep their own cards */
+.chatHistory .msg .msgText:has(.BBCodeImageWrapper, .chatImageFull, .OpenGraphMessageURL, .InviteLinkContainer, video) {
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
 }
 
 .chatHistory .msg .msgText a {
@@ -2009,8 +2095,8 @@ html.ChatPopup .chatDialogs {
     text-decoration: underline;
 }
 
-/* Floating reaction & action toolbar on message hover */
-.chatHistory .msg .Addons {
+/* reaction and action toolbar, shown on hover */
+.chatHistory .msg {{Addons}} {
     background: var(--lm-panel-strong) !important;
     border: 1px solid var(--lm-border-strong) !important;
     border-radius: 8px !important;
@@ -2019,17 +2105,17 @@ html.ChatPopup .chatDialogs {
     gap: 2px;
 }
 
-.chatHistory .msg .Addons svg {
+.chatHistory .msg {{Addons}} svg {
     border-radius: 5px;
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.chatHistory .msg .Addons svg:hover {
+.chatHistory .msg {{Addons}} svg:hover {
     background: var(--lm-hover) !important;
     color: #fff !important;
 }
 
-/* Rounded inline images & embeds */
+/* inline images and embeds: rounded */
 .chatHistory .BBCodeImageWrapper,
 .chatHistory .chatImageFull {
     border-radius: 10px !important;
@@ -2043,7 +2129,7 @@ html.ChatPopup .chatDialogs {
     box-shadow: var(--lm-sheen) !important;
 }
 
-/* Floating "Scroll to bottom" pill */
+/* "Scroll to bottom" pill */
 .ScrollToBottomButton {
     bottom: 8px !important;
     padding-top: 0 !important;
@@ -2077,7 +2163,7 @@ html.ChatPopup .chatDialogs {
     color: #fff !important;
 }
 
-/* ---- Unified Flat-Modern Glass Message Composer ---- */
+/* ---- Message box ---- */
 
 .chatEntry {
     background: var(--lm-panel-strong) !important;
@@ -2089,10 +2175,10 @@ html.ChatPopup .chatDialogs {
     box-sizing: border-box;
 }
 
-/* Strip Steam's opaque dark-grey wrapper boxes */
-.chatEntry .chatEntryControls,
-.chatEntry .chatEntryActionsContainer,
-.chatEntry .chatEntryActionsGroup,
+/* Steam's grey wrapper boxes: transparent */
+.chatEntry {{chatEntryControls}},
+.chatEntry {{chatEntryActionsContainer}},
+.chatEntry {{chatEntryActionsGroup}},
 .chatEntry .ChatMessageEntryVoice {
     background: transparent !important;
     background-image: none !important;
@@ -2101,8 +2187,8 @@ html.ChatPopup .chatDialogs {
     margin: 0 !important;
 }
 
-/* Unified 40px glass pill holding textarea + embedded 32x32 Send button */
-.chatEntry .chatEntryControls {
+/* one 40px pill holding the text box and the send button */
+.chatEntry {{chatEntryControls}} {
     flex: 1 1 auto !important;
     min-height: 40px !important;
     padding: 3px 4px 3px 10px !important;
@@ -2115,14 +2201,14 @@ html.ChatPopup .chatDialogs {
     transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.chatEntry .chatEntryControls:focus-within {
+.chatEntry {{chatEntryControls}}:focus-within {
     background: rgba(255, 255, 255, 0.08) !important;
     border-color: color-mix(in srgb, var(--lm-a) 68%, transparent) !important;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--lm-a) 16%, transparent) !important;
 }
 
 .chatEntry textarea,
-.chatEntry .chatTextarea {
+.chatEntry {{chatTextarea}} {
     height: 32px;
     min-height: 32px !important;
     padding: 6px 2px !important;
@@ -2139,14 +2225,14 @@ html.ChatPopup .chatDialogs {
 }
 
 .chatEntry textarea:focus,
-.chatEntry .chatTextarea:focus {
+.chatEntry {{chatTextarea}}:focus {
     background: transparent !important;
     border: none !important;
     outline: none !important;
 }
 
-/* Dedicated 32x32 Send button inside composer pill */
-.chatEntry button[type="submit"].chatSubmitButton {
+/* send button (32px) inside the pill */
+.chatEntry button[type="submit"]{{chatSubmitButton}} {
     width: 32px !important;
     min-width: 32px !important;
     max-width: 32px !important;
@@ -2167,29 +2253,29 @@ html.ChatPopup .chatDialogs {
     transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.chatEntry button[type="submit"].chatSubmitButton svg {
+.chatEntry button[type="submit"]{{chatSubmitButton}} svg {
     width: 17px !important;
     height: 17px !important;
 }
 
-.chatEntry button[type="submit"].chatSubmitButton:hover:not(:disabled) {
+.chatEntry button[type="submit"]{{chatSubmitButton}}:hover:not(:disabled) {
     background: color-mix(in srgb, var(--lm-a) 62%, var(--lm-panel-soft)) !important;
 }
 
-.chatEntry button[type="submit"].chatSubmitButton:active:not(:disabled) {
+.chatEntry button[type="submit"]{{chatSubmitButton}}:active:not(:disabled) {
     transform: scale(0.92);
 }
 
-.chatEntry button[type="submit"].chatSubmitButton:disabled,
-.chatEntry button[type="submit"].chatSubmitButton.disabled {
+.chatEntry button[type="submit"]{{chatSubmitButton}}:disabled,
+.chatEntry button[type="submit"]{{chatSubmitButton}}{{chatSubmitButton.disabled}} {
     background: rgba(255, 255, 255, 0.045) !important;
     box-shadow: none !important;
     color: rgba(255, 255, 255, 0.28) !important;
     cursor: default !important;
 }
 
-/* Uniform 40x40 glass action buttons (Emoticon, Attachment, Voice) aligned dead-center with composer */
-.chatEntry .chatEntryActionsContainer {
+/* emoticon, attachment and voice buttons: 40px, centered on the message box */
+.chatEntry {{chatEntryActionsContainer}} {
     height: 40px !important;
     padding: 0 !important;
     align-self: center;
@@ -2198,7 +2284,7 @@ html.ChatPopup .chatDialogs {
     gap: 6px;
 }
 
-.chatEntry .chatEntryActionsGroup {
+.chatEntry {{chatEntryActionsGroup}} {
     height: 40px !important;
     padding: 0 !important;
     display: flex !important;
@@ -2206,8 +2292,8 @@ html.ChatPopup .chatDialogs {
     gap: 6px;
 }
 
-.chatEntry .EmoticonPickerButton,
-.chatEntry .EmbedButton,
+.chatEntry {{EmoticonPickerButton}},
+.chatEntry {{EmbedButton}},
 .chatEntry .VoiceToggle {
     width: 40px !important;
     min-width: 40px !important;
@@ -2230,22 +2316,22 @@ html.ChatPopup .chatDialogs {
     transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.chatEntry .EmoticonPickerButton:hover,
-.chatEntry .EmbedButton:hover,
+.chatEntry {{EmoticonPickerButton}}:hover,
+.chatEntry {{EmbedButton}}:hover,
 .chatEntry .VoiceToggle:hover:not(.Disabled) {
     background: var(--lm-hover) !important;
     border-color: var(--lm-border-strong) !important;
     color: #fff !important;
 }
 
-.chatEntry .EmoticonPickerButton:active,
-.chatEntry .EmbedButton:active,
+.chatEntry {{EmoticonPickerButton}}:active,
+.chatEntry {{EmbedButton}}:active,
 .chatEntry .VoiceToggle:active:not(.Disabled) {
     transform: scale(0.92);
 }
 
-.chatEntry .EmoticonPickerButton svg,
-.chatEntry .EmbedButton svg {
+.chatEntry {{EmoticonPickerButton}} svg,
+.chatEntry {{EmbedButton}} svg {
     width: 18px !important;
     height: 18px !important;
 }
@@ -2309,7 +2395,7 @@ html.ChatPopup .chatDialogs {
     }
 }
 
-/* Thin flat glass scrollbars */
+/* thin scrollbars */
 html.friendsui-container ::-webkit-scrollbar {
     width: 5px;
     height: 5px;

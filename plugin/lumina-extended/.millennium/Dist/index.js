@@ -27,9 +27,12 @@ const patchSoon = (delays) => {
     for (const ms of delays) setTimeout(patchAcrylic, ms);
 };
 
-// windows opened in a burst share one patch, plus one more once they have settled
+// windows opened in a burst share one patch, plus one more once they have
+// settled; with Acrylic off there is nothing to patch (turning it on patches
+// the open windows from the theme)
 let quick = 0, settle = 0;
 const patchAfterOpen = () => {
+    if (!acrylicOn) return;
     clearTimeout(quick);
     clearTimeout(settle);
     quick = setTimeout(patchAcrylic, 300);

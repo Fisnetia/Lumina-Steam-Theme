@@ -9,7 +9,7 @@
         linear-gradient(160deg, #132038 0%, #0c1222 55%, #080b16 100%);
 }
 
-/* the moving aurora of js/aurora.js, over the gradient above */
+/* the moving aurora of js/backdrop-gl.js, over the gradient above */
 .lm-aurora-layer {
     position: absolute;
     inset: 0;

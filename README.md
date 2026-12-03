@@ -1,18 +1,8 @@
 # Lumina
 
-A glass theme for the Steam desktop client, built on [Millennium](https://steambrew.app): translucent panels and menus over a live wallpaper.
+A theme for the Steam desktop client, built on [Millennium](https://steambrew.app). It offers liquid glass and acrylic materials, with aurora, image, video and Wallpaper Engine backdrops. Redesigned library, nav menus and friends list.
 
 [中文](README.zh-CN.md)
-
-![Library](docs/screenshots/library.jpg)
-
-![Morphing nav menu](docs/screenshots/nav-menu.gif)
-
-![Title bar menus](docs/screenshots/title-menus.gif)
-
-![Game page](docs/screenshots/game.jpg)
-
-![Store](docs/screenshots/store.jpg)
 
 ## Installation
 
@@ -38,6 +28,7 @@ The script auto-detects Steam, checks installed Millennium and Lumina versions (
 - **Wallpaper**: a picture or video file, or an item from the Wallpaper Engine library. Scenes run live in Steam; other windows show a still of them.
 - **Blur**: how much the backdrop is blurred (default 0 px).
 - **Wallpaper mouse**: Wallpaper Engine scenes follow the mouse (parallax and cursor effects).
+- **Wallpaper FPS**: frame rate cap of Scene and web wallpapers (10–60); lower uses less power.
 - **Desktop blur** (Acrylic backdrop only): *Soft* (default) uses lighter Windows DWM blur that keeps desktop shapes clearer; *Strong* uses heavier frosted acrylic.
 
 **Interface**

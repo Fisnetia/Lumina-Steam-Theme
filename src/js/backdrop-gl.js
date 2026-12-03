@@ -1,5 +1,8 @@
 /*
- * WebGL backdrop and library-pane liquid-glass compositor.
+ * WebGL backdrop: the aurora, the wallpaper drawn in WebGL, and the liquid
+ * glass of the two library panes. They share one canvas and context, since
+ * the panes refract the backdrop drawn here and the windows share a limited
+ * number of WebGL contexts.
  *
  * Aurora mode (css/conditions/backdrop-aurora.css): draws drifting noise bands
  * behind the main window, friends list, dialogs and login window at 0.25x /
@@ -12,13 +15,13 @@
  *   light behind the left game list and right library pane.
  * - Wallpaper (picture, video, Wallpaper Engine scene; html.lm-gl-wall):
  *   uploads the media to WebGL, applies cover cropping, optional separable
- *   Gaussian blur (--lm-blur-px) and CSS-matched colour grading, and renders
+ *   Gaussian blur (--lm-blur-px) and CSS-matched color grading, and renders
  *   the same full-resolution liquid-glass panes. Web wallpapers, animated GIFs
  *   and Desktop Acrylic fall back to the DOM + SVG pipeline automatically.
  */
 (() => {
-    if (window.__lmAurora) return;
-    window.__lmAurora = true;
+    if (window.__lmBackdropGL) return;
+    window.__lmBackdropGL = true;
 
     const html = document.documentElement;
     const isMain = html.classList.contains("MillenniumWindow_MainSteamWindow");
@@ -64,7 +67,7 @@ float fbm(vec2 p) {
 }
 
 // One curtain: a bright lower edge, vertical rays rising from it and fading,
-// brightness varying along it; its colour turns toward c2 higher up.
+// brightness varying along it; its color turns toward c2 higher up.
 vec3 band(vec2 uv, float aspect, float seed, float height, float tilt, vec3 color) {
     float x = uv.x * aspect;
     float sway = fbm(vec2(x * 0.55 + seed, t * 0.08 + seed * 4.0));
@@ -147,9 +150,37 @@ void main() {
     gl_FragColor = vec4(grade(acc / wSum), 1.0);
 }`;
 
+    // Downscales a wallpaper much larger than the canvas to the canvas's size:
+    // 3x3 taps over each output pixel. A single bilinear sample would skip
+    // source pixels and leave stair steps on edges, worst in the refraction.
+    const RESAMPLE_FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D uTex;
+uniform vec2 uRes;
+uniform vec4 uCover;
+uniform float uFlipY;
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec3 acc = vec3(0.0);
+    for (int y = 0; y < 3; y++) {
+        for (int x = 0; x < 3; x++) {
+            vec2 p = clamp(uv + (vec2(float(x), float(y)) - 1.0) / (3.0 * uRes), 0.0, 1.0);
+            vec2 suv = p * uCover.xy + uCover.zw;
+            if (uFlipY > 0.5) suv.y = 1.0 - suv.y;
+            acc += texture2D(uTex, suv).rgb;
+        }
+    }
+    gl_FragColor = vec4(acc / 9.0, 1.0);
+}`;
+
     // Full-resolution composite pass matching the SVG liquid-glass filter:
     // analytic rounded-rect SDF, t^2 inward bevel refraction, 3-channel RGB
-    // dispersion (SPREAD = 0.14), 4 px coloured rim and liquid-tone grading.
+    // dispersion (SPREAD = 0.14), 4 px colored rim and liquid-tone grading.
     const PANE_FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -230,7 +261,7 @@ vec3 applyPane(vec3 base, vec2 pos, vec2 uv, vec4 rect, vec4 meta) {
         body = uHasPaneTex > 0.5 ? texture2D(uPaneTex, clamp(uv, 0.001, 0.999)).rgb : base;
     }
 
-    // 4 px coloured rim band
+    // 4 px colored rim band
     float k = inside < 4.0 ? 1.0 - clamp(inside, 0.0, 4.0) / 4.0 : 0.0;
     float rimA = k * k;
     if (rimA > 0.0) {
@@ -253,7 +284,7 @@ void main() {
     gl_FragColor = vec4(col, 1.0);
 }`;
 
-    // the accent colour (#rgb, #rrggbb or rgb()) as rgb 0-1
+    // the accent color (#rgb, #rrggbb or rgb()) as rgb 0-1
     const parse = (v) => {
         let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
         if (m) {
@@ -269,7 +300,9 @@ void main() {
     const fboA = { fbo: null, tex: null, w: 0, h: 0, ok: false };
     const fboB = { fbo: null, tex: null, w: 0, h: 0, ok: false };
     const fboC = { fbo: null, tex: null, w: 0, h: 0, ok: false };
+    const fboD = { fbo: null, tex: null, w: 0, h: 0, ok: false };   // wallpaper at canvas size
     let raf = 0, compRaf = 0, last = 0, colors = [0.49, 0.77, 1];
+    let sceneFps = 30;   // Wallpaper FPS, for copying scene frames
     let mode = "", liquid = false, strength = 50, blurPx = 0, wallDim = 0.18, liquidBlur = 0, radiusStr = "";
     let failed = false, lostCount = 0, retryTimer = 0;
     const uni = {}, pUni = {}, bUni = {};
@@ -277,6 +310,8 @@ void main() {
     // Active wallpaper media state (main window only)
     let boundSrc = null, wallVideo = null, wallSceneEl = null, wallImg = null;
     let rvfcId = 0, lastVideoFrame = -1, wallActive = false, wallUploaded = false, wallBlurred = false, lastBlurKey = "";
+    let resProg = null, wallResampled = false, resampleKey = "";
+    const rUni = {};
     let wallMediaW = 0, wallMediaH = 0, wallTexW = 0, wallTexH = 0, wallGrade = 1.0;
 
     const wallSource = () => {
@@ -382,12 +417,18 @@ void main() {
                 }
                 bUni.p = gl.getAttribLocation(blurProg, "p");
             }
+            resProg = link(VERT, RESAMPLE_FRAG);
+            if (resProg) {
+                for (const n of ["uTex", "uRes", "uCover", "uFlipY"]) rUni[n] = gl.getUniformLocation(resProg, n);
+                rUni.p = gl.getAttribLocation(resProg, "p");
+            }
             wallTex = makeTex();
             wallTexW = wallTexH = 0;
         }
         hasAuroraFrame = false;
         wallUploaded = false;
         wallBlurred = false;
+        wallResampled = false;
         return true;
     };
 
@@ -500,7 +541,7 @@ void main() {
         if (r > 24) { scale = 0.125; passes = 3; }
         else if (r > 10) { scale = 0.25; passes = 2; }
         else if (r > 6) { scale = 0.5; passes = 2; }
-        else if (r >= 1.5) { scale = 0.5; passes = 1; }
+        else if (r > 4) { scale = 0.5; passes = 1; }   // up to 4px at full size, upscaling would soften it
         const bw = Math.max(2, Math.round(cw * scale));
         const bh = Math.max(2, Math.round(ch * scale));
         if (!ensureFbo(outSlot, bw, bh) || !ensureFbo(fboB, bw, bh)) return false;
@@ -613,6 +654,24 @@ void main() {
         wallMediaH = mh;
         wallUploaded = true;
         wallBlurred = false;
+        wallResampled = false;
+        return true;
+    };
+
+    const resample = (cov, pw, ph) => {
+        if (!resProg || !ensureFbo(fboD, pw, ph)) return false;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboD.fbo);
+        gl.viewport(0, 0, pw, ph);
+        gl.useProgram(resProg);
+        bindQuad(rUni.p);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, wallTex);
+        gl.uniform1i(rUni.uTex, 0);
+        gl.uniform2f(rUni.uRes, pw, ph);
+        gl.uniform4fv(rUni.uCover, cov);
+        gl.uniform1f(rUni.uFlipY, 1);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         return true;
     };
 
@@ -621,17 +680,29 @@ void main() {
         if (!refreshLayout()) return false;
         const cw = cachedCw, ch = cachedCh;
         const cov = coverUv(cw, ch, wallMediaW, wallMediaH);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pw = Math.max(1, Math.round(cw * dpr)), ph = Math.max(1, Math.round(ch * dpr));
+        let src = wallTex, srcCov = cov, srcFlip = 1;
+        if (Math.max(wallMediaW * cov[0] / pw, wallMediaH * cov[1] / ph) > 1.3) {
+            const key = `${pw}x${ph}`;
+            if (!wallResampled || resampleKey !== key) {
+                wallResampled = resample(cov, pw, ph);
+                resampleKey = key;
+                wallBlurred = false;
+            }
+            if (wallResampled) { src = fboD.tex; srcCov = UNIT_COVER; srcFlip = 0; }
+        }
         const needBgBlur = blurPx > 0.01;
         const needPaneBlur = liquidBlur > 0.01 && hasVisiblePane();
         if (needBgBlur || needPaneBlur) {
             const key = `${cw}x${ch}x${blurPx}x${wallDim}x${needPaneBlur ? liquidBlur : 0}x${wallGrade}`;
             if (!wallBlurred || lastBlurKey !== key) {
-                if (needBgBlur && !blurToFbo(wallTex, cov, 1, wallGrade, cw, ch, blurPx, fboA)) {
+                if (needBgBlur && !blurToFbo(src, srcCov, srcFlip, wallGrade, cw, ch, blurPx, fboA)) {
                     setWallActive(false); return false;
                 }
                 if (needPaneBlur) {
                     const paneR = needBgBlur ? Math.hypot(blurPx, liquidBlur) : liquidBlur;
-                    if (!blurToFbo(wallTex, cov, 1, wallGrade, cw, ch, paneR, fboC)) {
+                    if (!blurToFbo(src, srcCov, srcFlip, wallGrade, cw, ch, paneR, fboC)) {
                         setWallActive(false); return false;
                     }
                 }
@@ -639,10 +710,10 @@ void main() {
                 lastBlurKey = key;
             }
         }
-        const bgTex = needBgBlur ? fboA.tex : wallTex;
-        const bgCov = needBgBlur ? UNIT_COVER : cov;
+        const bgTex = needBgBlur ? fboA.tex : src;
+        const bgCov = needBgBlur ? UNIT_COVER : srcCov;
         const bgGrade = needBgBlur ? 0 : wallGrade;
-        const bgFlipY = needBgBlur ? 0 : 1;
+        const bgFlipY = needBgBlur ? 0 : srcFlip;
         const paneTex = needPaneBlur ? fboC.tex : null;
         if (!renderComposite(bgTex, bgCov, bgGrade, bgFlipY, paneTex)) return false;
         setWallActive(true);
@@ -686,8 +757,8 @@ void main() {
             paneObs.observe(canvas);
         }
         ensurePanes();
-        // Direct-child / style observers matching bottom-bar.js so 0-fps static
-        // picture mode updates immediately on Store / Library / Downloads switches.
+        // page switches (Store, Library, Downloads) are seen at once, as in
+        // js/bottom-bar.js: a still picture draws no frames that would notice them
         if (!navObs) navObs = new MutationObserver(() => { ensurePanes(); scheduleComposite(); });
         const frame = document.querySelector(CONTENT_FRAME);
         if (frame !== watchedFrame) {
@@ -790,6 +861,7 @@ void main() {
         boundSrc = null;
         wallUploaded = false;
         wallBlurred = false;
+        wallResampled = false;
         lastBlurKey = "";
         wallMediaW = wallMediaH = 0;
     };
@@ -841,7 +913,7 @@ void main() {
             if (!still.matches) raf = requestAnimationFrame(loop);
         } else if (isWallGlMode()) {
             if (wallSceneEl) {
-                if (now - last >= 1000 / FPS - 2) { last = now; drawSceneFrame(); }
+                if (now - last >= 1000 / sceneFps - 2) { last = now; drawSceneFrame(); }
                 raf = requestAnimationFrame(loop);
             } else if (wallVideo && typeof wallVideo.requestVideoFrameCallback !== "function") {
                 if (now - last >= 1000 / FPS - 2) {
@@ -878,7 +950,7 @@ void main() {
         paneEls[0] = paneEls[1] = null;
         const oldCanvas = canvas;
         const oldGl = gl;
-        canvas = gl = prog = paneProg = blurProg = vbo = wallTex = null;
+        canvas = gl = prog = paneProg = blurProg = resProg = vbo = wallTex = null;
         if (oldCanvas) {
             oldCanvas.remove();
             const lose = oldGl && !oldGl.isContextLost() && oldGl.getExtension("WEBGL_lose_context");
@@ -890,6 +962,7 @@ void main() {
         resetFboSlot(fboA);
         resetFboSlot(fboB);
         resetFboSlot(fboC);
+        resetFboSlot(fboD);
         hasAuroraFrame = false;
     };
 
@@ -907,6 +980,8 @@ void main() {
         if (!Number.isNaN(bp)) blurPx = Math.min(Math.max(bp, 0), 64);
         const wd = parseFloat(cs.getPropertyValue("--lm-wall-dim"));
         if (!Number.isNaN(wd)) wallDim = Math.min(Math.max(wd / 100, 0), 0.95);
+        const sf = parseFloat(cs.getPropertyValue("--lm-wall-fps"));
+        if (!Number.isNaN(sf)) sceneFps = Math.min(Math.max(sf, 10), 60);
         const lb = parseFloat(cs.getPropertyValue("--lm-liquid-blur"));
         if (!Number.isNaN(lb)) liquidBlur = Math.min(Math.max(lb, 0), 24);
         const rs = cs.getPropertyValue("--lm-radius").trim();

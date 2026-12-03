@@ -1,18 +1,8 @@
 # Lumina · 流光
 
-基于 [Millennium](https://steambrew.app) 的 Steam 桌面客户端主题：半透明的玻璃面板和菜单，背后是动态壁纸。
+基于 [Millennium](https://steambrew.app) 的 Steam 桌面客户端主题，提供液态玻璃与亚克力两种界面材质，背景支持极光、图片、视频及 Wallpaper Engine 壁纸。重新设计了游戏库、导航菜单与好友列表。
 
 [English](README.md)
-
-![库](docs/screenshots/library.jpg)
-
-![变形导航菜单](docs/screenshots/nav-menu.gif)
-
-![标题栏菜单](docs/screenshots/title-menus.gif)
-
-![游戏详情页](docs/screenshots/game.jpg)
-
-![商店](docs/screenshots/store.jpg)
 
 ## 安装
 
@@ -38,6 +28,7 @@ irm https://raw.githubusercontent.com/Fisnetia/Lumina-Steam-Theme/main/install.p
 - **壁纸**：选择图片或视频，或从 Wallpaper Engine 壁纸库中挑选。Scene 在 Steam 里实时渲染，其他窗口显示它的静态画面。
 - **模糊**：背景的模糊程度（默认 0 px）。
 - **壁纸鼠标响应**：Wallpaper Engine 的 Scene 跟随鼠标（视差、光标特效）。
+- **帧率**：Scene 与网页壁纸的帧率上限（10–60），越低越省电。
 - **桌面模糊**（仅桌面亚克力背景）：*轻模糊*（默认）采用更轻的系统模糊，保留更多桌面轮廓；*强模糊*为更重的磨砂亚克力。
 
 **界面**
