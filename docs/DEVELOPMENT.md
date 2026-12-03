@@ -72,7 +72,7 @@ src/js/wallpaper.js              壁纸设置卡片、WE 预览图墙，各窗�
 src/js/i18n.js                   中文界面下的设置页文字
 src/js/root-has.js               把 Steam 的 :root:has() 颜色规则改成静态的 :root 规则（性能）
 src/js/backdrop-gl.js            WebGL 背景：极光（各窗口）、主窗口的 WebGL 壁纸和两块库面板的液态玻璃
-src/vendor/webwallgl/            Wallpaper Engine 场景渲染引擎（MIT，第三方，原样复制）
+src/vendor/webwallgl/            Wallpaper Engine 场景渲染引擎（MIT，第三方，有两处补丁，见"壁纸"）
 plugin/lumina-extended/          可选配套插件：壁纸库列表、本机文件服务、共享背景静态图、桌面亚克力
 tools/                           构建、打包、调试和测试脚本
 ```
@@ -117,6 +117,8 @@ tools/                           构建、打包、调试和测试脚本
 - 其他窗口显示静态画面：主窗口渲染约 2.5 秒后，从画布截一帧（webwallgl 的画布保留绘制缓冲，可以直接复制）存进 IndexedDB 的 `frame`（换壁纸时清空）并广播；截到之前用预览图的第一帧，所以 GIF 预览不会在背景里循环。动图只在主窗口里动。
 - Steam 界面盖在画布上，画布收不到鼠标，所以主窗口的鼠标移动每帧转发一次给它；设置关闭时把指针放回中心；点击属于界面，不转发。
 - 挂载过程中窗口可能从隐藏变为可见，所以挂载完成时如果窗口已经可见，要主动恢复播放。
+- webwallgl 补丁：网页壁纸只有一个铺满窗口的 canvas 时，webwallgl 把它改成 `position: fixed` 铺满。若这个 canvas 撑着父元素的宽度（如 flex 居中的 `body` 里的头部区域），父元素会塌成 0 宽，背景随之消失。补丁在钉住后检查父元素宽度，缩到一半以下就还原 canvas 的样式。升级 webwallgl 时要重新打上（搜索 `__weFluid=1`）。
+- webwallgl 补丁：网页壁纸的帧率上限只作用于 `requestAnimationFrame`，CSS 动画和过渡仍按显示器刷新率运行（如“Time lapse”的时钟）。壁纸 iframe 与主窗口共用合成器，主窗口因此按刷新率出帧，每帧重新合成所有毛玻璃。补丁把壁纸里运行中的 CSS 动画暂停，在壁纸自己的帧里（没有 rAF 循环时按帧率上限）设置 `currentTime` 推进；帧率上限为 60 时交还浏览器。升级时重新打上（搜索 `lmCss`、`lmF`）。
 - 视频、Scene、网页壁纸在窗口最小化或隐藏时暂停。实测（3D 引擎占用，8 秒平均）：静态图片 0%，Scene 约 2%，视频约 2%（视频解码不算在内）。液态玻璃开启后多几个百分点。
 
 ## 极光
