@@ -1,7 +1,7 @@
 """Build the theme and sync it into the Millennium marketplace repo (Fisnetia/lumina).
 
   python tools/publish.py <version>          build, sync, commit
-  python tools/publish.py <version> --push   also push and tag v<version>
+  python tools/publish.py <version> --push   also push and tag v<version> (never forced)
 
 The marketplace repo holds the built theme at its root; Millennium installs it
 into themes/lumina and updates users on every commit to main. Its READMEs and
@@ -93,9 +93,9 @@ def main():
         git("commit", "-q", "-m", f"Version {version}")
         print("committed", git("log", "-1", "--format=%h %s"))
     if push:
-        git("tag", "-f", f"v{version}")
+        git("tag", f"v{version}")
         git("push", "-q", "origin", "main")
-        git("push", "-q", "-f", "origin", f"v{version}")
+        git("push", "-q", "origin", f"v{version}")
         print("pushed main and", f"v{version}")
 
 
