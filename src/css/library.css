@@ -276,6 +276,18 @@ html.lm-nav-compact {{SuperNav.MenuButton}} {
     box-shadow: var(--lm-sheen), 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 
+/* Title bar capsules are not drag regions anywhere in their box: crossing a
+   drag seam between two buttons counts as the pointer leaving the page and
+   coming back, which restyles the whole page each time. The window still
+   drags from the blank title bar around them. */
+{{ForceOpaqueBackground.TitleBar}} > {{ForceOpaqueBackground.RootMenuBar}},
+{{ForceOpaqueBackground.TitleBar}} > {{ForceOpaqueBackground.TitleBarControls}},
+{{ForceOpaqueBackground.SuperNavBar}},
+.title-bar-actions {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+}
+
 {{RootMenuBar.RootMenuButton}} {
     height: 24px;
     align-items: center;
