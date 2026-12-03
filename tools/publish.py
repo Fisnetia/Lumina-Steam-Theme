@@ -9,12 +9,13 @@ The marketplace repo holds the built theme at its root; Millennium installs it
 into themes/lumina and updates users on every commit to main. Its READMEs and
 .github/ are kept; everything else is replaced by dist/.
 
-Changes are committed one source commit at a time, so each file in that repo
-shows what changed it: a changed file goes with the latest commit in this
-repo since the last publish that touched its src/ counterpart, under that
-commit's subject. skin.json and anything left over (uncommitted work, build
-output that changed on its own) go into a final version commit, which records
-this repo's HEAD as "Source: <hash>" for the next publish. Without that record
+Changes are committed one source commit at a time, so each commit there
+holds exactly what one commit here changed, under its subject: every commit
+since the last publish is built in a scratch worktree and the difference from
+the previous build is committed. A commit and its revert, both in that range,
+are skipped. The version bump, uncommitted work and edits made in that repo
+itself (its READMEs) go into a final version commit, which records this
+repo's HEAD as "Source: <hash>" for the next publish. Without that record
 everything goes into the version commit.
 
 The plugin is zipped as release/market/lumina-extended-<version>.zip for that
@@ -23,13 +24,14 @@ versions in this repo are separate.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIST = os.path.join(ROOT, "dist")
 PLUGIN = os.path.join(ROOT, "plugin", "lumina-extended")
 OUT_DIR = os.path.join(ROOT, "release", "market")
 REPO = os.environ.get("LUMINA_MARKET_REPO", os.path.join(os.path.dirname(ROOT), "lumina-millennium"))
@@ -60,37 +62,84 @@ def last_source():
     return None
 
 
-def changed_paths():
-    out = subprocess.run(["git", "-C", REPO, "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"],
-                         check=True, capture_output=True, text=True).stdout
-    return [e[3:] for e in out.split("\0") if e]
+def sync(dist, version):
+    """Replace the marketplace repo's theme files with dist/, keeping KEEP."""
+    for name in os.listdir(REPO):
+        if name in KEEP:
+            continue
+        path = os.path.join(REPO, name)
+        shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
+    for name in os.listdir(dist):
+        if name == "skin.json":
+            continue
+        src, dst = os.path.join(dist, name), os.path.join(REPO, name)
+        shutil.copytree(src, dst) if os.path.isdir(src) else shutil.copy2(src, dst)
+
+    skin = json.load(open(os.path.join(dist, "skin.json"), encoding="utf-8"))
+    out = {}
+    for k, v in skin.items():
+        out[k] = version if k == "version" else v
+        if k == "author":
+            out["github"] = {"owner": OWNER, "repo_name": NAME}
+        if k == "description":
+            out["header_image"] = COVER
+            out["splash_image"] = COVER
+    with open(os.path.join(REPO, "skin.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def build(root):
+    cmd = [sys.executable, os.path.join(root, "tools", "build.py"), "--offline", "--no-install"]
+    if subprocess.run(cmd, cwd=root, capture_output=True, text=True).returncode:
+        sys.exit(f"build failed in {root}")
+    return os.path.join(root, "dist")
+
+
+def replayed(base, head):
+    """Commits in base..head to replay: all but a commit and its revert when both are in range."""
+    commits = src_git("rev-list", "--reverse", f"{base}..{head}").split()
+    skip = set()
+    for h in commits:
+        m = re.search(r"This reverts commit ([0-9a-f]{40})", src_git("log", "-1", "--format=%B", h))
+        if m and m.group(1) in commits:
+            skip.update((h, m.group(1)))
+    return [h for h in commits if h not in skip]
+
+
+def theme_staged():
+    """Stage theme files only; the marketplace repo's own files wait for the version commit."""
+    git("add", "-A", "--", ".", *(f":!{k}" for k in KEEP if k != ".git"))
+    return bool(git("diff", "--cached", "--name-only"))
 
 
 def commit_changes(version, summary):
     """One commit per source commit, then the version commit; returns how many were made."""
     head = src_git("rev-parse", "HEAD")
     base = last_source()
-    paths = changed_paths()
-    groups = {}
+    current = json.load(open(os.path.join(REPO, "skin.json"), encoding="utf-8")).get("version", version)
+    made = 0
     if base:
-        for p in paths:
-            if p == "skin.json":
-                continue
-            h = src_git("log", "-1", "--format=%H", f"{base}..{head}", "--", f"src/{p}")
-            if h:
-                groups.setdefault(h, []).append(p)
+        tmp = tempfile.mkdtemp(prefix="lumina-replay-")
+        work = os.path.join(tmp, "src")
+        src_git("worktree", "add", "-q", "--detach", work, base)
+        try:
+            for h in replayed(base, head):
+                src_git("-C", work, "checkout", "-q", "--detach", h)
+                shutil.copy2(os.path.join(ROOT, "tools", "classmap.json"), os.path.join(work, "tools", "classmap.json"))
+                sync(build(work), current)
+                if theme_staged():
+                    git("commit", "-q", "-m", src_git("log", "-1", "--format=%s", h))
+                    print("committed", git("log", "-1", "--format=%h %s"))
+                    made += 1
+        finally:
+            src_git("worktree", "remove", "--force", work)
+            shutil.rmtree(tmp, ignore_errors=True)
     else:
         print("no Source record in the marketplace repo: one version commit")
-    made = 0
-    for h in src_git("rev-list", "--reverse", f"{base}..{head}").split() if base else []:
-        if h not in groups:
-            continue
-        git("add", "-A", "--", *groups[h])
-        git("commit", "-q", "-m", src_git("log", "-1", "--format=%s", h))
-        print("committed", git("log", "-1", "--format=%h %s"))
-        made += 1
     if src_git("status", "--porcelain", "--", "src"):
         print("note: uncommitted changes in src/ go into the version commit")
+    sync(build(ROOT), version)
     git("add", "-A")
     if made or git("status", "--porcelain"):
         msg = ["-m", summary, "-m", f"Version {version}"] if summary else ["-m", f"Version {version}"]
@@ -132,33 +181,6 @@ def main():
         summary = rest[i + 1].strip()
     if not os.path.isdir(os.path.join(REPO, ".git")):
         sys.exit(f"not a git repo: {REPO}")
-    if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py"), "--offline", "--no-install"]).returncode:
-        sys.exit("build failed")
-
-    for name in os.listdir(REPO):
-        if name in KEEP:
-            continue
-        path = os.path.join(REPO, name)
-        shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
-    for name in os.listdir(DIST):
-        src, dst = os.path.join(DIST, name), os.path.join(REPO, name)
-        if name == "skin.json":
-            continue
-        shutil.copytree(src, dst) if os.path.isdir(src) else shutil.copy2(src, dst)
-
-    skin = json.load(open(os.path.join(DIST, "skin.json"), encoding="utf-8"))
-    out = {}
-    for k, v in skin.items():
-        out[k] = version if k == "version" else v
-        if k == "author":
-            out["github"] = {"owner": OWNER, "repo_name": NAME}
-        if k == "description":
-            out["header_image"] = COVER
-            out["splash_image"] = COVER
-    with open(os.path.join(REPO, "skin.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-
     print("plugin", zip_plugin(version))
 
     if not commit_changes(version, summary):
