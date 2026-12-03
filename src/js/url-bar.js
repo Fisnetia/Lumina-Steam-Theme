@@ -163,23 +163,35 @@
         });
     };
 
-    // Millennium #1000: the renamed @keyframes never match Steam's onAnimationEnd
-    // check, so the "Copied!" toast would replay on every route change; the
-    // animationend is sent again with the renamed name.
+    // Steam remounts the "Copied!" toast on every re-render and clears it on
+    // animationend by comparing the animation name with its class map entry.
+    // Millennium appends the readable name to that entry, so the check fails
+    // and the toast replays on every route change (Millennium #1000). It is
+    // cleared here with the name Steam expects: when its animation ends, or
+    // one animation length after it first appears, since each remount
+    // restarts it.
     const CONFIRM = "{{FloatingConfirmation.FloatingConfirmation}}";
     const CONFIRM_ANIM = "{{FloatingConfirmation.FloatingConfirmationAnimation}}".replace(/^\./, "");
+    const toast = () => document.body && document.body.querySelector(`:scope > ${CONFIRM}`);
+    const dismiss = () => {
+        const el = toast();
+        if (el) el.dispatchEvent(new AnimationEvent("animationend", {
+            animationName: CONFIRM_ANIM + " FloatingConfirmationAnimation",
+            bubbles: true,
+        }));
+    };
     document.addEventListener("animationend", (e) => {
-        if (!e.isTrusted || e.animationName !== CONFIRM_ANIM) return;
-        const el = e.target;
-        if (!el || !el.matches || !el.matches(CONFIRM)) return;
-        setTimeout(() => {
-            if (!el.isConnected) return;
-            el.dispatchEvent(new AnimationEvent("animationend", {
-                animationName: CONFIRM_ANIM + " FloatingConfirmationAnimation",
-                bubbles: true,
-            }));
-        }, 0);
+        if (e.isTrusted && e.animationName === CONFIRM_ANIM && e.target.matches?.(CONFIRM)) setTimeout(dismiss, 0);
     }, true);
+    let deadline = 0;
+    if (document.body) new MutationObserver(() => {
+        const el = toast();
+        if (!el) { clearTimeout(deadline); deadline = 0; return; }
+        if (deadline) return;
+        const d = getComputedStyle(el).animationDuration;
+        const ms = parseFloat(d) * (d.endsWith("ms") ? 1 : 1000) || 1000;
+        deadline = setTimeout(() => { deadline = 0; dismiss(); }, ms + 150);
+    }).observe(document.body, { childList: true });
 
     // web views mount their URL bar lazily
     const scan = () => document.querySelectorAll("{{ForceOpaqueBackground.URLBar}}:not([data-lm-url])").forEach((bar) => {
