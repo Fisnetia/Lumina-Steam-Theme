@@ -2640,6 +2640,13 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: 6px !important;
 }
 
+/* "+N" tile after the achievement icons: rounded and glassy like them */
+{{RightAchievementSection.IconRow}} > :not({{AchievementIconWrapper.AchievementIconWrapper}}) {
+    border-radius: 6px !important;
+    border-color: var(--lm-border-strong) !important;
+    background: var(--lm-panel-soft) !important;
+}
+
 {{RightAchievementSection.GroupsSection}} {{RightAchievementSection.DLC}} {
     border-radius: var(--lm-r-sm) !important;
     border: 1px solid rgba(186, 120, 245, 0.28) !important;
