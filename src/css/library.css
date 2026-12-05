@@ -2405,13 +2405,14 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 /* Event details over a game page. Steam blurs the page with a backdrop-filter on
    the overlay itself, which would leave the cards nothing to blur, so that blur
-   moves to a pseudo-element under them. */
-{{AppDetailsOverlayTransitionGroup}} > div {
+   moves to a pseudo-element under them. The achievements overlay keeps its
+   own blur. */
+{{AppDetailsOverlayTransitionGroup}} > div:not({{LeftListSizableContainer.AchievementsOverlayContainer}}) {
     position: relative;
     backdrop-filter: none !important;
 }
 
-{{AppDetailsOverlayTransitionGroup}} > div::before {
+{{AppDetailsOverlayTransitionGroup}} > div:not({{LeftListSizableContainer.AchievementsOverlayContainer}})::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -2421,7 +2422,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 /* fading in or out */
-{{AppDetailsOverlayTransitionGroup}} > div[class]:not([class=""])::before {
+{{AppDetailsOverlayTransitionGroup}} > div:not({{LeftListSizableContainer.AchievementsOverlayContainer}})[class]:not([class=""])::before {
     opacity: 0;
 }
 
