@@ -2523,6 +2523,13 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     overflow: hidden !important;
 }
 
+/* under a "Featured" header the picture meets the header, not the card's
+   corner: square top corners, so no notch shows between them */
+{{PartnerEvent.PartnerEventFeaturedHeader}} ~ * :is({{PartnerEvent.PartnerEventMediumImage_Image}}, {{PartnerEvent.PartnerEventLargeImage_Image}}, {{PartnerEvent.PartnerEventSmallImage_Image}}) {
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+}
+
 /* Activity screenshot caption: a glass chip on the picture's corner, text
    colored as in the screenshot viewer */
 {{ScreenshotCaption.ScreenshotCaption}} {
