@@ -2896,3 +2896,14 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 {{AchievementList.AchievementsPage}} {{AchievementsTable.EmptyTableDivider}} {
     border-color: var(--lm-border) !important;
 }
+/* rare achievements: the gold ring reaches past the icon, so the wrappers
+   don't clip and only the picture is rounded */
+{{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementIconWrapper}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}),
+{{AchievementList.AchievementsPage}} {{RareAchievementIconGlowContainerRoot.AchievementIconWrapper}}:has(> {{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) {
+    overflow: visible;
+}
+
+{{AchievementList.AchievementsPage}} {{RareAchievementIconGlowContainerRoot.IconGlow}} {
+    border-radius: 10px;
+}
+
