@@ -731,8 +731,9 @@ html {{TitleBarControls.AccountMenu}} .avatarHolder .avatarStatus.avatarStatus {
 /* Truncated names: on hover Steam draws a full-width copy of the row in a
    body-level layer (HoverOverlay) over the game page. Give it an opaque glass
    background so the overflowing part stays readable. */
-{{HoverPosition.HoverPosition}}:has({{GameListEntryContainer.HoverOverlay}}) {
-    /* an ancestor with opacity < 1 disables backdrop-filter; fade the row itself */
+{{HoverPosition.HoverPosition}}:has({{GameListEntryContainer.HoverOverlay}}),
+{{HoverPosition.HoverPosition}}{{AchievementTooltip.AchievementTooltip}} {
+    /* an ancestor with opacity < 1 disables backdrop-filter; fade the content itself */
     transition: none;
 }
 
@@ -937,11 +938,6 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 /* the game list runs behind the left capsule like the pages on the right */
 {{GameListHomeAndSearch.Container}} .ReactVirtualized__Grid__innerScrollContainer {
-    margin-bottom: var(--lm-bar-space);
-}
-
-/* the web view stays mounted, hidden by an inline display: none */
-{{ForceOpaqueBackground.ContentFrame}}:has(> {{ForceOpaqueBackground.BrowserWrapper}}:not([style*="none"])) {
     margin-bottom: var(--lm-bar-space);
 }
 
@@ -2685,7 +2681,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 {{LeftListSizableContainer.AchievementsOverlayContainer}} {
     background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 18%), 100%), transparent) !important;
-    backdrop-filter: blur(22px) saturate(1.35);
+    backdrop-filter: blur(22px) saturate(1.35) !important;
 }
 
 /* fills the pane instead of Steam's dark inset box */
@@ -2909,35 +2905,63 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     position: absolute;
     inset: 0;
     z-index: -1;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
+    border-radius: inherit;
     pointer-events: none;
+    filter: drop-shadow(0 0 3px rgba(255, 130, 215, 0.72)) drop-shadow(0 0 7px rgba(107, 228, 255, 0.4));
 }
 
-{{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} > .lm-rare-glow {
-    filter: blur(3px);
-    opacity: 0.85;
+.lm-rare-track {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
 }
 
-.lm-rare-dash {
-    x: 0.75px;
-    y: 0.75px;
-    width: calc(100% - 1.5px);
-    height: calc(100% - 1.5px);
-    rx: calc(var(--lm-r-sm) - 0.75px);
-    fill: none;
-    stroke-width: 1.5px;
-    animation: lm-rare-run 7s linear infinite;
+/* Three staggered circular orbs with offset-rotate: 0deg so the streak bends
+   smoothly around 90-degree corners and 78px vertical edges without snapping. */
+.lm-rare-track::before,
+.lm-rare-track::after,
+.lm-rare-track > i {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    offset-path: inset(0 round var(--lm-r-sm));
+    offset-anchor: 50% 50%;
+    offset-rotate: 0deg;
+    animation: lm-rare-run 5s linear infinite;
+    will-change: offset-distance;
 }
 
-.lm-rare-glow .lm-rare-dash {
-    stroke-width: 4px;
+.lm-rare-track > i {
+    width: 142px;
+    height: 142px;
+    background: radial-gradient(circle, rgba(169, 139, 255, 0.94) 0%, rgba(107, 228, 255, 0.72) 50%, transparent 76%);
+    animation-delay: -0.44s;
 }
 
-/* colors and dash lengths are set per dash by js/rare-rim.js */
+.lm-rare-track::after {
+    width: 132px;
+    height: 132px;
+    background: radial-gradient(circle, rgba(255, 122, 214, 1) 0%, rgba(169, 139, 255, 0.9) 50%, transparent 76%);
+    animation-delay: -0.20s;
+}
+
+.lm-rare-track::before {
+    width: 110px;
+    height: 110px;
+    z-index: 2;
+    background: radial-gradient(circle, #fff8e1 0%, #ffd36b 38%, rgba(255, 122, 214, 0.7) 64%, transparent 76%);
+}
+
 @keyframes lm-rare-run {
-    to { stroke-dashoffset: -100; }
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
 }
 
 /* the title in iridescent letters, slowly drifting */
@@ -2984,6 +3008,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: var(--lm-r-sm);
     box-shadow: var(--lm-shadow), var(--lm-sheen);
     overflow: hidden;
+    animation: lm-overlay-in 0.16s ease-out both;
 }
 
 {{AchievementTooltip.UnlockInfo}} {
@@ -3001,17 +3026,19 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     animation: lm-iris-drift 8s linear infinite;
 }
 
-/* Steam's gold rays and halo around the icon */
-{{AchievementList.AchievementsPage}} {{RareAchievementIconGlowContainerRoot.RareAchievementIconGlow}} {
+/* Steam's gold rays and halo around rare achievement icons (achievements page, game page, tooltips) */
+{{RareAchievementIconGlowContainerRoot.RareAchievementIconGlow}} {
     background-image: repeating-conic-gradient(rgba(255, 122, 214, 0.18) 0%, rgba(107, 228, 255, 0) 6%, rgba(169, 139, 255, 0.2) 10%, #ff7ad6 26%, rgba(107, 228, 255, 0.2) 35%, #6be4ff 40%, rgba(255, 211, 107, 0.2) 60%, #a98bff 82%, rgba(255, 122, 214, 0.18) 100%) !important;
 }
 
-{{AchievementList.AchievementsPage}} {{RareAchievementIconGlowContainerRoot.IconGlow}} {
+{{RareAchievementIconGlowContainerRoot.IconGlow}} {
     box-shadow: 0 0 2px 1px rgba(255, 122, 214, 0.55), 0 0 16px 1px rgba(107, 228, 255, 0.4) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lm-rare-dash,
+    .lm-rare-track::before,
+    .lm-rare-track::after,
+    .lm-rare-track > i,
     {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} h1,
     {{AchievementList.AchievementsPage}} [style*="--color-amber-10"],
     {{AchievementList.AchievementsPage}} {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {{AchievementsTable.GlobalProgressText}} {

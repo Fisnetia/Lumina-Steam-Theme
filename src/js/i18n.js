@@ -149,12 +149,13 @@
 
     // Translate synchronously in the MutationObserver microtask (before paint)
     // so settings rows and dropdowns never flash English or jump after render.
-    const isGalleryTarget = (t) => {
+    const SKIP_SEL = ".lm-gallery, {{LeftListSizableContainer.AchievementsOverlayContainer}}";
+    const isIgnoredTarget = (t) => {
         const el = t && (t.nodeType === 1 ? t : t.parentElement);
-        return !!(el && el.closest(".lm-gallery"));
+        return !!(el && el.closest(SKIP_SEL));
     };
     const mo = new MutationObserver((records) => {
-        if (records.every(r => isGalleryTarget(r.target))) return;
+        if (records.every(r => isIgnoredTarget(r.target))) return;
         if (records.some(r => r.addedNodes.length)) translateMenus();
         translatePage();
         mo.takeRecords();   // drop mutations from our own text swaps
