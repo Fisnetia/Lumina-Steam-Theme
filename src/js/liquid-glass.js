@@ -192,12 +192,9 @@
                reach: 0.92, skip: () => html.classList.contains("lm-gl-panes") }),   // 46px at 50%
         pane({ selector: ".lm-morph.lm-morph-inpage", id: "lm-liquid-menu", ready: "lm-liquid-menu-ready",
                reach: 0.56 }),    // 28px at 50%
-        // bottom bar capsules (36px tall; no dispersion, they sit over
-        // scrolling content) and title bar capsules (32px)
-        ...[["{{BottomBarContainer.AddGameButton}}", "add", false],
-            ["{{BottomBarContainer.DownloadStatus}}", "dl", false],
-            ["{{BottomBarContainer.FriendsButton}}", "friends", false],
-            ["{{ForceOpaqueBackground.TitleBar}} > {{ForceOpaqueBackground.RootMenuBar}}", "menus", true],
+        // title bar capsules (32px); bottom bar capsules stay frosted CSS glass
+        // because they float over scrolling library and achievements pages
+        ...[["{{ForceOpaqueBackground.TitleBar}} > {{ForceOpaqueBackground.RootMenuBar}}", "menus", true],
             ["{{ForceOpaqueBackground.SuperNavBar}}", "nav", true],
             ["{{ForceOpaqueBackground.TitleBar}} > {{ForceOpaqueBackground.TitleBarControls}}", "controls", true],
             [".title-bar-actions", "window", true],

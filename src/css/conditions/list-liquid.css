@@ -84,18 +84,6 @@ html {{BottomBarContainer.FriendsButton}}:hover {
     background: color-mix(in srgb, var(--lm-t) calc(var(--lm-liquid-alpha, 24%) + 14%), transparent) !important;
 }
 
-html.lm-liquid-add-ready {{BottomBarContainer.AddGameButton}} {
-    backdrop-filter: url(#lm-liquid-add) var(--lm-pill-tone);
-}
-
-html.lm-liquid-dl-ready {{BottomBarContainer.DownloadStatus}} {
-    backdrop-filter: url(#lm-liquid-dl) var(--lm-pill-tone);
-}
-
-html.lm-liquid-friends-ready {{BottomBarContainer.FriendsButton}} {
-    backdrop-filter: url(#lm-liquid-friends) var(--lm-pill-tone);
-}
-
 html {{BottomBarContainer.BottomBar}}::before {
     background: color-mix(in srgb, var(--lm-t) calc(var(--lm-liquid-alpha, 24%) + 14%), transparent);
     backdrop-filter: var(--lm-pill-tone);
