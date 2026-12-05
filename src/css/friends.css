@@ -1718,14 +1718,40 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     top: 0 !important;
     margin: 0 !important;
     height: 48px !important;
-    padding: 5px 104px 5px 8px !important;
+    padding: 3px 104px 2px 8px !important;
     box-sizing: border-box;
     display: flex !important;
     align-items: center;
 }
 
 .titleBarContainer.ChatTabs .HorizontalMiniSlider,
-.titleBarContainer.ChatTabs .chatTabList,
+.titleBarContainer.ChatTabs .chatTabList {
+    height: 43px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: flex-start;
+}
+
+/* tabs on top, a thin scrollbar under them when they overflow; the strip is
+   not a window drag area, so the scrollbar can be dragged */
+.titleBarContainer.ChatTabs .chatTabList {
+    -webkit-app-region: no-drag;
+    overflow-y: hidden !important;
+}
+
+.titleBarContainer.ChatTabs .chatTabList::-webkit-scrollbar {
+    height: 5px !important;
+}
+
+.titleBarContainer.ChatTabs .chatTabList::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.titleBarContainer.ChatTabs .chatTabList::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
 .titleBarContainer.ChatTabs .ChatTabTransitionGroup {
     height: 38px !important;
     margin: 0 !important;
@@ -1751,12 +1777,19 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     transition: background-color 0.14s ease, border-color 0.14s ease !important;
 }
 
-.chatTabSetContainer .ChatTab::after {
+/* Steam draws separators with ::before and the last tab's ::after */
+.chatTabSetContainer .ChatTab.ChatTab::before {
+    display: none;
+}
+
+.chatTabSetContainer .ChatTab.ChatTab::after {
     content: "";
     position: absolute;
+    top: auto;
     left: 0;
     right: 0;
     bottom: 0;
+    width: auto;
     height: 2px;
     background: var(--lm-a) !important;
     transform: scaleX(0);
@@ -1779,20 +1812,58 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     transform: scaleX(1);
 }
 
-.chatTabSetContainer .ChatTab .ChatTabRow {
+/* the list of all tabs, right of the strip */
+.chatTabSetContainer .chatTabSelector {
+    align-self: flex-start;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 34px !important;
+    height: 38px !important;
+    margin: 0 0 0 2px !important;
+    border-radius: 7px !important;
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid transparent;
+    box-sizing: border-box;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.chatTabSetContainer .chatTabSelector:hover {
+    background: var(--lm-hover) !important;
+    border-color: var(--lm-border);
+}
+
+.chatTabSetContainer .chatTabSelector .SVGIcon_DownArrowContextMenu {
+    width: 12px !important;
+    height: 12px !important;
+    margin: 0 !important;
+    fill: var(--lm-text-dim);
+}
+
+.chatTabSetContainer .chatTabSelector:hover .SVGIcon_DownArrowContextMenu {
+    fill: var(--lm-text);
+}
+
+.chatTabSetContainer .chatTabSelector.UnreadMessages .ChatUnreadMessageIndicator {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: inherit;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .ChatTabRow {
     height: 100% !important;
     align-items: center;
     gap: 6px;
 }
 
-.chatTabSetContainer .ChatTab .friend {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .friend {
     padding: 0 !important;
     margin: 0 !important;
     background: transparent !important;
     align-items: center !important;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder {
     position: relative !important;
     width: 24px !important;
     height: 24px !important;
@@ -1802,7 +1873,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     flex: none !important;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder img.avatar {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder img.avatar {
     width: 24px !important;
     height: 24px !important;
     border-radius: 6px !important;
@@ -1810,7 +1881,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: block;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder .avatarFrame {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder .avatarFrame {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -1820,17 +1891,17 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     pointer-events: none;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder .avatarFrameImg {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder .avatarFrameImg {
     width: 100% !important;
     height: 100% !important;
     display: block;
 }
 
-.chatTabSetContainer .ChatTab .avatarHolder .avatarStatus {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder .avatarStatus {
     display: none !important;
 }
 
-.chatTabSetContainer .ChatTab .labelHolder {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .labelHolder {
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
@@ -1841,26 +1912,26 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     min-width: 0 !important;
 }
 
-.chatTabSetContainer .ChatTab .statusAndName {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .statusAndName {
     height: auto !important;
     line-height: 15px !important;
 }
 
-.chatTabSetContainer .ChatTab .playerName {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .playerName {
     font-size: 12.5px !important;
     font-weight: 500 !important;
     line-height: 15px !important;
     color: inherit !important;   /* the status color Steam puts on .friend */
 }
 
-.chatTabSetContainer .ChatTab .richPresenceContainer {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .richPresenceContainer {
     height: auto !important;
     margin: 0 !important;
     line-height: 13px !important;
 }
 
-.chatTabSetContainer .ChatTab .gameName,
-.chatTabSetContainer .ChatTab .richPresenceLabel {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .gameName,
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .richPresenceLabel {
     font-size: 10.5px !important;
     line-height: 13px !important;
     overflow: hidden;
@@ -1872,7 +1943,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     font-weight: 600 !important;
 }
 
-.chatTabSetContainer .ChatTab .CloseButton {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .CloseButton {
     width: 20px !important;
     height: 20px !important;
     margin: 0 !important;
@@ -1885,14 +1956,29 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
-.chatTabSetContainer .ChatTab .CloseButton:hover {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .CloseButton:hover {
     opacity: 1;
     background: rgba(255, 255, 255, 0.14) !important;
 }
 
-.chatTabSetContainer .ChatTab .CloseButton svg {
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .CloseButton svg {
     width: 9px !important;
     height: 9px !important;
+}
+
+/* the tab list menu: each entry is a whole tab (Steam marks them all Active);
+   the menu item around it carries the hover */
+.ChatTabsContextMenu .ChatTab.ChatTab {
+    height: 36px !important;
+    padding: 0 6px 0 9px !important;
+    border-radius: var(--lm-r-sm) !important;
+    background: transparent !important;
+    box-sizing: border-box;
+}
+
+.ChatTabsContextMenu .ChatTab.ChatTab::before,
+.ChatTabsContextMenu .ChatTab.ChatTab::after {
+    display: none;
 }
 
 /* chat area: transparent over the backdrop */
