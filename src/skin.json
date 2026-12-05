@@ -41,6 +41,10 @@
     },
     {
       "MatchRegexString": "^Steam$",
+      "TargetJs": "js/rare-rim.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
       "TargetJs": "js/smooth-scroll.js"
     },
     {

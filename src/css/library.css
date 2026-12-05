@@ -2826,7 +2826,7 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 /* achievement rows as glass cards; row height unchanged for the virtualized list */
 {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}} {
     --color-achievements-global-progress-common: color-mix(in srgb, var(--lm-a) 22%, transparent);
-    --color-achievements-global-progress-rare: rgba(255, 196, 86, 0.22);
+    --color-achievements-global-progress-rare: rgba(255, 122, 214, 0.2);
     margin: 5px 0 !important;
     border: none !important;
     border-radius: var(--lm-r-sm) !important;
@@ -2841,15 +2841,137 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} {
-    box-shadow: inset 0 0 0 1px rgba(255, 196, 86, 0.28) !important;
+    box-shadow: none !important;
 }
 
 {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:hover {
-    box-shadow: inset 0 0 0 1px rgba(255, 196, 86, 0.5), var(--lm-sheen) !important;
+    box-shadow: var(--lm-sheen) !important;
+}
+
+/* ---- Rare achievements: iridescent instead of Steam's gold ---- */
+{{AchievementList.AchievementsPage}} {
+    --lm-iris: linear-gradient(100deg, #ffd36b, #ff7ad6 28%, #a98bff 52%, #6be4ff 76%, #ffd36b);
+}
+
+/* a thin iridescent rim; on unlocked ones (Steam gives their icon the glow)
+   js/rare-rim.js adds the light that runs round it */
+{{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} {
+    position: relative;
+    isolation: isolate;
+}
+
+{{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--lm-iris);
+    opacity: 0.55;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.lm-rare-rim {
+    display: none;
+}
+
+{{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) > .lm-rare-rim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+{{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) > .lm-rare-glow {
+    filter: blur(3px);
+    opacity: 0.85;
+}
+
+.lm-rare-dash {
+    x: 0.75px;
+    y: 0.75px;
+    width: calc(100% - 1.5px);
+    height: calc(100% - 1.5px);
+    rx: calc(var(--lm-r-sm) - 0.75px);
+    fill: none;
+    stroke-width: 1.5px;
+    animation: lm-rare-run 7s linear infinite;
+}
+
+.lm-rare-glow .lm-rare-dash {
+    stroke-width: 4px;
+}
+
+/* tail to head: cyan, violet, pink, then a bright gold-white tip. A leading
+   gap lines every dash up to end at the same point (16% of the outline). */
+.lm-rare-dash-3 { stroke: #6be4ff; stroke-opacity: 0.35; stroke-dasharray: 16 84; }
+.lm-rare-dash-2 { stroke: #a98bff; stroke-opacity: 0.6; stroke-dasharray: 0 5 11 84; }
+.lm-rare-dash-1 { stroke: #ff7ad6; stroke-opacity: 0.85; stroke-dasharray: 0 10 6 84; }
+.lm-rare-dash-0 { stroke: #fff1c4; stroke-dasharray: 0 14 2 84; }
+
+@keyframes lm-rare-run {
+    to { stroke-dashoffset: -100; }
+}
+
+/* the title in iridescent letters, slowly drifting */
+{{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) h1 {
+    background: var(--lm-iris);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    text-shadow: none !important;
+    filter: drop-shadow(0 0 6px rgba(255, 122, 214, 0.35));
+    animation: lm-iris-drift 8s linear infinite;
+}
+
+/* "N are rare" in the summary, and the rare percentages */
+{{AchievementList.AchievementsPage}} [style*="--color-amber-10"],
+{{AchievementList.AchievementsPage}} {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {{AchievementsTable.GlobalProgressText}} {
+    background: var(--lm-iris);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    animation: lm-iris-drift 8s linear infinite;
+}
+
+@keyframes lm-iris-drift {
+    to { background-position: 200% 0; }
+}
+
+/* Steam's gold rays and halo around the icon */
+{{AchievementList.AchievementsPage}} {{RareAchievementIconGlowContainerRoot.RareAchievementIconGlow}} {
+    background-image: repeating-conic-gradient(rgba(255, 122, 214, 0.18) 0%, rgba(107, 228, 255, 0) 6%, rgba(169, 139, 255, 0.2) 10%, #ff7ad6 26%, rgba(107, 228, 255, 0.2) 35%, #6be4ff 40%, rgba(255, 211, 107, 0.2) 60%, #a98bff 82%, rgba(255, 122, 214, 0.18) 100%) !important;
+}
+
+{{AchievementList.AchievementsPage}} {{RareAchievementIconGlowContainerRoot.IconGlow}} {
+    box-shadow: 0 0 2px 1px rgba(255, 122, 214, 0.55), 0 0 16px 1px rgba(107, 228, 255, 0.4) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lm-rare-dash,
+    {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) h1,
+    {{AchievementList.AchievementsPage}} [style*="--color-amber-10"],
+    {{AchievementList.AchievementsPage}} {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {{AchievementsTable.GlobalProgressText}} {
+        animation: none;
+    }
+
+    {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) > .lm-rare-rim {
+        display: none;
+    }
 }
 
 {{AchievementList.AchievementsPage}} {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {
-    color: #ffd070 !important;
+    color: #ff9be4 !important;
 }
 
 {{AchievementList.AchievementsPage}} {{AchievementsTable.HiddenRow}},
@@ -2893,9 +3015,6 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-{{AchievementList.AchievementsPage}} {{AchievementsTable.EmptyTableDivider}} {
-    border-color: var(--lm-border) !important;
-}
 /* rare achievements: the gold ring reaches past the icon, so the wrappers
    don't clip and only the picture is rounded */
 {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementIconWrapper}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}),
@@ -2907,3 +3026,6 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: 10px;
 }
 
+{{AchievementList.AchievementsPage}} {{AchievementsTable.EmptyTableDivider}} {
+    border-color: var(--lm-border) !important;
+}
