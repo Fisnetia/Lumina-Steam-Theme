@@ -977,7 +977,7 @@ html.friendsui-container body::before {
     border-radius: 8px !important;
     contain: layout style;
     box-sizing: border-box;
-    transition: background-color 0.14s ease, opacity 0.14s ease;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
 }
 
 /* status color as a rail on the left edge */
@@ -1104,8 +1104,9 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     margin: 3px 8px !important;
     padding: 7px 11px 7px 12px !important;
     border-radius: 9px !important;
-    background: linear-gradient(100deg, rgba(74, 222, 128, 0.1), rgba(255, 255, 255, 0.025) 68%) !important;
-    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.18);
+    background: linear-gradient(100deg, rgba(74, 222, 128, 0.1), rgba(255, 255, 255, 0.04) 68%) !important;
+    backdrop-filter: blur(14px) saturate(1.35);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.26), 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .friendlistListContainer .friend.ingame::before {
@@ -1114,8 +1115,8 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 }
 
 .friendlistListContainer .friend.ingame:hover {
-    background: linear-gradient(100deg, rgba(74, 222, 128, 0.18), rgba(255, 255, 255, 0.05) 70%) !important;
-    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.34);
+    background: linear-gradient(100deg, rgba(74, 222, 128, 0.18), rgba(255, 255, 255, 0.07) 70%) !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.24);
 }
 
 .friendlistListContainer .friend.ingame:hover::before {
@@ -1321,13 +1322,56 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     color: rgba(253, 224, 71, 0.85) !important;
 }
 
+/* ---- Online, away and offline rows: frosted cards like the in-game ones ---- */
+
+.friendlistListContainer .friend.online:not(.ingame),
+.friendlistListContainer .friend.offline {
+    backdrop-filter: blur(14px) saturate(1.35);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.26), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.friendlistListContainer .friend.online:not(.ingame) {
+    margin: 2px 8px !important;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--lm-a) 10%, transparent), rgba(255, 255, 255, 0.04) 68%) !important;
+}
+
+.friendlistListContainer .friend.online.awayOrSnooze:not(.ingame) {
+    background: linear-gradient(100deg, rgba(234, 179, 8, 0.1), rgba(255, 255, 255, 0.04) 68%) !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame):hover {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--lm-a) 18%, transparent), rgba(255, 255, 255, 0.07) 70%) !important;
+}
+
+.friendlistListContainer .friend.online.awayOrSnooze:not(.ingame):hover {
+    background: linear-gradient(100deg, rgba(234, 179, 8, 0.18), rgba(255, 255, 255, 0.07) 70%) !important;
+}
+
+.friendlistListContainer .friend.offline {
+    background: rgba(255, 255, 255, 0.035) !important;
+}
+
+.friendlistListContainer .friend.offline.offline:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame):hover,
+.friendlistListContainer .friend.offline:hover {
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+/* the open chat or gamepad focus keeps its highlight on every kind of card */
+.friendlistListContainer .friend.friend:is(.gpfocus, .activeChat) {
+    background: var(--lm-selected) !important;
+}
+
 /* ---- Offline: compact single-line rows ---- */
 
 .friendlistListContainer .friend.offline {
     height: 32px !important;
     min-height: 32px !important;
     padding: 2px 10px 2px 11px !important;
-    margin: 1px 8px !important;
+    margin: 2px 8px !important;
     border-radius: 7px !important;
     opacity: 0.78;
 }
