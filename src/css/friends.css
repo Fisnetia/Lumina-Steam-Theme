@@ -2010,6 +2010,50 @@ html.ChatPopup .chatDialogs {
     box-shadow: none !important;
 }
 
+/* "is typing": a small bubble in the avatar column, its dots bouncing in turn */
+.chatWindow .FriendChatTypingNotification {
+    bottom: var(--lm-entry-space);
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 18px 10px 6px 30px;
+    color: var(--lm-text-dim);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.FriendChatTypingNotification::before {
+    --lm-dot: radial-gradient(circle closest-side, var(--lm-text) 80%, transparent);
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    width: 34px;
+    height: 20px;
+    border: 1px solid var(--lm-border-strong);
+    border-radius: 4px 10px 10px 10px;
+    background: var(--lm-dot), var(--lm-dot), var(--lm-dot), linear-gradient(var(--lm-panel-strong), var(--lm-panel-strong));
+    background-repeat: no-repeat;
+    background-size: 4px 4px, 4px 4px, 4px 4px, auto;
+    background-position: 7px 7px, 14px 7px, 21px 7px, 0 0;
+    box-shadow: var(--lm-sheen);
+    transform-origin: 0 0;
+}
+
+.FriendChatTypingNotification.FriendIsTyping::before {
+    animation: lm-typing 1.2s ease-in-out infinite, lm-typing-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes lm-typing {
+    0%, 60%, 100% { background-position: 7px 7px, 14px 7px, 21px 7px, 0 0; }
+    15% { background-position: 7px 4px, 14px 7px, 21px 7px, 0 0; }
+    30% { background-position: 7px 7px, 14px 4px, 21px 7px, 0 0; }
+    45% { background-position: 7px 7px, 14px 7px, 21px 4px, 0 0; }
+}
+
+@keyframes lm-typing-in {
+    from { transform: scale(0.6); }
+}
+
 .chatWindow .chatHeader {
     background: var(--lm-panel-strong) !important;
     background-image: none !important;
@@ -2205,6 +2249,11 @@ html.ChatPopup .chatDialogs {
 .chatHistory .msg.isCurrentUser .msgText {
     background: color-mix(in srgb, var(--lm-a) 24%, var(--lm-panel-strong));
     border-color: color-mix(in srgb, var(--lm-a) 32%, transparent);
+}
+
+/* my message on its way from the message box (js/chat-anim.js): over the capsule */
+.chatHistory .msg.lm-fly {
+    z-index: 30;
 }
 
 /* hover lights the bubble's edge instead of Steam's solid row background */

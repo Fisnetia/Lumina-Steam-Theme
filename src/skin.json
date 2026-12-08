@@ -74,6 +74,10 @@
     {
       "MatchRegexString": ".friendsui-container",
       "TargetJs": "js/friends-ui.js"
+    },
+    {
+      "MatchRegexString": ".friendsui-container",
+      "TargetJs": "js/chat-anim.js"
     }
   ],
   "Conditions": {

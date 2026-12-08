@@ -62,6 +62,7 @@ src/css/friends.css              好友列表和聊天窗口
 src/css/conditions/              各设置项对应的 CSS（背景、玻璃材质、菜单动画等）
 src/js/menu-anim.js              菜单动画补丁：补播首次打开的动画、延迟隐藏弹窗播收回动画
 src/js/library-anim.js           库分类展开、折叠动画，切换游戏和打开分类页时的进场动画
+src/js/chat-anim.js              聊天动画：自己的消息从输入框飞出，好友的渐变浮现，旧消息平滑让位；输入框高度平滑变化
 src/js/smooth-scroll.js          库游戏列表的鼠标滚轮平滑滚动
 src/js/morph-nav.js              变形菜单：导航、标题栏菜单、账户菜单
 src/js/url-bar.js                URL 栏胶囊换地址时的宽度动画
