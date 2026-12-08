@@ -2207,6 +2207,12 @@ html.ChatPopup .chatDialogs {
     border-color: var(--lm-border-strong);
 }
 
+/* emoticons on their own: as high as their line, so the bubble centers them */
+.chatHistory .msg .msgText.EmoticonOnly img.emoticon {
+    margin: 0;
+    vertical-align: top;
+}
+
 /* images, link previews and invites keep their own cards */
 .chatHistory .msg .msgText:has(.BBCodeImageWrapper, .chatImageFull, .OpenGraphMessageURL, .InviteLinkContainer, video) {
     padding: 0;
@@ -2249,6 +2255,31 @@ html.ChatPopup .chatDialogs {
 .chatHistory .BBCodeImageWrapper,
 .chatHistory .chatImageFull {
     border-radius: 10px !important;
+}
+
+/* bubbles and spoiler covers fit the image: as wide as the inline max-width
+   Steam sets on the wrapper, less when the row is narrower */
+.chatHistory .chatImageContainer {
+    display: flex;
+    width: auto;
+    min-width: 0 !important;
+}
+
+.chatHistory .BBCodeImageWrapper {
+    width: 100vw;
+    min-width: 0;
+}
+
+.chatHistory .msgText .spoilerMsgText {
+    border-color: var(--lm-border-strong);
+    border-radius: var(--lm-r-sm);
+}
+
+.chatHistory .spoilerMsgText:has(.BBCodeImageWrapper) {
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong);
 }
 
 .chatHistory .OpenGraphMessageURL,
