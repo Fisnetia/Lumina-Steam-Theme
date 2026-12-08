@@ -2067,7 +2067,7 @@ html.ChatPopup .chatDialogs {
 /* ---- Messages ---- */
 
 .chatHistory {
-    padding: 8px 6px 14px !important;
+    padding: 8px 6px calc(14px + var(--lm-entry-space, 0px)) !important;
     box-sizing: border-box;
 }
 
@@ -2111,6 +2111,15 @@ html.ChatPopup .chatDialogs {
 
 .chatHistoryScroll {
     overflow-x: hidden !important;
+}
+
+.chatHistoryScroll::-webkit-scrollbar-track {
+    margin-bottom: var(--lm-entry-space, 0px);
+}
+
+/* no stacking context, so a message can start above the capsule */
+.chatWindow .ChatHistoryContainer {
+    z-index: auto;
 }
 
 .chatHistory .ChatSpeaker .speakerAvatar,
@@ -2292,7 +2301,7 @@ html.ChatPopup .chatDialogs {
 
 /* "Scroll to bottom" pill */
 .ScrollToBottomButton {
-    bottom: 8px !important;
+    bottom: calc(var(--lm-entry-space, 0px) + 8px) !important;
     padding-top: 0 !important;
     overflow: visible !important;
 }
@@ -2324,20 +2333,67 @@ html.ChatPopup .chatDialogs {
     color: #fff !important;
 }
 
-/* ---- Message box ---- */
+/* ---- Message box: a glass capsule floating over the history ---- */
 
+.chatWindow {
+    --lm-entry-gap: 10px;
+    --lm-entry-h: 52px;
+    --lm-entry-space: calc(var(--lm-entry-h) + var(--lm-entry-gap));   /* capsule and the gap under it */
+}
+
+/* lies over the history by its one-line height; more lines take room from it */
 .chatEntry {
-    background: var(--lm-panel-strong) !important;
-    background-image: none !important;
-    border-top: 1px solid var(--lm-border) !important;
-    padding: 10px 32px 10px 12px !important;
-    gap: 8px;
-    align-items: center;
+    z-index: 20 !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end;
+    gap: 2px;
     box-sizing: border-box;
+    min-height: var(--lm-entry-h);
+    margin: calc(-1 * var(--lm-entry-space)) var(--lm-entry-gap) var(--lm-entry-gap);
+    padding: 6px !important;
+    border-radius: calc(var(--lm-entry-h) / 2);
+    background: none !important;
+    transition: none !important;
+}
+
+/* the capsule's glass is a layer of its own, so that the cards above it can
+   blur the history as well */
+.chatEntry::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    transition: box-shadow 0.16s ease;
+}
+
+.chatEntry::before,
+.chatEntry .mentionDialog {
+    background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 24%), 100%), transparent);
+    backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen);
+}
+
+.chatEntry:focus-within::before {
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 45%, transparent), var(--lm-sheen);
+}
+
+.chatEntry > .disconnectBlocker {
+    margin: 0;
+    border-radius: inherit;
+}
+
+/* suggestions for mentions, emoticons and commands */
+.chatEntry .mentionDialogPosition {
+    bottom: calc(100% + var(--lm-entry-gap));
+}
+
+.chatEntry .mentionDialog {
+    bottom: 0;
+    border-radius: var(--lm-r);
 }
 
 /* Steam's grey wrapper boxes: transparent */
-.chatEntry .chatEntryControls,
 .chatEntry .chatEntryActionsContainer,
 .chatEntry .chatEntryActionsGroup,
 .chatEntry .ChatMessageEntryVoice {
@@ -2348,31 +2404,23 @@ html.ChatPopup .chatDialogs {
     margin: 0 !important;
 }
 
-/* one 40px pill holding the text box and the send button */
+/* without the form's box the send button can stand at the capsule's end */
 .chatEntry .chatEntryControls {
-    flex: 1 1 auto !important;
-    min-height: 40px !important;
-    padding: 3px 4px 3px 10px !important;
-    border-radius: 10px !important;
-    background: rgba(255, 255, 255, 0.055) !important;
-    border: 1px solid var(--lm-border) !important;
-    align-items: center;
-    gap: 6px;
-    box-sizing: border-box;
-    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    display: contents !important;
 }
 
-.chatEntry .chatEntryControls:focus-within {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-color: color-mix(in srgb, var(--lm-a) 68%, transparent) !important;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--lm-a) 16%, transparent) !important;
-}
-
+/* grows with its text, smoothly by js/chat-anim.js, which animates min-height
+   and max-height; same type as the bubbles, which leave from here */
 .chatEntry textarea,
 .chatEntry .chatTextarea {
-    height: 32px;
-    min-height: 32px !important;
-    padding: 6px 2px !important;
+    flex: 1 1 0 !important;
+    min-width: 0;
+    field-sizing: content;
+    scrollbar-width: none;   /* it would show, and rewrap the text, while the box grows */
+    height: auto !important;
+    min-height: 40px;
+    max-height: 142px;
+    padding: 9.74px 8px 9.74px 14px !important;
     margin: 0 !important;
     background: transparent !important;
     border: none !important;
@@ -2380,8 +2428,8 @@ html.ChatPopup .chatDialogs {
     box-shadow: none !important;
     color: #fff !important;
     font-family: inherit !important;
-    font-size: 13px !important;
-    line-height: 1.45 !important;
+    font-size: 13.5px !important;
+    line-height: 1.52 !important;
     box-sizing: border-box !important;
 }
 
@@ -2392,31 +2440,31 @@ html.ChatPopup .chatDialogs {
     outline: none !important;
 }
 
-/* send button (32px) inside the pill */
 .chatEntry button[type="submit"].chatSubmitButton {
-    width: 32px !important;
-    min-width: 32px !important;
-    max-width: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
-    margin: 0 !important;
+    order: 1;
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    margin: 0 0 0 4px !important;
     padding: 0 !important;
-    align-self: center;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    border-radius: 7px !important;
+    border-radius: 50% !important;
     border: none !important;
     background: color-mix(in srgb, var(--lm-a) 44%, var(--lm-panel-soft)) !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 62%, transparent) !important;
     color: #fff !important;
-    transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chatEntry button[type="submit"].chatSubmitButton svg {
     width: 17px !important;
     height: 17px !important;
+    margin: 0 !important;
 }
 
 .chatEntry button[type="submit"].chatSubmitButton:hover:not(:disabled) {
@@ -2435,75 +2483,75 @@ html.ChatPopup .chatDialogs {
     cursor: default !important;
 }
 
-/* emoticon, attachment and voice buttons: 40px, centered on the message box */
-.chatEntry .chatEntryActionsContainer {
-    height: 40px !important;
-    padding: 0 !important;
-    align-self: center;
-    display: flex !important;
-    align-items: center;
-    gap: 6px;
-}
-
+/* emoticon, attachment and voice buttons: round, flat until hovered */
+.chatEntry .chatEntryActionsContainer,
 .chatEntry .chatEntryActionsGroup {
+    flex: none;
     height: 40px !important;
     padding: 0 !important;
     display: flex !important;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
 }
 
 .chatEntry .EmoticonPickerButton,
 .chatEntry .EmbedButton,
 .chatEntry .VoiceToggle {
-    width: 40px !important;
-    min-width: 40px !important;
-    max-width: 40px !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    max-height: 40px !important;
+    flex: none !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     margin: 0 !important;
     padding: 0 !important;
     position: relative !important;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    border-radius: 9px !important;
-    background: rgba(255, 255, 255, 0.045) !important;
-    border: 1px solid var(--lm-border) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    border: none !important;
     box-shadow: none !important;
     color: var(--lm-text-dim) !important;
     box-sizing: border-box;
-    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
 }
 
 .chatEntry .EmoticonPickerButton:hover,
 .chatEntry .EmbedButton:hover,
 .chatEntry .VoiceToggle:hover:not(.Disabled) {
-    background: var(--lm-hover) !important;
-    border-color: var(--lm-border-strong) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
     color: #fff !important;
-}
-
-.chatEntry .EmoticonPickerButton:active,
-.chatEntry .EmbedButton:active,
-.chatEntry .VoiceToggle:active:not(.Disabled) {
-    transform: scale(0.92);
 }
 
 .chatEntry .EmoticonPickerButton svg,
 .chatEntry .EmbedButton svg {
     width: 18px !important;
     height: 18px !important;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chatEntry .EmoticonPickerButton .tool-tip-source {
+    display: flex;
+}
+
+/* pressed, only the icon shrinks: Steam aligns their menus to the button's box */
+.chatEntry .EmoticonPickerButton:active svg,
+.chatEntry .EmbedButton:active svg,
+.chatEntry .VoiceToggle:active:not(.Disabled) svg {
+    transform: scale(0.84);
 }
 
 .chatEntry .ChatMessageEntryVoice {
     width: auto !important;
     height: 40px !important;
     padding: 0 !important;
-    align-self: center;
     display: flex !important;
     align-items: center;
+    justify-content: center;
+    outline: none;
 }
 
 .chatEntry .VoiceToggle .VoiceToggleIconCtn {
@@ -2519,6 +2567,8 @@ html.ChatPopup .chatDialogs {
 .chatEntry .VoiceToggle .VoiceToggleIconCtn svg {
     width: 19px !important;
     height: 19px !important;
+    margin: 0 !important;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chatEntry .VoiceToggle.Disabled {
