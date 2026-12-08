@@ -1695,18 +1695,58 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     height: 48px !important;
 }
 
+/* minimize, maximize, close: a capsule as in the main window, and the button for
+   the list of tabs a round one of the same glass; both centered on the tabs */
+.titleBarContainer.ChatTabs .window-controls,
+.chatTabSetContainer .chatTabSelector {
+    box-sizing: border-box;
+    height: 32px !important;
+    background: var(--lm-panel-soft) !important;
+    border: 1px solid var(--lm-border-strong);
+    border-radius: 999px !important;
+    box-shadow: var(--lm-sheen);
+}
+
 .titleBarContainer.ChatTabs .window-controls {
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    margin: 6px 8px 0 0;
+    padding: 0 3px;
     -webkit-app-region: no-drag !important;
 }
 
 .titleBarContainer.ChatTabs .window-controls .windowControlButton {
-    border-radius: 0 !important;
+    width: 30px !important;
+    height: 24px !important;
+    border-radius: 999px !important;
     -webkit-app-region: no-drag !important;
     transition: background-color 0.14s ease, color 0.14s ease;
 }
 
+.titleBarContainer.ChatTabs .window-controls .title-area-icon-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.titleBarContainer.ChatTabs .window-controls svg :is(line, rect) {
+    stroke: var(--lm-text-dim) !important;
+    transition: stroke 0.14s ease;
+}
+
+.titleBarContainer.ChatTabs .window-controls .minimizeButton svg {
+    translate: 0 -1px;   /* its line on the middle of the other two */
+}
+
+.titleBarContainer.ChatTabs .window-controls .windowControlButton:hover svg :is(line, rect) {
+    stroke: #fff !important;
+}
+
 .titleBarContainer.ChatTabs .window-controls .windowControlButton:hover {
-    background: rgba(255, 255, 255, 0.09) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
 }
 
 .titleBarContainer.ChatTabs .window-controls .closeButton:hover {
@@ -1718,7 +1758,7 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     top: 0 !important;
     margin: 0 !important;
     height: 48px !important;
-    padding: 3px 104px 2px 8px !important;
+    padding: 3px 118px 2px 8px !important;   /* the capsule and its gaps on the right */
     box-sizing: border-box;
     display: flex !important;
     align-items: center;
@@ -1738,6 +1778,68 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 .titleBarContainer.ChatTabs .chatTabList {
     -webkit-app-region: no-drag;
     overflow-y: hidden !important;
+}
+
+/* a tab cut off by the end of the strip fades out towards the cut, and the less of
+   it shows the fainter it is; a tab in full view is left alone */
+@property --lm-cut-start {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+
+@property --lm-cut-end {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 100%;
+}
+
+@property --lm-soft-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --lm-soft-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --lm-seen-start {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --lm-seen-end {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+.titleBarContainer.ChatTabs .chatTabList .ChatTab {
+    --lm-seen: rgb(0 0 0 / calc(var(--lm-seen-start) * var(--lm-seen-end)));
+    mask-image: linear-gradient(to right,
+        transparent var(--lm-cut-start), var(--lm-seen) calc(var(--lm-cut-start) + var(--lm-soft-start)),
+        var(--lm-seen) calc(var(--lm-cut-end) - var(--lm-soft-end)), transparent var(--lm-cut-end));
+    animation: lm-tab-cut-end linear both, lm-tab-cut-start linear both;
+    animation-timeline: view(inline);
+    animation-range: entry, exit;
+}
+
+@keyframes lm-tab-cut-end {
+    0% { --lm-cut-end: 0%; --lm-soft-end: 48px; --lm-seen-end: 0; }
+    40% { --lm-seen-end: 1; }
+    80% { --lm-cut-end: 80%; --lm-soft-end: 48px; }
+    100% { --lm-cut-end: 100%; --lm-soft-end: 0px; --lm-seen-end: 1; }
+}
+
+@keyframes lm-tab-cut-start {
+    0% { --lm-cut-start: 0%; --lm-soft-start: 0px; --lm-seen-start: 1; }
+    20% { --lm-cut-start: 20%; --lm-soft-start: 48px; }
+    60% { --lm-seen-start: 1; }
+    100% { --lm-cut-start: 100%; --lm-soft-start: 48px; --lm-seen-start: 0; }
 }
 
 .titleBarContainer.ChatTabs .chatTabList::-webkit-scrollbar {
@@ -1775,6 +1877,32 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     box-shadow: none !important;
     box-sizing: border-box;
     transition: background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+/* Opening and closing a tab: it unfolds, or folds up while the tabs after it
+   close the gap. Steam keeps a closed tab in place for 350ms. */
+.chatTabSetContainer .ChatTab:is({{ChatTabTransition_Enter}}, {{ChatTabTransition_Exit}}) {
+    animation: none !important;
+    transform: none;
+    transition: 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition-property: width, margin, padding, opacity !important;
+}
+
+.chatTabSetContainer .ChatTab{{ChatTabTransition_Enter}}:not({{ChatTabTransition_EnterActive}}),
+.chatTabSetContainer .ChatTab{{ChatTabTransition_ExitActive}} {
+    width: 0;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-left-width: 0 !important;
+    border-right-width: 0 !important;
+    opacity: 0;
+}
+
+/* cut off rather than squeezed */
+.chatTabSetContainer .ChatTab:is({{ChatTabTransition_Enter}}, {{ChatTabTransition_Exit}}) > {{ChatTabRow}} {
+    flex: none;
+    width: 172px;
 }
 
 /* Steam draws separators with ::before and the last tab's ::after */
@@ -1818,19 +1946,13 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: flex !important;
     align-items: center;
     justify-content: center;
-    width: 34px !important;
-    height: 38px !important;
-    margin: 0 0 0 2px !important;
-    border-radius: 7px !important;
-    background: rgba(255, 255, 255, 0.035) !important;
-    border: 1px solid transparent;
-    box-sizing: border-box;
-    transition: background-color 0.14s ease, border-color 0.14s ease;
+    width: 32px !important;
+    margin: 3px 0 0 6px !important;
+    transition: background-color 0.14s ease;
 }
 
 .chatTabSetContainer .chatTabSelector:hover {
-    background: var(--lm-hover) !important;
-    border-color: var(--lm-border);
+    background: rgba(255, 255, 255, 0.12) !important;
 }
 
 .chatTabSetContainer .chatTabSelector .SVGIcon_DownArrowContextMenu {
@@ -1838,10 +1960,12 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     height: 12px !important;
     margin: 0 !important;
     fill: var(--lm-text-dim);
+    translate: 1.3px 1.35px;   /* drawn off the centre of its canvas */
+    transition: fill 0.14s ease;
 }
 
 .chatTabSetContainer .chatTabSelector:hover .SVGIcon_DownArrowContextMenu {
-    fill: var(--lm-text);
+    fill: #fff;
 }
 
 .chatTabSetContainer .chatTabSelector.UnreadMessages .ChatUnreadMessageIndicator {
