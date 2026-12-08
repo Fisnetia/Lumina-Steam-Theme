@@ -774,6 +774,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton,
+.chatUploadContainer .DialogButton,
 {{AdvancedSearchPane}} .DialogButton,
 {{ArtworkModal.ModalArtCloseButton}},
 {{LoginForm.SubmitButton}} {
@@ -787,6 +788,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton:not(:disabled):hover,
+.chatUploadContainer .DialogButton:not(:disabled):hover,
 {{AdvancedSearchPane}} .DialogButton:not(:disabled):hover,
 {{ArtworkModal.ModalArtCloseButton}}:hover,
 {{LoginForm.SubmitButton}}:not(:disabled):hover {
@@ -794,6 +796,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton.Primary,
+.chatUploadContainer .DialogButton.Primary,
 {{AdvancedSearchPane}} .DialogButton.Primary,
 {{ArtworkModal.ModalArtCloseButton}}.Primary,
 {{LoginForm.SubmitButton}} {
@@ -802,6 +805,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton.Primary:not(:disabled):hover,
+.chatUploadContainer .DialogButton.Primary:not(:disabled):hover,
 {{AdvancedSearchPane}} .DialogButton.Primary:not(:disabled):hover,
 {{ArtworkModal.ModalArtCloseButton}}.Primary:hover,
 {{LoginForm.SubmitButton}}:not(:disabled):hover {
@@ -809,6 +813,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton:disabled,
+.chatUploadContainer .DialogButton:disabled,
 {{AdvancedSearchPane}} .DialogButton.Disabled {
     opacity: 0.45;
 }
