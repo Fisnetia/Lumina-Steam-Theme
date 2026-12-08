@@ -774,7 +774,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton,
-.chatUploadContainer .DialogButton,
+:is(.chatUploadContainer, .RoomEffectContainer) .DialogButton,
 {{AdvancedSearchPane}} .DialogButton,
 {{ArtworkModal.ModalArtCloseButton}},
 {{LoginForm.SubmitButton}} {
@@ -788,7 +788,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton:not(:disabled):hover,
-.chatUploadContainer .DialogButton:not(:disabled):hover,
+:is(.chatUploadContainer, .RoomEffectContainer) .DialogButton:not(:disabled):hover,
 {{AdvancedSearchPane}} .DialogButton:not(:disabled):hover,
 {{ArtworkModal.ModalArtCloseButton}}:hover,
 {{LoginForm.SubmitButton}}:not(:disabled):hover {
@@ -796,7 +796,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton.Primary,
-.chatUploadContainer .DialogButton.Primary,
+:is(.chatUploadContainer, .RoomEffectContainer) .DialogButton.Primary,
 {{AdvancedSearchPane}} .DialogButton.Primary,
 {{ArtworkModal.ModalArtCloseButton}}.Primary,
 {{LoginForm.SubmitButton}} {
@@ -805,7 +805,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton.Primary:not(:disabled):hover,
-.chatUploadContainer .DialogButton.Primary:not(:disabled):hover,
+:is(.chatUploadContainer, .RoomEffectContainer) .DialogButton.Primary:not(:disabled):hover,
 {{AdvancedSearchPane}} .DialogButton.Primary:not(:disabled):hover,
 {{ArtworkModal.ModalArtCloseButton}}.Primary:hover,
 {{LoginForm.SubmitButton}}:not(:disabled):hover {
@@ -813,7 +813,7 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
 }
 
 .DialogContent .DialogButton:disabled,
-.chatUploadContainer .DialogButton:disabled,
+:is(.chatUploadContainer, .RoomEffectContainer) .DialogButton:disabled,
 {{AdvancedSearchPane}} .DialogButton.Disabled {
     opacity: 0.45;
 }
@@ -826,6 +826,113 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     border-radius: var(--lm-r-sm) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border) !important;
     color: var(--lm-text) !important;
+}
+
+/* ---- Emoticon picker: chat, reactions and comments ---- */
+
+.Picker .Tabs {
+    border-bottom: 1px solid var(--lm-border);
+}
+
+.Picker .Tab.Active {
+    border-bottom-color: var(--lm-a);
+}
+
+.Picker .Tab .TabContent:hover:not(.Active) {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.Picker .SectionTitle,
+.Picker .SectionedPageTitle {
+    padding: 10px 2px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--lm-text-dim);
+}
+
+.Picker .ItemList .Item {
+    border-radius: var(--lm-r-sm);
+    transition: background-color 0.12s ease;
+}
+
+.Picker .ItemList .Item:is(:hover, .Focus) {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.Picker .AddonPickerMessage a {
+    color: var(--lm-a);
+}
+
+/* room effects: tiles, four to a row */
+.Picker .ItemList:has(.EffectButton) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding-bottom: 8px;
+}
+
+.Picker .ItemList .Item:has(.EffectButton) {
+    margin: 0;
+    padding: 0;
+}
+
+.Picker .EffectButton {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 76px;
+    padding: 14px;
+    border-radius: inherit;
+    background: var(--lm-panel-soft);
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+.Picker .EffectButton img {
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.Picker .FilterInputContainer {
+    padding: 8px 4px 4px;
+}
+
+.Picker .FilterInputContainer .FilterInput.FilterInput {
+    height: 32px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--lm-r-sm);
+    background: var(--lm-panel-soft) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+    color: var(--lm-text);
+    font-size: 13px;
+    transition: box-shadow 0.16s ease;
+}
+
+.Picker .FilterInputContainer .FilterInput.FilterInput:focus {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 60%, transparent);
+}
+
+.Picker .FilterInput::placeholder {
+    font-style: normal;
+    color: var(--lm-text-dim);
+}
+
+/* hover cards: an emoticon, sticker or effect in the picker; who reacted */
+.EmoticonHover,
+.ReactionHover {
+    padding: 10px 12px !important;
+    background: color-mix(in srgb, var(--lm-t) 72%, transparent) !important;
+    backdrop-filter: blur(18px) saturate(1.3);
+    border-radius: var(--lm-r) !important;
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+}
+
+.EmoticonHover .AppName {
+    color: var(--lm-text-dim);
 }
 
 /* ---- Activity comments ----

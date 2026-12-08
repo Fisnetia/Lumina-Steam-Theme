@@ -2348,6 +2348,99 @@ html.ChatPopup .chatDialogs {
     box-shadow: var(--lm-sheen) !important;
 }
 
+/* room effect messages: the bubble is their card */
+.chatHistory .RoomEffectContainer {
+    gap: 10px;
+    min-width: 0;
+    margin: 4px 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-family: inherit;
+}
+
+.chatHistory .RoomEffectIcon {
+    flex: none;
+    margin: 0;
+}
+
+.chatHistory .RoomEffectContainer > div {
+    flex: none;
+    margin: 0 0 0 auto !important;
+}
+
+.chatHistory .RoomEffectContainer .DialogButton {
+    width: auto;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0 12px !important;
+    font-size: 12px;
+    line-height: 28px;
+    white-space: nowrap;
+}
+
+/* reactions under a message: glass chips, in the accent color where I took
+   part (Steam marks those only by the inline border color) */
+.chatHistory .MessageReactions {
+    gap: 5px;
+    margin: 3px 0 2px;
+}
+
+.chatHistory .MessageReaction {
+    box-sizing: border-box;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    margin: 0;
+    padding: 0 8px 0 5px;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: 999px;
+    background: var(--lm-panel-strong);
+    backdrop-filter: blur(2px);
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.chatHistory .MessageReaction:hover {
+    border-color: var(--lm-border-strong) !important;
+    background: color-mix(in srgb, #fff 10%, var(--lm-panel-strong));
+}
+
+.chatHistory .MessageReaction[style*="141, 142, 148"] {
+    border-color: color-mix(in srgb, var(--lm-a) 45%, transparent) !important;
+    background: color-mix(in srgb, var(--lm-a) 26%, var(--lm-panel-strong));
+}
+
+.chatHistory .MessageReaction[style*="141, 142, 148"]:hover {
+    background: color-mix(in srgb, var(--lm-a) 38%, var(--lm-panel-strong));
+}
+
+.chatHistory .ReactionCount {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--lm-text);
+}
+
+.chatHistory .MessageReactions > .OpenPickerButton {
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 3px;
+    border-radius: 50%;
+    color: var(--lm-text-dim);
+    opacity: 1;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.chatHistory .MessageReactions > .OpenPickerButton:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
 /* "Scroll to bottom" pill */
 .ScrollToBottomButton {
     bottom: calc(var(--lm-entry-space, 0px) + 8px) !important;
