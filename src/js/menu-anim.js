@@ -93,7 +93,8 @@
     /* ---- direction ----
      * Popup menus hang from an anchor point (the pointer, or the tray icon).
      * One whose window ends at the anchor opens upward: its animations run
-     * from the bottom (.lm-up). Steam keeps the anchor in the menu's props. */
+     * from the bottom (.lm-up). Steam keeps the anchor in the menu's props.
+     * Menus drawn inside a window are pinned by their bottom edge instead. */
     const anchorY = (menu) => {
         const el = menu.querySelector(CONTENTS) || menu;
         const key = Object.keys(el).find(k => k.startsWith("__reactFiber"));
@@ -105,7 +106,10 @@
     };
 
     const setDirection = (menu) => {
-        if (!isPopup()) return;
+        if (!isPopup()) {
+            menu.classList.toggle("lm-up", !!menu.style.bottom && !menu.style.top);
+            return;
+        }
         const y = anchorY(menu);
         if (y === null) return;
         const top = window.screenY, bottom = top + window.innerHeight;
