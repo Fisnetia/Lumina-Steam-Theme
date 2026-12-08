@@ -18,7 +18,7 @@
     window.__lmWallpaper = true;
 
     const html = document.documentElement;
-    if (html.matches("{{contextMenu.ContextMenuPopup}}")) return;
+    if (html.matches("{{contextMenu.ContextMenuPopup}}, .HoverPopup")) return;
 
     const DB = "lumina", STORE = "kv";
     const MAX_SIDE = 2560, QUALITY = 0.88, POSTER_SIDE = 1280;

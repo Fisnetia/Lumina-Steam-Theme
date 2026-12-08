@@ -23,6 +23,16 @@ html.friendsui-container body::before {
     filter: blur(var(--lm-blur-px)) saturate(1.15);
 }
 
+/* the player hover card: a transparent window just as large as the card */
+html.friendsui-container.HoverPopup,
+html.friendsui-container.HoverPopup body {
+    background: transparent !important;
+}
+
+html.friendsui-container.HoverPopup body::before {
+    display: none;
+}
+
 .singleWindowFocusBar,
 .statusHeaderGlow,
 .FriendListInsetShadowTop,

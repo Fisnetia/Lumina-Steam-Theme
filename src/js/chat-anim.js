@@ -10,6 +10,7 @@
  * continues the animation of the old one.
  *
  * The message box changes height smoothly as its text wraps, is deleted or sent.
+ * The player card opens beside the avatar or the pointer, not after the name.
  */
 (() => {
     if (window.__lmChatAnim) return;
@@ -168,4 +169,23 @@
     };
     document.addEventListener("focusin", (e) => watch(e.target), true);
     watch(document.activeElement);   // focused before this script ran
+
+    // Steam aligns the player card to the box around the avatar and the name, as
+    // long as that is. The box reports itself only as far as the avatar, or as the
+    // pointer when it came in over the name.
+    const PAST_POINTER = 8;
+    let hovered = null;
+    document.addEventListener("mouseover", (e) => {
+        const area = e.target.closest ? e.target.closest(".speakerHoverArea") : null;
+        if (area === hovered) return;
+        hovered = area;
+        if (!area || !area.firstElementChild) return;
+        const x = e.clientX;
+        area.getBoundingClientRect = () => {
+            const box = Element.prototype.getBoundingClientRect.call(area);
+            const avatar = area.firstElementChild.getBoundingClientRect();
+            const right = x <= avatar.right ? avatar.right : Math.min(x + PAST_POINTER, box.right);
+            return new DOMRect(box.x, box.y, right - box.x, box.height);
+        };
+    }, true);
 })();

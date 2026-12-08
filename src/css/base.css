@@ -828,6 +828,11 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     color: var(--lm-text) !important;
 }
 
+/* player hover card */
+{{miniProfile}} {
+    border-radius: var(--lm-r);
+}
+
 /* ---- Emoticon picker: chat, reactions and comments ---- */
 
 .Picker .Tabs {

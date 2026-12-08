@@ -25,7 +25,7 @@
 
     const html = document.documentElement;
     const isMain = html.classList.contains("MillenniumWindow_MainSteamWindow");
-    if (html.matches("{{contextMenu.ContextMenuPopup}}")) return;
+    if (html.matches("{{contextMenu.ContextMenuPopup}}, .HoverPopup")) return;
     const inBody = html.classList.contains("friendsui-container") || html.classList.contains("ModalDialogPopup");
     const FRAME = "{{ForceOpaqueBackground.OuterFrame}}";
     const CONTENT_FRAME = "{{ForceOpaqueBackground.ContentFrame}}";
