@@ -2509,6 +2509,7 @@ html.ChatPopup .chatDialogs {
     transition: box-shadow 0.16s ease;
 }
 
+.OneOnOneVoiceRoomControls,
 .chatEntry::before,
 .chatEntry .mentionDialog,
 .chatEntry .chatUploadContainer {
@@ -2719,10 +2720,97 @@ html.ChatPopup .chatDialogs {
     cursor: default !important;
 }
 
-.chatEntry .VoiceToggle.Active {
-    background: rgba(74, 222, 128, 0.18) !important;
-    border-color: rgba(74, 222, 128, 0.45) !important;
-    color: #86efac !important;
+/* in a call: leave, microphone and sound as one green group */
+.chatEntry .ChatMessageEntryVoice.Active {
+    flex: none;
+    min-width: 0;
+    max-width: none;
+    padding: 0 2px !important;
+    border-radius: 20px;
+    background: rgba(74, 222, 128, 0.12) !important;
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.24) !important;
+}
+
+.chatEntry .ChatMessageEntryVoice .buttonsContainer,
+.chatEntry .activeVoiceButtons {
+    align-items: center;
+    gap: 2px;
+}
+
+.chatEntry .activeVoiceControls {
+    background: none;
+    border: none;
+}
+
+.chatEntry .activeVoiceButtons {
+    width: auto;
+    height: auto;
+    padding: 0;
+}
+
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    margin: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+}
+
+.chatEntry .VoiceToggle.Active,
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton svg {
+    color: #a7f3c0 !important;
+}
+
+.chatEntry .VoiceToggle.Active svg {
+    color: inherit !important;
+}
+
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton:is(.disabled, .NoMicrophone) svg {
+    color: #fca5a5 !important;
+}
+
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton:hover {
+    background: rgba(74, 222, 128, 0.24);
+}
+
+.chatEntry .VoiceToggle.Active:hover {
+    background: rgba(248, 113, 113, 0.34) !important;
+    color: #fff !important;
+}
+
+.chatEntry .activeVoiceButtons .VoiceIconCtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+}
+
+.chatEntry .activeVoiceButtons .VoiceIconCtn svg {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    padding: 0;
+    fill: currentColor;
+}
+
+/* push to talk: the key, under the microphone and sound buttons */
+.chatEntry .ChatMessageEntryVoice .activeVoicePushToTalk {
+    top: auto;
+    bottom: 1px;
+    left: 40px;
+    right: 2px;
+    width: auto;
+    margin: 0;
+    background: none;
+    font-size: 9px;
+    line-height: 10px;
+    pointer-events: none;
 }
 
 /* ---- Upload card: preview, progress and error ---- */
@@ -2831,6 +2919,168 @@ html.ChatPopup .chatDialogs {
 .chatUploadContainer .DialogProgressBar_Value {
     border-radius: inherit;
     background: var(--lm-a);
+}
+
+/* ---- Voice chat bar: a capsule like the message box ---- */
+
+.OneOnOneVoiceRoomControls {
+    box-sizing: border-box;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    height: 44px;
+    margin: 8px var(--lm-entry-gap) 0;
+    padding: 0 6px;
+    border-radius: 22px;
+}
+
+.OneOnOneVoiceRoomControls.OneOnOneVoiceActive {
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px rgba(74, 222, 128, 0.4), var(--lm-sheen);
+}
+
+/* Steam unfolds the bar to its own height, 40px */
+.chatWindow > .OneOnOneVoice-anim-appear-active,
+.chatWindow > .OneOnOneVoice-anim-enter-active,
+.chatWindow > .OneOnOneVoice-anim-exit:not(.OneOnOneVoice-anim-exit-active) {
+    height: 52px;
+}
+
+.OneOnOneVoiceRoomControls .VoiceToggleIconCtn,
+.OneOnOneVoiceRoomControls .OneOnOneVoiceClose {
+    position: static;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--lm-text-dim);
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.OneOnOneVoiceRoomControls .VoiceToggleIconCtn:hover,
+.OneOnOneVoiceRoomControls .OneOnOneVoiceClose:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.OneOnOneVoiceRoomControls .VoiceToggleIconCtn svg {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+/* avatars and status first, the buttons at the end */
+.OneOnOneVoiceRoomControls .OneOnOneVoiceMembers {
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.OneOnOneVoiceRoomControls .OneOnOneVoiceMembers > div {
+    gap: 6px;
+}
+
+.OneOnOneVoiceRoomControls .OneOnOneVoiceStatusLabel {
+    order: 1;
+    flex: 1;
+    margin: 0;
+    color: var(--lm-text-dim);
+}
+
+.OneOnOneVoiceRoomControls .inviteButton {
+    order: 2;
+    flex: none;
+    height: 30px;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.24) !important;
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.45);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1 !important;
+    white-space: nowrap;
+}
+
+.OneOnOneVoiceRoomControls .inviteButton:hover {
+    background: rgba(74, 222, 128, 0.36) !important;
+}
+
+/* ending or declining the call */
+.OneOnOneVoiceRoomControls .inviteButtonDeclineVoice,
+.OneOnOneVoiceRoomControls:is(.WaitingForPartner, .OneOnOneVoiceActive) .inviteButtonJoinVoice {
+    background: rgba(248, 113, 113, 0.24) !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.45);
+}
+
+.OneOnOneVoiceRoomControls .inviteButtonDeclineVoice:hover,
+.OneOnOneVoiceRoomControls:is(.WaitingForPartner, .OneOnOneVoiceActive) .inviteButtonJoinVoice:hover {
+    background: rgba(248, 113, 113, 0.38) !important;
+}
+
+.OneOnOneVoiceRoomControls .friend {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarHolder {
+    position: relative;
+    width: 28px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 8px;
+    transform: none !important;
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarHolder img.avatar {
+    display: block;
+    box-sizing: border-box;
+    width: 28px !important;
+    height: 28px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+.OneOnOneVoiceRoomControls .friend.emptyFriend .avatarHolder img.avatar {
+    border: 1px dashed rgba(255, 255, 255, 0.3) !important;
+    background: var(--lm-panel-soft) !important;
+}
+
+.OneOnOneVoiceRoomControls .friend.speaking .avatarHolder {
+    box-shadow: 0 0 0 2px #4ade80;
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarFrame {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: scale(1.2) !important;
+    pointer-events: none;
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarFrameImg {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarStatus {
+    display: none !important;
 }
 
 /* Group chat side panel, channels & member list */
