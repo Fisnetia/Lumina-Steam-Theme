@@ -2073,6 +2073,12 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     white-space: nowrap;
 }
 
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .playerNickname {
+    font-size: 12px !important;
+    font-weight: 400;
+    color: var(--lm-text-dim) !important;
+}
+
 .chatTabSetContainer .ChatTab.Active .playerName {
     font-weight: 600 !important;
 }
@@ -2272,6 +2278,7 @@ html.ChatPopup .chatDialogs {
 }
 
 .chatHistory .ChatSpeaker {
+    margin-top: 4px !important;
     padding: 2px 10px 2px 10px !important;
 }
 
@@ -2348,10 +2355,15 @@ html.ChatPopup .chatDialogs {
     color: var(--lm-text-dim) !important;
 }
 
-.chatHistory .ChatSpeaker .speakerTimeStamp {
+.chatHistory .ChatSpeaker .speakerTimeStamp,
+.chatHistory .FriendChatTimeStamp {
     font-size: 11px !important;
     font-variant-numeric: tabular-nums;
-    color: rgba(148, 163, 184, 0.58) !important;
+    color: rgba(233, 237, 243, 0.74) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.chatHistory .ChatSpeaker .speakerTimeStamp {
     margin-left: 6px !important;
 }
 
@@ -2383,6 +2395,11 @@ html.ChatPopup .chatDialogs {
 .chatHistory .msg.isCurrentUser .msgText {
     background: color-mix(in srgb, var(--lm-a) 24%, var(--lm-panel-strong));
     border-color: color-mix(in srgb, var(--lm-a) 32%, transparent);
+}
+
+/* my text as bright as the others'; Steam greys it */
+.chatHistory .msg.isCurrentUser:not(.ChatMessageErrorSending, .ChatMsgSlashEmote) .msgText {
+    color: #c1c6cf;
 }
 
 /* my message on its way from the message box (js/chat-anim.js): over the capsule */
