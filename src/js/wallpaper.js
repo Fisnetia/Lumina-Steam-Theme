@@ -227,6 +227,26 @@
             !shouldPause()) layer.play().catch(() => {});
     };
 
+    // A GPU process restart (after a driver error) takes the decoder with it
+    // and leaves the video failed: load it again from the same moment, a few
+    // times at most until it plays again.
+    const reviveOnError = (video) => {
+        let tries = 0;
+        video.addEventListener("playing", () => { tries = 0; });
+        video.addEventListener("error", () => {
+            if (layer !== video || tries >= 5) return;
+            const at = video.currentTime;
+            tries++;
+            setTimeout(() => {
+                if (layer !== video) return;
+                video.autoplay = !shouldPause();
+                video.load();
+                video.currentTime = at;
+                if (!shouldPause()) video.play().catch(() => {});
+            }, 1000 * tries);
+        });
+    };
+
     // Plugin videos come from another origin; CORS keeps them readable for frame capture.
     const showVideo = (src) => {
         if (!canVideo) return;
@@ -236,6 +256,7 @@
         Object.assign(layer, { muted: true, loop: true, autoplay: !shouldPause(), playsInline: true, preload: "auto", src });
         layer.setAttribute("aria-hidden", "true");
         layer.disablePictureInPicture = true;
+        reviveOnError(layer);
         placeLayer();
         if (layer.isConnected && !shouldPause()) layer.play().catch(() => {});
     };

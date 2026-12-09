@@ -805,8 +805,18 @@ void main() {
         else setWallActive(false);
     };
 
+    // a failed video (its decoder lost with the GPU process) shows the still
+    // until wallpaper.js has loaded it again
+    const onVideoError = () => { setWallActive(false); };
+
     const onVideoReady = () => {
         if (!wallVideo || !isWallGlMode() || shouldPause()) return;
+        if (wallVideo.error) { setWallActive(false); return; }
+        // loaded again: a frame callback asked for before may never come
+        if (rvfcId && typeof wallVideo.cancelVideoFrameCallback === "function") {
+            wallVideo.cancelVideoFrameCallback(rvfcId);
+            rvfcId = 0;
+        }
         if (wallVideo.readyState >= 2 && wallVideo.videoWidth > 0) {
             if (uploadWall(wallVideo, wallVideo.videoWidth, wallVideo.videoHeight)) drawWallComposite();
             else setWallActive(false);
@@ -852,6 +862,7 @@ void main() {
             }
             wallVideo.removeEventListener("loadeddata", onVideoReady);
             wallVideo.removeEventListener("playing", onVideoPlay);
+            wallVideo.removeEventListener("error", onVideoError);
             wallVideo = null;
         }
         rvfcId = 0;
@@ -895,6 +906,7 @@ void main() {
             wallVideo = src.el;
             wallVideo.addEventListener("loadeddata", onVideoReady);
             wallVideo.addEventListener("playing", onVideoPlay);
+            wallVideo.addEventListener("error", onVideoError);
             onVideoReady();
         } else if (src.kind === "scene") {
             wallGrade = 1.0;
