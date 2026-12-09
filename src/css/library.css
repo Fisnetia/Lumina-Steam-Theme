@@ -2863,8 +2863,8 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     --lm-iris: linear-gradient(100deg, #ffd36b, #ff7ad6 28%, #a98bff 52%, #6be4ff 76%, #ffd36b);
 }
 
-/* a thin iridescent rim; on unlocked ones (Steam gives their icon the glow)
-   js/rare-rim.js adds the light that runs round it */
+/* a thin iridescent rim; unlocked ones (Steam gives their icon the glow)
+   get a glowing one, drawn in an element js/rare-rim.js adds */
 {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} {
     position: relative;
     isolation: isolate;
@@ -2900,6 +2900,12 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     --lm-rare-title-glow: drop-shadow(0 0 6px rgba(255, 122, 214, 0.35));
 }
 
+/* The glowing rim: a 1px line that is always lit, a band up to 3px wide
+   where it swells, and a blurred copy of both as the glow. Each is a static
+   ring mask over a strip that only slides sideways, so the motion runs on the
+   compositor. Colours and width share one pattern, 1200px wide; the strip is
+   one pattern wider than the card and slides by one pattern per cycle. The
+   17deg slant offsets the bottom edge from the top by 255px. */
 {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} > .lm-rare-rim {
     display: var(--lm-rare-light, none);
     position: absolute;
@@ -2907,61 +2913,89 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    filter: drop-shadow(0 0 3px rgba(255, 130, 215, 0.72)) drop-shadow(0 0 7px rgba(107, 228, 255, 0.4));
 }
 
-.lm-rare-track {
+.lm-rare-glow,
+.lm-rare-line,
+.lm-rare-band {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 2px;
-    overflow: hidden;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
+}
+
+.lm-rare-glow {
+    filter: blur(2px) saturate(1.3);
+    opacity: 0.85;
+}
+
+.lm-rare-line,
+.lm-rare-band {
+    overflow: clip;
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-origin: content-box, border-box;
     mask-composite: exclude;
 }
 
-/* Three staggered circular orbs with offset-rotate: 0deg so the streak bends
-   smoothly around 90-degree corners and 78px vertical edges without snapping. */
-.lm-rare-track::before,
-.lm-rare-track::after,
-.lm-rare-track > i {
+.lm-rare-line {
+    padding: 1px;
+}
+
+.lm-rare-band {
+    padding: 3px;
+}
+
+.lm-rare-line::before,
+.lm-rare-band::before {
     content: "";
     position: absolute;
     top: 0;
-    left: 0;
-    border-radius: 50%;
-    offset-path: inset(0 round var(--lm-r-sm));
-    offset-anchor: 50% 50%;
-    offset-rotate: 0deg;
-    animation: lm-rare-run 5s linear infinite;
-    will-change: offset-distance;
+    bottom: 0;
+    left: -1200px;
+    width: calc(100% + 1200px);
+    background: repeating-linear-gradient(17deg,
+        #ffd36b 0,
+        #ff7ad6 58.47px,
+        #a98bff 116.95px,
+        #6be4ff 175.42px,
+        #a98bff 233.9px,
+        #ff7ad6 292.37px,
+        #ffd36b 350.85px) 0 0 / 1200px 100%;
+    animation: lm-rare-flow 22s linear infinite;
 }
 
-.lm-rare-track > i {
-    width: 142px;
-    height: 142px;
-    background: radial-gradient(circle, rgba(169, 139, 255, 0.94) 0%, rgba(107, 228, 255, 0.72) 50%, transparent 76%);
-    animation-delay: -0.44s;
+/* the same colours; the alpha sets how far the band shows */
+.lm-rare-band::before {
+    background: repeating-linear-gradient(17deg,
+        rgb(255 211 107 / 0.79) 0,
+        rgb(255 189 134 / 0.97) 14.62px,
+        rgb(255 166 160 / 0.45) 29.24px,
+        rgb(255 144 187 / 0.01) 43.86px,
+        rgb(255 122 214 / 0) 58.47px,
+        rgb(234 126 224 / 0) 73.09px,
+        rgb(212 130 234 / 0) 87.71px,
+        rgb(190 135 245 / 0.19) 102.33px,
+        rgb(169 139 255 / 0.55) 116.95px,
+        rgb(154 161 255 / 0.7) 131.57px,
+        rgb(138 184 255 / 0.47) 146.19px,
+        rgb(122 206 255 / 0.11) 160.8px,
+        rgb(107 228 255 / 0) 175.42px,
+        rgb(122 206 255 / 0) 190.04px,
+        rgb(138 184 255 / 0.19) 204.66px,
+        rgb(154 161 255 / 0.87) 219.28px,
+        rgb(169 139 255 / 0.71) 233.9px,
+        rgb(190 135 245 / 0.05) 248.52px,
+        rgb(212 130 234 / 0) 263.13px,
+        rgb(234 126 224 / 0) 277.75px,
+        rgb(255 122 214 / 0.34) 292.37px,
+        rgb(255 144 187 / 0.45) 306.99px,
+        rgb(255 166 160 / 0.04) 321.61px,
+        rgb(255 189 134 / 0.19) 336.23px,
+        rgb(255 211 107 / 0.79) 350.85px) 0 0 / 1200px 100%;
 }
 
-.lm-rare-track::after {
-    width: 132px;
-    height: 132px;
-    background: radial-gradient(circle, rgba(255, 122, 214, 1) 0%, rgba(169, 139, 255, 0.9) 50%, transparent 76%);
-    animation-delay: -0.20s;
-}
-
-.lm-rare-track::before {
-    width: 110px;
-    height: 110px;
-    z-index: 2;
-    background: radial-gradient(circle, #fff8e1 0%, #ffd36b 38%, rgba(255, 122, 214, 0.7) 64%, transparent 76%);
-}
-
-@keyframes lm-rare-run {
-    from { offset-distance: 0%; }
-    to { offset-distance: 100%; }
+@keyframes lm-rare-flow {
+    to { transform: translateX(1200px); }
 }
 
 /* the title in iridescent letters, slowly drifting */
@@ -3036,17 +3070,12 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lm-rare-track::before,
-    .lm-rare-track::after,
-    .lm-rare-track > i,
+    .lm-rare-line::before,
+    .lm-rare-band::before,
     {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} h1,
     {{AchievementList.AchievementsPage}} [style*="--color-amber-10"],
     {{AchievementList.AchievementsPage}} {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {{AchievementsTable.GlobalProgressText}} {
         animation: none;
-    }
-
-    {{AchievementList.AchievementsPage}} {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} > .lm-rare-rim {
-        display: none;
     }
 }
 

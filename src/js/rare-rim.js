@@ -1,9 +1,8 @@
 /*
- * Rare achievements: a light runs round unlocked cards' outlines. Each
- * unlocked rare row gets a masked border track with three staggered circular
- * orbs orbiting via CSS offset-path (composited, constant perimeter speed,
- * smooth bend around corners and short edges, auto-resizes with the card).
- * Styles are in library.css under .lm-rare-rim.
+ * Rare achievements: unlocked cards get a glowing rim. Each unlocked rare row
+ * gets the elements it is drawn in: a line, a band where it swells, and a
+ * blurred copy of both as the glow. Styles are in library.css under
+ * .lm-rare-rim.
  */
 (() => {
     if (window.__lmRareRim) return;
@@ -14,6 +13,12 @@
     const ROW = "{{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}";
     const UNLOCKED = "{{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}";
 
+    const layers = () => ["lm-rare-line", "lm-rare-band"].map(name => {
+        const layer = document.createElement("span");
+        layer.className = name;
+        return layer;
+    });
+
     const decorate = () => {
         const overlay = document.querySelector(OVERLAY);
         if (!overlay) return;
@@ -22,10 +27,10 @@
             const rim = document.createElement("div");
             rim.className = "lm-rare-rim";
             rim.setAttribute("aria-hidden", "true");
-            const track = document.createElement("span");
-            track.className = "lm-rare-track";
-            track.appendChild(document.createElement("i"));
-            rim.appendChild(track);
+            const glow = document.createElement("span");
+            glow.className = "lm-rare-glow";
+            glow.append(...layers());
+            rim.append(glow, ...layers());
             row.prepend(rim);
         }
     };
