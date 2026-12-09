@@ -749,6 +749,21 @@ html.friendsui-container.HoverPopup body::before {
     transition: opacity 0.14s ease-out !important;
 }
 
+/* Rows in a group fade in on the row itself: a wrapper below full opacity
+   would hide the row's backdrop blur until the fade ends. */
+.friendlistListContainer .friendGroup .friendCategoryContainer:is(.friend-anim-appear, .friend-anim-enter) {
+    opacity: 1 !important;
+    transition: none !important;
+}
+
+.friendlistListContainer .friendGroup .friendCategoryContainer:is(.friend-anim-appear, .friend-anim-enter) > .friend {
+    animation: lm-friend-in 0.14s ease-out;
+}
+
+@keyframes lm-friend-in {
+    from { opacity: 0; }
+}
+
 .friendlistListContainer .friendGroup .friend-anim-exit,
 .friendlistListContainer .friendGroup .friend-anim-exit-active {
     display: none !important;
