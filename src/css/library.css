@@ -2677,6 +2677,25 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-radius: 3px;
 }
 
+/* achievements on the game page: a glass track for the progress bar, and a
+   rare featured achievement in iridescent letters. The letters stay still:
+   a drifting gradient would repaint the page every frame. */
+{{RightAchievementSection.ProgressBar}} > div {
+    background: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+{{RightAchievementSection.Featured}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) {{RightAchievementSection.Name}} {
+    width: fit-content;
+    max-width: 100%;
+    font-weight: 500;
+    background: linear-gradient(90deg, #ffd36b, #ff7ad6 35%, #a98bff 68%, #6be4ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 6px rgba(255, 122, 214, 0.35));
+}
+
 /* ---- Achievements overlay page ---- */
 
 {{LeftListSizableContainer.AchievementsOverlayContainer}} {
@@ -2791,7 +2810,8 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-color: rgba(255, 196, 86, 0.35) !important;
 }
 
-{{AchievementList.AchievementsPage}} {{CompletedCallout.Unlocked}} {
+/* unlocked share of the progress bar, here and on the game page */
+{{CompletedCallout.Unlocked}} {
     background: linear-gradient(90deg, color-mix(in srgb, var(--lm-a) 78%, #fff), var(--lm-a)) !important;
     box-shadow: 0 0 12px color-mix(in srgb, var(--lm-a) 55%, transparent) !important;
     border-radius: 999px !important;
