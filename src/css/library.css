@@ -908,8 +908,26 @@ html.lm-web-bar {{BottomBarContainer.FriendsButton}}:hover {
     background: var(--lm-hover) !important;
 }
 
+/* download progress: Steam's bar is the track, its ::after the fill, both
+   coloured through these variables */
 {{BottomBarContainer.ProgressBar}} {
-    background: var(--lm-a) !important;
+    --color-progress-bar-foreground: var(--lm-a) !important;
+    --color-progress-bar-background: color-mix(in srgb, var(--lm-a) 22%, rgba(0, 0, 0, 0.4)) !important;
+}
+
+/* a plain fill, without Steam's moving sheen, that eases to each new value */
+{{BottomBarContainer.ProgressBar}}::after {
+    width: 100% !important;
+    background-image: none !important;
+    animation: none !important;
+    transform: scaleX(var(--percent, 1));
+    transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    {{BottomBarContainer.ProgressBar}}::after {
+        transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 }
 
 /* pages scroll behind the capsules but can still scroll clear of them */
