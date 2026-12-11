@@ -1504,6 +1504,193 @@ html.friendsui-container .friend .avatarHolder img.avatar {
     display: block !important;
 }
 
+/* ---- Friend requests: accept or ignore, block, confirm ---- */
+
+/* the accept and ignore buttons centred on the row's card */
+.friendlistListContainer .friendInviteButtons {
+    align-self: center;
+    margin-top: 0 !important;
+}
+
+/* frosted like the cards, so they read over a bright wallpaper */
+.friendlistListContainer .friendInviteButton,
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton {
+    backdrop-filter: blur(14px) saturate(1.35);
+}
+
+.friendlistListContainer .friendInviteButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    box-sizing: border-box;
+    border: none !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+    color: var(--lm-text-dim) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+}
+
+.friendlistListContainer .friendInviteButton svg {
+    width: 14px !important;
+    height: 14px !important;
+    margin: 0 !important;
+}
+
+.friendlistListContainer .friendInviteButton .SVGIcon_Check polyline,
+.friendlistListContainer .friendInviteButton .SVGIcon_X_Line line {
+    stroke: currentColor !important;
+}
+
+.friendlistListContainer .friendInviteButton.acceptFriendInvite:hover,
+.friendlistListContainer .friendInviteButton.bright.acceptFriendInvite {
+    color: #4ade80 !important;
+}
+
+.friendlistListContainer .friendInviteButton.declineFriendInvite:hover,
+.friendlistListContainer .friendInviteButton.bright.declineFriendInvite {
+    color: #f87171 !important;
+}
+
+.friendlistListContainer .friendInviteButton.bright.acceptFriendInvite {
+    background: rgba(74, 222, 128, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.5), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+}
+
+.friendlistListContainer .friendInviteButton.bright.declineFriendInvite {
+    background: rgba(248, 113, 113, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.5), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* "Block user?" slides over the declined row, centred on it */
+.friendlistListContainer .friendInviteContainer {
+    position: relative;
+}
+
+.friendlistListContainer .friendInviteBlockContainer {
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 4px;
+    background: var(--lm-panel-soft) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong);
+    transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox:hover {
+    background: var(--lm-hover) !important;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox.Active {
+    background: rgba(248, 113, 113, 0.55) !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.85);
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+    margin: 2px;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox svg path {
+    stroke: #fff !important;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .blockCommunicationLabel {
+    margin: 0 !important;
+    font-size: 12.5px !important;
+    line-height: 1.3;
+    color: var(--lm-text) !important;
+    text-shadow: none !important;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .blockCommunicationLabel.subtitle {
+    font-size: 11px !important;
+    color: var(--lm-text-dim) !important;
+}
+
+/* the confirm row lines up with the filter tabs and search bar above */
+.friendlistListContainer .confirmInviteRequestContainer {
+    padding: 0 !important;
+}
+
+.friendlistListContainer .confirmInviteRequestActions {
+    gap: 8px;
+    margin: 8px 10px 4px !important;
+    padding: 0 !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: var(--lm-r-sm);
+    background: var(--lm-panel-strong) !important;
+    background-image: none !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen);
+    color: var(--lm-text) !important;
+    font-size: 13px !important;
+    transition: background-color 0.12s ease, opacity 0.12s ease;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton:not(.dim):hover {
+    background: var(--lm-hover) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton.confirmInvites {
+    background: color-mix(in srgb, var(--lm-a) 45%, transparent) !important;
+    color: #fff !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton.confirmInvites:not(.dim):hover {
+    background: color-mix(in srgb, var(--lm-a) 60%, transparent) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton.dim {
+    opacity: 0.45;
+}
+
+/* back: on the header row of the group, an icon button like the others */
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends {
+    top: 2px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: background-color 0.14s ease;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends:hover {
+    background: var(--lm-hover);
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends svg {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends .SVGIcon_Arrow polyline {
+    stroke: var(--lm-text-dim) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends:hover .SVGIcon_Arrow polyline {
+    stroke: var(--lm-text) !important;
+}
+
 /* ---- Two columns in wide windows (540px and up) ---- */
 
 @media (min-width: 540px) {
