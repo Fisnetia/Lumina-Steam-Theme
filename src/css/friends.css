@@ -533,8 +533,9 @@ html.friendsui-container.HoverPopup body::before {
 
 .friendsTabButtonsContainer .friendRequestButton svg,
 .friendsTabButtonsContainer .addFriendButton svg {
-    width: 15px !important;
-    height: 15px !important;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
 }
 
 .friendsTabButtonsContainer .friendRequestButton:hover,
@@ -547,6 +548,30 @@ html.friendsui-container.HoverPopup body::before {
 .friendsTabButtonsContainer .friendRequestButton:active,
 .friendsTabButtonsContainer .addFriendButton:active {
     transform: scale(0.92);
+}
+
+/* Pending requests: the icon is cut to leave a gap round its red dot, and
+   the count sits centred on the dot (viewBox 256, dot centre 178.51,
+   170.88, r 67). 18px icons make the dot large enough to hold it. */
+.friendsTabButtonsContainer .friendRequestButton .redCircle,
+.friendsTabButtonsContainer .friendRequestButton .requestsNumber {
+    transform: none !important;
+}
+
+.friendsTabButtonsContainer .friendRequestButton .requestsNumber {
+    top: calc(50% + 18px * (170.882 / 256 - 0.5)) !important;
+    left: calc(50% + 18px * (178.51 / 256 - 0.5)) !important;
+    inset-inline-end: auto !important;
+    translate: -50% -50%;
+    min-width: 9.5px;
+    height: 9.5px;
+    padding: 0 2px !important;
+    box-sizing: border-box;
+    border-radius: 5px !important;
+    font-size: 8px !important;
+    font-weight: 700;
+    line-height: 9.5px !important;
+    letter-spacing: 0 !important;
 }
 
 /* ---- Quick filter bar (js/friends-ui.js) ---- */
@@ -823,12 +848,21 @@ html.friendsui-container.HoverPopup body::before {
 
 .friendGroup .gameGroupContainer {
     display: inline-flex !important;
+    flex: none;
     align-items: center;
     gap: 6px;
-    min-width: 0;
     margin: 0 !important;
     padding: 0 !important;
     line-height: 1 !important;
+}
+
+/* The game name is a bare text node, so it cannot shrink or take an
+   ellipsis: a long one is cut at the edge and fades out there, and the
+   chevron and icon before it keep their place. */
+.friendGroup.gameGroup > .groupName {
+    overflow: hidden;
+    white-space: nowrap;
+    mask-image: linear-gradient(to left, transparent, #000 20px);
 }
 
 /* game icon in the header of friends playing the same game */
@@ -1082,6 +1116,23 @@ html.friendsui-container.HoverPopup body::before {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     margin-left: 8px !important;
+}
+
+/* unread count at the row's end, in its flow and centred: the status text
+   before it ends in an ellipsis instead of running under it */
+.friendlistListContainer .friend .FriendMessageCount {
+    position: static !important;
+    flex: none;
+    align-self: center;
+    min-width: 18px;
+    height: 18px !important;
+    margin: 0 0 0 6px !important;
+    padding: 0 6px !important;
+    box-sizing: border-box;
+    border-radius: 6px !important;
+    font-size: 11.5px !important;
+    line-height: 18px !important;
+    text-align: center !important;
 }
 
 .friendlistListContainer .friend .statusAndName {
