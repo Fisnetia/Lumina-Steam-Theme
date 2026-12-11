@@ -2620,6 +2620,153 @@ html.ChatPopup .chatDialogs {
     margin-left: 6px !important;
 }
 
+/* ---- Notices above the chat (a suspicious chat warning) ---- */
+
+{{ChatNoticeCtn.ChatNoticeBody}} {
+    position: relative;
+    align-items: center !important;
+    gap: 12px;
+    margin: 8px var(--lm-entry-gap, 10px) 0 !important;
+    padding: 12px 40px 12px 14px !important;
+    border-radius: var(--lm-r) !important;
+    background: color-mix(in srgb, var(--lm-t) 62%, transparent) !important;
+    backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-shadow), var(--lm-sheen) !important;
+}
+
+{{ChatNoticeCtn.ChatNoticeBody}}:has({{ChatNoticeCtn.DangerIcon}}) {
+    background: color-mix(in srgb, #ef4444 12%, color-mix(in srgb, var(--lm-t) 62%, transparent)) !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.35), var(--lm-shadow), var(--lm-sheen) !important;
+}
+
+{{ChatNoticeCtn.ChatNoticeBody}} {{ChatNoticeCtn.Icon}} {
+    flex: none;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+}
+
+{{ChatNoticeCtn.ChatNoticeBody}} {{ChatNoticeCtn.Icon}} svg {
+    width: 36px !important;
+    height: 36px !important;
+}
+
+{{ChatNoticeCtn.DangerIcon}} .triangle path {
+    stroke: #f87171 !important;
+    fill: rgba(248, 113, 113, 0.18) !important;
+}
+
+{{ChatNoticeCtn.DangerIcon}} .exclamation line,
+{{ChatNoticeCtn.DangerIcon}} .exclamation path {
+    stroke: #f87171 !important;
+    fill: #f87171 !important;
+}
+
+{{ChatNoticeCtn.Explanation}} {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+}
+
+{{ChatNoticeCtn.ExplanationHeader}} {
+    margin: 0 0 3px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: var(--lm-text) !important;
+}
+
+{{ChatNoticeCtn.ChatNoticeBody}}:has({{ChatNoticeCtn.DangerIcon}}) {{ChatNoticeCtn.ExplanationHeader}} {
+    color: #fca5a5 !important;
+}
+
+{{ChatNoticeCtn.ExplanationBody}} {
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+    color: rgba(233, 237, 243, 0.78) !important;
+}
+
+{{ChatNoticeCtn.ExplanationLinkCtn}} {
+    margin-top: 4px !important;
+}
+
+{{ChatNoticeCtn.ExplanationLinkCtn}} a {
+    font-size: 11px !important;
+    color: color-mix(in srgb, var(--lm-a) 88%, #fff) !important;
+    text-decoration: none !important;
+}
+
+{{ChatNoticeCtn.ExplanationLinkCtn}} a:hover {
+    text-decoration: underline !important;
+}
+
+{{ChatNoticeCtn.Buttons}} {
+    flex: none;
+    align-self: center !important;
+    height: auto !important;
+    margin: 0 !important;
+}
+
+{{ChatNoticeCtn.ChatNoticeActionButton}}.DialogButton {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 30px !important;
+    padding: 0 14px !important;
+    border: none !important;
+    border-radius: var(--lm-r-sm) !important;
+    background: var(--lm-panel-strong) !important;
+    background-image: none !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    font-size: 13px !important;
+    line-height: 30px !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+{{ChatNoticeCtn.ChatNoticeActionButton}}.DialogButton:hover {
+    background: var(--lm-hover) !important;
+}
+
+{{ChatNoticeCtn.ChatNoticeBody}}:has({{ChatNoticeCtn.DangerIcon}}) {{ChatNoticeCtn.ChatNoticeActionButton}}.DialogButton {
+    background: rgba(248, 113, 113, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.45), var(--lm-sheen) !important;
+    color: #fecaca !important;
+}
+
+{{ChatNoticeCtn.ChatNoticeBody}}:has({{ChatNoticeCtn.DangerIcon}}) {{ChatNoticeCtn.ChatNoticeActionButton}}.DialogButton:hover {
+    background: rgba(248, 113, 113, 0.3) !important;
+    color: #fff !important;
+}
+
+{{ChatNoticeCtn.DismissButton}} {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    border-radius: 6px;
+    color: var(--lm-text-dim);
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+{{ChatNoticeCtn.DismissButton}}:hover {
+    background: var(--lm-hover);
+    color: var(--lm-text);
+}
+
+{{ChatNoticeCtn.DismissButton}} svg {
+    width: 10px !important;
+    height: 10px !important;
+    margin: 0 !important;
+}
+
+{{ChatNoticeCtn.DismissButton}} svg line {
+    stroke: currentColor !important;
+}
+
 /* message lines aligned under the sender's name */
 .chatHistory .msg.MsgWithAddons {
     margin: 1px 6px !important;
