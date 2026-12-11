@@ -2840,6 +2840,144 @@ html.ChatPopup .chatDialogs {
     text-decoration: underline;
 }
 
+/* /me: the speaker's small avatar, name and action on one line, in a soft
+   accent chip instead of a bubble */
+.chatHistory .msg.ChatMsgSlashEmote .speaker {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 2px 12px 2px 2px !important;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lm-a) 14%, var(--lm-panel-strong)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 26%, transparent), var(--lm-sheen);
+    color: color-mix(in srgb, var(--lm-a) 85%, #fff) !important;
+    line-height: 20px !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerHoverArea {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerAvatar {
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    border-radius: 50%;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerStatus {
+    display: none !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerName {
+    font-weight: 600;
+    color: inherit !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .msgText {
+    display: inline !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    color: var(--lm-text) !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerTimeStamp {
+    margin-left: 2px;
+    font-size: 11px !important;
+    color: var(--lm-text-dim) !important;
+}
+
+/* /code and [pre]: a dark glass block of their own, so no bubble round it */
+.chatHistory .msg .msgText:has({{CodeMessage.CodeMessage}}, {{CodeMessage.PreMessage}}) {
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.chatHistory {{CodeMessage.CodeMessage}},
+.chatHistory {{CodeMessage.PreMessage}} {
+    margin: 2px 0 !important;
+    padding: 8px 12px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: rgba(5, 8, 12, 0.42) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    backdrop-filter: blur(14px) saturate(1.3);
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
+    color: var(--lm-text) !important;
+}
+
+/* syntax colours (prettify), only inside code blocks */
+.chatHistory {{CodeMessage.CodeMessage}} :is(.pln, .pun, .opn, .clo) { color: var(--lm-text); }
+.chatHistory {{CodeMessage.CodeMessage}} .kwd { color: #f0abfc; }
+.chatHistory {{CodeMessage.CodeMessage}} .str { color: #86efac; }
+.chatHistory {{CodeMessage.CodeMessage}} .com { color: rgba(233, 237, 243, 0.45); font-style: italic; }
+.chatHistory {{CodeMessage.CodeMessage}} .typ { color: #7dd3fc; }
+.chatHistory {{CodeMessage.CodeMessage}} .lit { color: #fcd34d; }
+.chatHistory {{CodeMessage.CodeMessage}} .tag { color: #fda4af; }
+.chatHistory {{CodeMessage.CodeMessage}} .atn { color: #c4b5fd; }
+.chatHistory {{CodeMessage.CodeMessage}} .atv { color: #86efac; }
+.chatHistory {{CodeMessage.CodeMessage}} :is(.dec, .var, .fun) { color: #93c5fd; }
+
+/* quotes: an accent line at the side; upright, as CJK has no real italic */
+.chatHistory {{CodeMessage.QuoteMessage}} {
+    margin: 2px 0 4px !important;
+    padding: 5px 10px !important;
+    border: none !important;
+    border-left: 2px solid color-mix(in srgb, var(--lm-a) 70%, transparent) !important;
+    border-radius: 2px 8px 8px 2px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    box-shadow: none !important;
+    color: var(--lm-text-dim) !important;
+    font-style: normal !important;
+}
+
+/* /random: the result digits in small glass reels. Steam's grey fade over
+   them is replaced by a mask while they roll. */
+{{randomMsg.randomMsg}} > span:first-child {
+    color: color-mix(in srgb, var(--lm-a) 85%, #fff);
+    font-weight: 600;
+}
+
+{{randomMsg.randomValues}} {
+    opacity: 1 !important;
+    color: var(--lm-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+{{randomMsg.numberCounterContainer}} {
+    min-width: 15px !important;
+    margin: 0 1px;
+    border: none !important;
+    border-radius: 5px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong);
+    color: #fff !important;
+    font-variant-numeric: tabular-nums;
+}
+
+{{randomMsg.randomNumberShadow}} {
+    display: none !important;
+}
+
+{{randomMsg.randomMsg}}{{randomMsg.MsgAnimating}} {{randomMsg.numberCounterContainer}} {
+    mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+
 /* reaction and action toolbar, shown on hover */
 .chatHistory .msg .Addons {
     background: var(--lm-panel-strong) !important;
