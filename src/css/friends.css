@@ -1039,6 +1039,20 @@ html.friendsui-container.HoverPopup body::before {
     transition: background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
 }
 
+/* Steam's friend menu listens on the avatar, label and game icon only; a
+   right-click on the row's padding or margin reaches the list and opens
+   "Create category". A layer under the row, owned by the label, covers both. */
+.friendlistListContainer .friend {
+    isolation: isolate;
+}
+
+.friendlistListContainer .friend .labelHolder::after {
+    content: "";
+    position: absolute;
+    inset: -2px -8px;
+    z-index: -1;
+}
+
 /* status color as a rail on the left edge */
 .friendlistListContainer .friend::before,
 .chatRoomListContainer .ChatRoomListGroupItem::before {
@@ -1094,13 +1108,15 @@ html.friendsui-container.HoverPopup body::before {
     background-color: var(--lm-selected) !important;
 }
 
-.friendlistListContainer .friend .labelHolder,
+.friendlistListContainer .friend .labelHolder > *,
 .friendlistListContainer .friend .avatarHolder,
 .friendlistListContainer .friend .FriendInGameIcon .gameIcon {
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.friendlistListContainer .friend:hover .labelHolder {
+/* the label's children move, not the label: a transform there would make it
+   the containing block of its ::after hit layer */
+.friendlistListContainer .friend:hover .labelHolder > * {
     transform: translate3d(3px, 0, 0);
 }
 
