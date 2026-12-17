@@ -1647,6 +1647,19 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     border-bottom: 1px solid var(--lm-border);
 }
 
+/* event date range on a capsule: a dark chip in the image corner */
+{{NewUpdates.PartnerEventRowCapsule_Container}} {{NewUpdates.EventTimeSpan}} {
+    inset-inline-end: 6px;
+    bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: rgba(10, 14, 22, 0.72) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong);
+    color: color-mix(in srgb, var(--lm-a) 55%, #fff) !important;
+    font-size: 11px;
+    font-weight: 500;
+}
+
 /* radial gradient behind the grid views */
 {{AppGridSectionHeader.AppGridSectionHeader}}::after {
     background: none !important;
