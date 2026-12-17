@@ -96,6 +96,90 @@ html{{contextMenu.ContextMenuPopup}} {{contextMenu.contextMenuItem}} {
     box-shadow: none !important;
 }
 
+/* ---- Desktop notifications (friend in game, online, download done...) ----
+   Each toast is its own transparent window the size of the card, like the
+   popup menus: the card is painted nearly opaque, without Steam's logo. */
+{{DesktopToastPopup.DesktopToastPopup}} {
+    box-sizing: border-box;
+    background: var(--lm-menu-bg) !important;
+    border-radius: var(--lm-r) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    overflow: hidden;
+}
+
+{{DesktopToastPopup.DesktopToastBackground}} {
+    display: none !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{DesktopToastTemplate}} {
+    padding: 10px 12px !important;
+    background: transparent !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} img{{StandardLogoDimensions}} {
+    border-radius: 9px;
+}
+
+/* status: a short rounded bar beside the avatar */
+{{DesktopToastPopup.DesktopToastPopup}} {{AvatarStatus}} {
+    align-self: center !important;
+    width: 3px !important;
+    height: 28px;
+    margin-left: 6px;
+    border: none !important;
+    border-radius: 2px;
+    box-shadow: none !important;
+    background-color: color-mix(in srgb, var(--lm-a) 85%, #fff) !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{AvatarStatus}}.ingame {
+    background-color: #4ade80 !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{AvatarStatus}}.offline {
+    background-color: rgba(233, 237, 243, 0.35) !important;
+}
+
+/* away: a solid amber bar, as in the friends list */
+{{DesktopToastPopup.DesktopToastPopup}} {{AvatarStatus}}.awayOrSnooze {
+    -webkit-mask: none !important;
+    mask: none !important;
+    opacity: 1 !important;
+    background-color: #eab308 !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{Content}} {
+    margin-left: 10px !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} :is({{IngameTitle}}, {{OnlineTitle}}) {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{IngameTitle}} {
+    color: #86efac !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{OnlineTitle}} {
+    color: color-mix(in srgb, var(--lm-a) 85%, #fff) !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{PlayerNickName}} {
+    color: var(--lm-text-dim) !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{Body}} {
+    font-size: 11.5px !important;
+    color: var(--lm-text-dim) !important;
+}
+
+{{DesktopToastPopup.DesktopToastPopup}} {{FriendInGameAppColor}} {
+    font-size: 12px !important;
+    font-weight: 600;
+    color: #4ade80 !important;
+}
+
 /* Menus drawn inside the main window or friends/chat windows can blur what's behind them. */
 html.MillenniumWindow_MainSteamWindow {{contextMenu.contextMenu}},
 html.friendsui-container {{contextMenu.contextMenu}} {
