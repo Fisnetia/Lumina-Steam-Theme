@@ -3088,12 +3088,12 @@ html.ChatPopup .chatDialogs {
 
 /* reactions under a message: glass chips, in the accent color where I took
    part (Steam marks those only by the inline border color) */
-.chatHistory .MessageReactions {
+.chatHistory {{MessageReactions.MessageReactions}} {
     gap: 5px;
     margin: 3px 0 2px;
 }
 
-.chatHistory .MessageReaction {
+.chatHistory {{MessageReactions.MessageReaction}} {
     box-sizing: border-box;
     align-items: center;
     gap: 5px;
@@ -3107,21 +3107,21 @@ html.ChatPopup .chatDialogs {
     transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.chatHistory .MessageReaction:hover {
+.chatHistory {{MessageReactions.MessageReaction}}:hover {
     border-color: var(--lm-border-strong) !important;
     background: color-mix(in srgb, #fff 10%, var(--lm-panel-strong));
 }
 
-.chatHistory .MessageReaction[style*="141, 142, 148"] {
+.chatHistory {{MessageReactions.MessageReaction}}[style*="141, 142, 148"] {
     border-color: color-mix(in srgb, var(--lm-a) 45%, transparent) !important;
     background: color-mix(in srgb, var(--lm-a) 26%, var(--lm-panel-strong));
 }
 
-.chatHistory .MessageReaction[style*="141, 142, 148"]:hover {
+.chatHistory {{MessageReactions.MessageReaction}}[style*="141, 142, 148"]:hover {
     background: color-mix(in srgb, var(--lm-a) 38%, var(--lm-panel-strong));
 }
 
-.chatHistory .ReactionCount {
+.chatHistory {{MessageReactions.ReactionCount}} {
     margin: 0;
     font-size: 11px;
     font-weight: 600;
@@ -3129,7 +3129,7 @@ html.ChatPopup .chatDialogs {
     color: var(--lm-text);
 }
 
-.chatHistory .MessageReactions > .OpenPickerButton {
+.chatHistory {{MessageReactions.MessageReactions}} > {{MessageReactions.OpenPickerButton}} {
     box-sizing: border-box;
     width: 24px;
     height: 24px;
@@ -3141,7 +3141,7 @@ html.ChatPopup .chatDialogs {
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.chatHistory .MessageReactions > .OpenPickerButton:hover {
+.chatHistory {{MessageReactions.MessageReactions}} > {{MessageReactions.OpenPickerButton}}:hover {
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
 }
