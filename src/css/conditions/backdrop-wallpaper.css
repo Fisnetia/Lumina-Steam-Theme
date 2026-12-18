@@ -9,7 +9,7 @@
 html.friendsui-container body::before,
 html.MillenniumWindow_Settings body::before,
 html.ModalDialogPopup body::before,
-{{LoginStaticBackground}}::before {
+{{Login.Login}}::before {
     background-image:
         linear-gradient(
             color-mix(in srgb, rgb(6, 8, 14) var(--lm-wall-dim, 18%), transparent),

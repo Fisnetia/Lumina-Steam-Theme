@@ -28,6 +28,10 @@
       "TargetJs": "js/i18n.js"
     },
     {
+      "MatchRegexString": ".*",
+      "TargetJs": "js/login-anim.js"
+    },
+    {
       "MatchRegexString": "^Steam$",
       "TargetCss": "css/library.css"
     },
