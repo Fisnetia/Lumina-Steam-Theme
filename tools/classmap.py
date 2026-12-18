@@ -73,7 +73,9 @@ def reverse(prefix):
 
 def check(folder):
     known = {v for m in load() for v in m["classes"].values()}
-    sel = re.compile(r"\.((?=[\w-]*\d)[_A-Za-z][\w-]{14,})")
+    sel = re.compile(
+        r"\.((?=[\w-]*\d)[_A-Za-z][\w-]{14,}|(?!--|-\d)[A-Za-z_-][A-Za-z0-9_-]{10,11}-)(?![A-Za-z0-9_-])"
+    )
     bad = 0
     for root, _, files in os.walk(folder):
         for name in files:

@@ -12,11 +12,13 @@ Changes are committed one source commit at a time, so each commit there
 holds exactly what one commit here changed, under its subject: every commit
 since the last publish is built in a scratch worktree and the difference from
 the previous build is committed. A commit and its revert, both in that range,
-are skipped. The version bump and uncommitted work go into a final
-"Version <version>" commit, which records this repo's HEAD as
-"Source: <hash>" for the next publish. Without that record everything goes
-into the version commit. Edits made in that repo itself (its READMEs) must be
-committed there first, under their own subject.
+are skipped. The version bump and uncommitted work go into a final "v<version>" commit
+(with the optional -m summary on the same line so Millennium displays it
+cleanly). An annotated tag v<version> records this repo's HEAD as
+"Source: <hash>" for the next publish, keeping internal metadata out of the
+commit message. Without that record everything goes into the version commit.
+Edits made in that repo itself (its READMEs) must be committed there first,
+under their own subject.
 
 The plugin is zipped as release/market/lumina-extended-<version>.zip for that
 repo's release. Theme and plugin both carry the marketplace version there; the
@@ -48,18 +50,40 @@ def src_git(*args):
     return git(*args, repo=ROOT)
 
 
-def last_source():
-    """The commit of this repo the marketplace repo was last published from."""
-    body = git("log", "-1", "--format=%B", "--grep=^Source: [0-9a-f]")
-    for line in body.splitlines():
+def _extract_source(text):
+    for line in text.splitlines():
         if line.startswith("Source: "):
             h = line.split()[1]
             try:
                 src_git("cat-file", "-e", h + "^{commit}")
                 return h
             except subprocess.CalledProcessError:
-                return None
+                pass
     return None
+
+
+def last_source():
+    """The commit of this repo the marketplace repo was last published from."""
+    tags = git("for-each-ref", "--merged", "HEAD", "--sort=-creatordate", "--format=%(contents)", "refs/tags")
+    if h := _extract_source(tags):
+        return h
+    body = git("log", "-1", "--format=%B", "--grep=^Source: [0-9a-f]")
+    return _extract_source(body)
+
+
+def tag_commit(tag):
+    try:
+        return git("rev-parse", f"refs/tags/{tag}^{{commit}}")
+    except subprocess.CalledProcessError:
+        return None
+
+
+def version_message(version, summary):
+    if not summary:
+        return f"v{version}"
+    if "\n" not in summary:
+        return f"v{version}: {summary}"
+    return f"v{version}\n\n{summary}"
 
 
 def sync(dist, version):
@@ -114,17 +138,24 @@ def theme_staged():
 
 
 def commit_changes(version, summary):
-    """One commit per source commit, then the version commit; returns how many were made."""
+    """One commit per source commit, then the version commit and tag; returns how many were made."""
+    tag = f"v{version}"
+    existing = tag_commit(tag)
+    if existing and existing != git("rev-parse", "HEAD"):
+        sys.exit(f"tag {tag} already exists")
     head = src_git("rev-parse", "HEAD")
     base = last_source()
     current = json.load(open(os.path.join(REPO, "skin.json"), encoding="utf-8")).get("version", version)
+    to_replay = replayed(base, head) if base else []
+    if existing and (to_replay or src_git("status", "--porcelain", "--", "src") or current != version):
+        sys.exit(f"tag {tag} already exists; bump the version")
     made = 0
     if base:
         tmp = tempfile.mkdtemp(prefix="lumina-replay-")
         work = os.path.join(tmp, "src")
         src_git("worktree", "add", "-q", "--detach", work, base)
         try:
-            for h in replayed(base, head):
+            for h in to_replay:
                 src_git("-C", work, "checkout", "-q", "--detach", h)
                 shutil.copy2(os.path.join(ROOT, "tools", "classmap.json"), os.path.join(work, "tools", "classmap.json"))
                 sync(build(work), current)
@@ -142,9 +173,10 @@ def commit_changes(version, summary):
     sync(build(ROOT), version)
     git("add", "-A")
     if made or git("status", "--porcelain"):
-        body = ["-m", summary] if summary else []
-        git("commit", "-q", "--allow-empty", "-m", f"Version {version}", *body, "-m", f"Source: {head}")
+        git("commit", "-q", "--allow-empty", "-m", version_message(version, summary))
         print("committed", git("log", "-1", "--format=%h %s"))
+        git("tag", "-a", tag, "-m", f"Source: {head}")
+        print("tagged", tag)
         made += 1
     return made
 
@@ -189,10 +221,12 @@ def main():
     if not commit_changes(version, summary):
         print("no changes")
     if push:
-        git("tag", f"v{version}")
+        tag = f"v{version}"
+        if not tag_commit(tag):
+            git("tag", "-a", tag, "-m", f"Source: {src_git('rev-parse', 'HEAD')}")
         git("push", "-q", "origin", "main")
-        git("push", "-q", "origin", f"v{version}")
-        print("pushed main and", f"v{version}")
+        git("push", "-q", "origin", tag)
+        print("pushed main and", tag)
 
 
 if __name__ == "__main__":
