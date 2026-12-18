@@ -63,6 +63,7 @@
     const SUPERNAV = "{{SuperNav.SuperNavMenu}}";
     const WRAPPERS = `${SUPERNAV}, {{RootMenuBar.RootMenuButton}}, {{MenuWrapper.MenuWrapper}}`;
     const MENU_ITEM = "{{contextMenu.contextMenuItem}}";
+    const SEPARATOR = "hr, {{MenuWrapper.Separator}}, {{contextMenu.ContextMenuSeparator}}, {{contextMenu.ContextMenuHRSeparator}}";
     const kindOf = (title) => /Supernav$/.test(title) ? "nav" : /Root Menu$/.test(title) ? "bar" : "click";
 
     // The popup's title and menuItems from the wrapper's React props; null if not one of ours.
@@ -162,7 +163,7 @@
     const entries = (title, wrapper) => {
         const w = popupWindow(title), box = w && w.document.querySelector("{{contextMenu.contextMenuContents}}");
         if (!box) return wrapper && kindOf(title) === "nav" ? entriesFromProps(wrapper) : [];
-        const list = [...box.querySelectorAll(`${MENU_ITEM}, [class*='Separator']`)]
+        const list = [...box.querySelectorAll(`${MENU_ITEM}, ${SEPARATOR}`)]
             .filter(el => el.matches(MENU_ITEM) || !el.closest(MENU_ITEM))
             .map(el => el.matches(MENU_ITEM) ? { item: el } : { separator: true });
         const items = list.filter(e => e.item);
