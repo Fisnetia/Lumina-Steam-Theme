@@ -98,7 +98,8 @@ def build(offline=False):
             rel = os.path.relpath(src_path, SRC)
             out_path = os.path.join(DIST, rel)
             os.makedirs(os.path.dirname(out_path), exist_ok=True)
-            # vendor/ is third-party: copied untouched
+            # vendor/ is third-party: copied untouched; .js is emitted as .bin so
+            # Millennium serves it verbatim without CSS class rewriting
             vendored = rel.split(os.sep)[0] == "vendor"
             if name.endswith((".css", ".js")) and not vendored:
                 with open(src_path, encoding="utf-8") as fh:
@@ -107,6 +108,8 @@ def build(offline=False):
                 with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(text)
             else:
+                if vendored and name.endswith(".js"):
+                    out_path = out_path[:-3] + ".bin"
                 shutil.copy2(src_path, out_path)
             stats["files"] += 1
 

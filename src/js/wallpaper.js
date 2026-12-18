@@ -46,7 +46,7 @@
         (document.querySelector("link[href*='lumina']") || {}).href || "";
     const BASE = (themeFile.match(/^(.*\/lumina\/)/) || [])[1] || "";
     const DEFAULT_URL = BASE + "images/wallpaper.jpg";
-    const ENGINE_URL = BASE + "vendor/webwallgl/webwallgl.global.min.js";
+    const ENGINE_URL = BASE + "vendor/webwallgl/webwallgl.global.min.bin";
 
     /* ---- strings ---- */
 
@@ -198,14 +198,25 @@
     const blurPx = () => parseFloat(getComputedStyle(html).getPropertyValue("--lm-blur-px")) || 0;
     const sceneDpr = () => { const b = blurPx(); return b >= 16 ? 0.5 : b >= 6 ? 0.75 : 1; };
 
-    const loadEngine = () => engine || (engine = new Promise((resolve, reject) => {
-        if (window.WebWallGL) return resolve(window.WebWallGL);
-        const s = document.createElement("script");
-        s.src = ENGINE_URL;
-        s.onload = () => window.WebWallGL ? resolve(window.WebWallGL) : reject(new Error("engine missing"));
-        s.onerror = () => reject(new Error("engine failed to load"));
-        document.head.appendChild(s);
-    }));
+    const loadEngine = () => engine || (engine = (async () => {
+        if (window.WebWallGL) return window.WebWallGL;
+        const res = await fetch(ENGINE_URL);
+        if (!res.ok) throw new Error("engine failed to load");
+        const url = URL.createObjectURL(new Blob([await res.text()], { type: "text/javascript" }));
+        try {
+            await new Promise((resolve, reject) => {
+                const s = document.createElement("script");
+                s.src = url;
+                s.onload = () => { s.remove(); resolve(); };
+                s.onerror = () => { s.remove(); reject(new Error("engine failed to load")); };
+                document.head.appendChild(s);
+            });
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+        if (!window.WebWallGL) throw new Error("engine missing");
+        return window.WebWallGL;
+    })().catch((e) => { engine = null; throw e; }));
 
     const clearLayer = () => {
         if (scene) { try { scene.destroy({ releasePkgCache: true }); } catch {} scene = null; }
