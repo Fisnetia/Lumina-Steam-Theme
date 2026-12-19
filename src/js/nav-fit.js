@@ -82,7 +82,10 @@
     watch();
     setInterval(() => { if (!document.hidden) watch(); }, 1000);
     // the setting changes by stylesheet; links change in head
-    const refit = () => { lastLayout = ""; fit(); };
-    new MutationObserver(() => requestAnimationFrame(refit)).observe(document.head, { childList: true, subtree: true });
+    let refitRaf = 0;
+    const refit = () => { refitRaf = 0; lastLayout = ""; fit(); };
+    new MutationObserver(() => {
+        if (!refitRaf) refitRaf = requestAnimationFrame(refit);
+    }).observe(document.head, { childList: true, subtree: true });
     document.addEventListener("load", (e) => { if (e.target.tagName === "LINK") refit(); }, true);
 })();

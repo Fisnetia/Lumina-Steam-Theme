@@ -32,7 +32,7 @@
     let barEl = null, indicatorEl = null;
     const tabButtons = new Map(), countEls = new Map();
     let observedList = null, listObserver = null, structureObserver = null, resizeObserver = null;
-    let syncTimer = 0;
+    let syncTimer = 0, dirtyWhenHidden = false;
     const autoExpanded = new Set();   // groups a filter expanded
 
     const groupCount = (group) => {
@@ -169,6 +169,7 @@
     };
 
     const scheduleSync = (list, delay) => {
+        if (document.hidden) { dirtyWhenHidden = true; return; }
         if (syncTimer) return;
         syncTimer = setTimeout(() => {
             syncTimer = 0;
@@ -269,6 +270,12 @@
         boot.observe(document.body || root, { childList: true, subtree: true });
     }
     setInterval(() => { if (!document.hidden) scan(); }, 2000);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && dirtyWhenHidden) {
+            dirtyWhenHidden = false;
+            if (mounted && mounted.isConnected) scheduleSync(mounted, 40);
+        }
+    });
 
     window.addEventListener("pagehide", () => {
         if (listObserver) listObserver.disconnect();

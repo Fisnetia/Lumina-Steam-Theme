@@ -134,7 +134,7 @@
     };
 
     new MutationObserver((records) => {
-        if (reduced.matches) return;
+        if (document.hidden || reduced.matches) return;
         const chats = new Map();   // every open tab has its own .chatHistory
         for (const r of records) {
             if (r.target.nodeType !== 1 || !r.target.matches(".chatHistory, .ChatMessageBlock")) continue;
@@ -162,7 +162,8 @@
     const watch = (el) => {
         const entry = el && el.closest && el.closest(".chatEntry");
         if (!entry) return;
-        const scroller = entry.closest(".chatWindow").querySelector(".chatHistoryScroll");
+        const win = entry.closest(".chatWindow");
+        const scroller = win && win.querySelector(".chatHistoryScroll");
         const box = entry.querySelector("textarea");
         if (scroller) keepEnd.observe(scroller);
         if (box) boxSize.observe(box);

@@ -19,10 +19,12 @@
         return layer;
     });
 
+    let overlayEl = null;
     const decorate = () => {
-        const overlay = document.querySelector(OVERLAY);
-        if (!overlay) return;
-        for (const row of overlay.querySelectorAll(ROW)) {
+        if (document.hidden) return;
+        if (!overlayEl || !overlayEl.isConnected) overlayEl = document.querySelector(OVERLAY);
+        if (!overlayEl) return;
+        for (const row of overlayEl.querySelectorAll(ROW)) {
             if (!row.querySelector(UNLOCKED) || row.querySelector(":scope > .lm-rare-rim")) continue;
             const rim = document.createElement("div");
             rim.className = "lm-rare-rim";
@@ -36,10 +38,17 @@
     };
 
     let queued = false;
-    new MutationObserver(() => {
-        if (queued) return;
+    const queue = () => {
+        if (queued || document.hidden) return;
         queued = true;
         requestAnimationFrame(() => { queued = false; decorate(); });
+    };
+    new MutationObserver((records) => {
+        if (!overlayEl || !overlayEl.isConnected) {
+            if (!records.some(r => r.addedNodes.length)) return;
+        }
+        queue();
     }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) queue(); });
     decorate();
 })();

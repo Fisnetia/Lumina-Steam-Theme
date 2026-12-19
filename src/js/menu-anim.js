@@ -73,20 +73,23 @@
         };
     }
 
-    // reopened while closing: keep it shown
-    new MutationObserver(records => {
-        for (const rec of records) {
-            const el = rec.target;
-            if (!el.matches || !el.matches(MENU) || !el.classList.contains("lm-closing")) continue;
-            const was = (rec.oldValue || "").split(/\s+/).includes("ready");
-            if (!was && el.classList.contains("ready")) {
-                reopened = true;
-                clearTimeout(timer);
-                timer = 0;
-                el.classList.remove("lm-closing");
+    // reopened while closing: keep it shown (popup windows only)
+    if (isPopup()) {
+        new MutationObserver(records => {
+            for (const rec of records) {
+                const el = rec.target;
+                if (!el.classList || !el.classList.contains("lm-closing") || !el.classList.contains("ready")) continue;
+                if (!el.matches || !el.matches(MENU)) continue;
+                const was = (rec.oldValue || "").split(/\s+/).includes("ready");
+                if (!was) {
+                    reopened = true;
+                    clearTimeout(timer);
+                    timer = 0;
+                    el.classList.remove("lm-closing");
+                }
             }
-        }
-    }).observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class"] });
+        }).observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class"] });
+    }
 
     /* ---- number items for the cascade (--lm-i, --lm-n) ---- */
 
@@ -135,7 +138,8 @@
     new MutationObserver(records => {
         for (const rec of records) {
             const el = rec.target;
-            if (!el.matches || !el.matches(MENU) || !el.classList.contains("ready")) continue;
+            if (!el.classList || !el.classList.contains("ready")) continue;
+            if (!el.matches || !el.matches(MENU)) continue;
             if (!(rec.oldValue || "").split(/\s+/).includes("ready")) numberItems(el);
         }
     }).observe(document.documentElement, {
@@ -211,7 +215,7 @@
        in place to play .lm-closing, then removed. */
     if (!isPopup()) {
         const ghost = (menu, parent, next) => {
-            if (!parent.isConnected || menu.dataset.lmGhost) return;
+            if (document.hidden || !parent.isConnected || menu.dataset.lmGhost) return;
             const ms = closeDuration(parent);
             if (!ms) return;
             const copy = menu.cloneNode(true);
@@ -228,7 +232,7 @@
         new MutationObserver(records => {
             for (const rec of records) {
                 for (const n of rec.removedNodes) {
-                    if (n.nodeType === 1 && n.matches(MENU) && n.classList.contains("ready")) {
+                    if (n.nodeType === 1 && n.classList.contains("ready") && n.matches(MENU)) {
                         ghost(n, rec.target, rec.nextSibling);
                     }
                 }

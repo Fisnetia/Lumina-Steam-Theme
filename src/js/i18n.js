@@ -11,8 +11,12 @@
     if (window.__lmI18n) return;
     window.__lmI18n = true;
 
-    const lang = document.documentElement.lang || navigator.language || "";
+    const html = document.documentElement;
+    const lang = html.lang || navigator.language || "";
     if (!/^zh/i.test(lang)) return;
+    const isMain = html.classList.contains("MillenniumWindow_MainSteamWindow");
+    const isPopup = html.matches("{{contextMenu.ContextMenuPopup}}");
+    if (!isMain && !isPopup) return;
 
     const LABELS = {
         "Backdrop": "背景", "Interface": "界面", "Motion": "动效",
@@ -154,14 +158,23 @@
         const el = t && (t.nodeType === 1 ? t : t.parentElement);
         return !!(el && el.closest(SKIP_SEL));
     };
+    let pageAnchor = null;
     const mo = new MutationObserver((records) => {
         if (records.every(r => isIgnoredTarget(r.target))) return;
-        if (records.some(r => r.addedNodes.length)) translateMenus();
-        translatePage();
+        const hasAdded = records.some(r => r.addedNodes.length);
+        if (hasAdded) translateMenus();
+        if (isMain) {
+            if (pageAnchor && pageAnchor.isConnected) {
+                translatePage();
+            } else if (hasAdded) {
+                pageAnchor = document.querySelector("[data-condition], .DialogDropDown_CurrentDisplay");
+                if (pageAnchor) translatePage();
+            }
+        }
         mo.takeRecords();   // drop mutations from our own text swaps
     });
-    mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-    translatePage();
+    mo.observe(html, { childList: true, subtree: true, characterData: true });
+    if (isMain) translatePage();
     translateMenus();
     mo.takeRecords();
 })();

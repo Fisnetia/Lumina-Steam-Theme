@@ -61,7 +61,7 @@
             libraryTitle: "Wallpaper Engine library", pickOne: "Choose a wallpaper",
             kinds: { scene: "Scene", video: "Video", web: "Web", picture: "Picture", application: "App", "": "Other" },
             default: "Default",
-            failed: "Live wallpaper failed to load. Showing preview.",
+            failed: "Live wallpaper failed to load. Showing preview. Try selecting it again or choosing another wallpaper.",
             pluginOff: "Companion plugin not running. Showing default.",
             noLibrary: "Companion plugin found no Wallpaper Engine library. Choose its folder instead.",
             chooseEngineFolder: "Companion plugin not installed. Choose a Wallpaper Engine wallpaper or library folder.",
@@ -87,7 +87,7 @@
             libraryTitle: "Wallpaper Engine 壁纸库", pickOne: "选择壁纸",
             kinds: { scene: "Scene", video: "视频", web: "网页", picture: "图片", application: "应用程序", "": "其他" },
             default: "默认",
-            failed: "动态壁纸加载失败，已显示预览图",
+            failed: "动态壁纸加载失败，已显示预览图。可尝试重新选择或更换其他壁纸",
             pluginOff: "配套插件未运行，已使用默认壁纸",
             noLibrary: "配套插件未找到 Wallpaper Engine 壁纸库，请手动选择文件夹",
             chooseEngineFolder: "未安装配套插件，请选择 Wallpaper Engine 的壁纸或壁纸库文件夹",
@@ -185,6 +185,9 @@
     let state = { kind: null, title: "", still: null, error: "" };
     let layer = null;    // <video> or scene container
     let scene = null;    // webwallgl instance
+    let sceneMo = null;  // waits for webwallgl to mount its canvas
+    let videoRetryTimer = 0;
+    let videoRetryPending = false;
     let engine = null;
 
     let backdropMode = "";
@@ -219,6 +222,8 @@
     })().catch((e) => { engine = null; throw e; }));
 
     const clearLayer = () => {
+        if (sceneMo) { sceneMo.disconnect(); sceneMo = null; }
+        clearTimeout(videoRetryTimer); videoRetryTimer = 0; videoRetryPending = false;
         if (scene) { try { scene.destroy({ releasePkgCache: true }); } catch {} scene = null; }
         if (layer) {
             if (layer.tagName === "VIDEO") {
@@ -243,17 +248,20 @@
     // times at most until it plays again.
     const reviveOnError = (video) => {
         let tries = 0;
-        video.addEventListener("playing", () => { tries = 0; });
+        video.addEventListener("playing", () => { tries = 0; videoRetryPending = false; });
         video.addEventListener("error", () => {
             if (layer !== video || tries >= 5) return;
             const at = video.currentTime;
             tries++;
-            setTimeout(() => {
+            clearTimeout(videoRetryTimer);
+            videoRetryTimer = setTimeout(() => {
+                videoRetryTimer = 0;
                 if (layer !== video) return;
-                video.autoplay = !shouldPause();
+                if (shouldPause()) { videoRetryPending = true; return; }
+                video.autoplay = true;
                 video.load();
                 video.currentTime = at;
-                if (!shouldPause()) video.play().catch(() => {});
+                video.play().catch(() => {});
             }, 1000 * tries);
         });
     };
@@ -280,15 +288,25 @@
         const el = layer;
         const W = await loadEngine();
         if (layer !== el) return null;
-        const inst = await W.mount(el, {
-            source: makeSource(W), fit: "cover", fps: readFps(), renderDpr: sceneDpr(),
-            volume: 0, autoplay: !shouldPause(),
-        });
+        let inst;
+        try {
+            inst = await W.mount(el, {
+                source: makeSource(W), fit: "cover", fps: readFps(), renderDpr: sceneDpr(),
+                volume: 0, autoplay: !shouldPause(),
+            });
+        } catch (err) {
+            if (err && err.instance) {
+                try { err.instance.destroy({ releasePkgCache: true }); } catch {}
+            }
+            if (layer !== el) return null;
+            throw err;
+        }
         if (layer !== el) { inst.destroy({ releasePkgCache: true }); return null; }
         scene = inst;
         inst.on("error", (err) => fail(err));
-        // the window may have been shown while mounting, before scene was set
-        if (!shouldPause() && inst.paused) inst.resume();
+        // the window may have been shown or hidden while mounting, before scene was set
+        if (shouldPause()) { if (!inst.paused) inst.pause(); }
+        else if (inst.paused) inst.resume();
         return inst;
     };
 
@@ -360,37 +378,65 @@
     // A scene is handed to js/backdrop-gl.js once its canvas exists, which can
     // be a moment after the mount resolves.
     const publishScene = (el) => {
+        if (sceneMo) { sceneMo.disconnect(); sceneMo = null; }
         if (el.querySelector("canvas")) { publishWallSource({ kind: "scene", el }); return; }
-        const mo = new MutationObserver(() => {
-            if (layer !== el) { mo.disconnect(); return; }
-            if (el.querySelector("canvas")) { mo.disconnect(); publishWallSource({ kind: "scene", el }); }
+        sceneMo = new MutationObserver(() => {
+            if (layer !== el) { sceneMo.disconnect(); sceneMo = null; return; }
+            if (el.querySelector("canvas")) { sceneMo.disconnect(); sceneMo = null; publishWallSource({ kind: "scene", el }); }
         });
-        mo.observe(el, { childList: true, subtree: true });
+        sceneMo.observe(el, { childList: true, subtree: true });
     };
 
     // A live wallpaper that fails is tried again a few times: right after
     // the computer starts, the GPU and the plugin's server may not be ready.
-    // The card shows the reason.
+    // Detailed errors stay in the console; the card shows a short message.
     const RETRY = [3000, 10000, 30000];
-    let retries = 0, retryTimer = 0;
+    let retries = 0, retryTimer = 0, retryPending = false, pendingScene = false;
     function fail(err) {
         console.warn("[Lumina] wallpaper failed:", err);
         clearLayer();
-        const reason = String((err && err.message) || err || "").trim().slice(0, 120);
-        state.error = reason ? `${T.failed}${ZH ? "（" : " ("}${reason}${ZH ? "）" : ")"}` : T.failed;
+        state.error = T.failed;
         publishWallSource({ kind: "picture", url: currentStill });
         refreshCard();
         clearTimeout(retryTimer);
+        retryTimer = 0;
         if (retries < RETRY.length && wallpaperMode()) {
-            retryTimer = setTimeout(() => { retryTimer = 0; retries++; apply(); }, RETRY[retries]);
+            if (shouldPause()) {
+                retryPending = true;
+            } else {
+                retryPending = false;
+                retryTimer = setTimeout(() => {
+                    retryTimer = 0;
+                    if (shouldPause()) { retryPending = true; return; }
+                    retries++;
+                    apply();
+                }, RETRY[retries]);
+            }
         }
     }
 
     const syncPlayback = () => {
-        const on = !shouldPause();
+        const paused = shouldPause();
+        if (!paused && (pendingScene || retryPending) && wallpaperMode()) {
+            const wasRetry = retryPending;
+            pendingScene = false;
+            retryPending = false;
+            if (wasRetry) retries++;
+            apply();
+            return;
+        }
+        const on = !paused;
         if (layer && layer.tagName === "VIDEO") {
-            if (on) { if (layer.isConnected && layer.paused) layer.play().catch(() => {}); }
-            else if (!layer.paused) layer.pause();
+            if (on) {
+                if (videoRetryPending) {
+                    videoRetryPending = false;
+                    const at = layer.currentTime;
+                    layer.autoplay = true;
+                    layer.load();
+                    layer.currentTime = at;
+                    layer.play().catch(() => {});
+                } else if (layer.isConnected && layer.paused) layer.play().catch(() => {});
+            } else if (!layer.paused) layer.pause();
         }
         if (scene) {
             if (on) { if (scene.paused) scene.resume(); }
@@ -506,6 +552,8 @@
     const apply = async () => {
         const run = ++applying;
         liveKind = false;
+        pendingScene = false;
+        retryPending = false;
         const [file, poster, meta0, frame0] = await read("wallpaper", "poster", "meta", "frame");
         const meta = meta0 || (file ? { kind: /^video\//.test(file.type) ? "video" : "picture", source: "local" } : null);
         if (meta && meta.source === "plugin" && !plugin) await findPlugin();
@@ -553,7 +601,8 @@
                     if (isMain && !frame) captureVideoFrame(layer, key);
                 }
                 else if ((meta.kind === "scene" || meta.kind === "web") && isMain) {
-                    live(() => showScene(W => W.httpSource(base)), meta.kind);
+                    if (shouldPause()) pendingScene = true;
+                    else live(() => showScene(W => W.httpSource(base)), meta.kind);
                 }
             }
         } else if (meta) {
@@ -563,7 +612,10 @@
             liveKind = !!file && ((meta.kind === "video" && canVideo) || (meta.kind === "scene" && isMain));
             if (file && wallpaperMode()) {
                 if (meta.kind === "video" && canVideo) showVideo(blobUrl(file));
-                else if (meta.kind === "scene" && isMain) live(() => showScene(W => W.fileSource(file, meta.project)), "scene");
+                else if (meta.kind === "scene" && isMain) {
+                    if (shouldPause()) pendingScene = true;
+                    else live(() => showScene(W => W.fileSource(file, meta.project)), "scene");
+                }
             }
         } else {
             state = { kind: null, title: "", still: null, error: "" };
@@ -583,6 +635,9 @@
     const changed = async () => {
         retries = 0;
         clearTimeout(retryTimer);
+        retryTimer = 0;
+        retryPending = false;
+        pendingScene = false;
         await apply();
         if (channel) channel.postMessage("wallpaper");
     };
@@ -1218,12 +1273,12 @@
         if (readFps() !== fps && scene && typeof scene.setFps === "function") scene.setFps(sceneFps);
         if (wallpaperMode()) {
             clearTimeout(leaving); leaving = 0;
-            if (!layer && liveKind && !state.error) { liveKind = false; apply(); }
+            if (!layer && liveKind && !state.error && !shouldPause()) { liveKind = false; pendingScene = false; apply(); }
             else placeLayer();
         } else if (layer && !leaving) {
             leaving = setTimeout(() => {
                 leaving = 0;
-                if (!wallpaperMode()) { clearLayer(); publishWallSource({ kind: "none" }); }
+                if (!wallpaperMode()) { pendingScene = false; retryPending = false; clearLayer(); publishWallSource({ kind: "none" }); }
             }, 1000);
         }
     };
@@ -1247,16 +1302,25 @@
         const el = t && (t.nodeType === 1 ? t : t.parentElement);
         return !!(el && el.closest(SKIP_SEL));
     };
+    let settingsAnchor = null;
     const mo = new MutationObserver((records) => {
         if (records.every(r => isIgnoredTarget(r.target))) return;
-        if (document.querySelector("[data-condition]")) {
+        const hasChildChange = records.some(r => r.addedNodes.length || r.removedNodes.length);
+        if (settingsAnchor && settingsAnchor.isConnected) {
             cancelAnimationFrame(settingsRaf); settingsRaf = 0;
             syncSettings();
             mo.takeRecords();   // drop our own card / attribute mutations
-        } else {
-            scheduleSettings();
+        } else if (hasChildChange) {
+            settingsAnchor = document.querySelector("[data-condition]");
+            if (settingsAnchor) {
+                cancelAnimationFrame(settingsRaf); settingsRaf = 0;
+                syncSettings();
+                mo.takeRecords();
+            } else if (card && card.isConnected) {
+                scheduleSettings();
+            }
         }
-        scheduleLayer();
+        if (hasChildChange) scheduleLayer();
     });
     mo.observe(html, { childList: true, subtree: true, characterData: true });
     document.addEventListener("load", (e) => { if (e.target.tagName === "LINK") scheduleLayer(); }, true);

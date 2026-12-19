@@ -24,6 +24,7 @@
     window.__lmBackdropGL = true;
 
     const html = document.documentElement;
+    if (/(^|\.)(steampowered|steamcommunity)\.com$/.test(location.hostname)) return;
     const isMain = html.classList.contains("MillenniumWindow_MainSteamWindow");
     if (html.matches("{{contextMenu.ContextMenuPopup}}, .HoverPopup")) return;
     const inBody = html.classList.contains("friendsui-container") || html.classList.contains("ModalDialogPopup");
@@ -304,7 +305,7 @@ void main() {
     let raf = 0, compRaf = 0, last = 0, colors = [0.49, 0.77, 1];
     let sceneFps = 30;   // Wallpaper FPS, for copying scene frames
     let mode = "", liquid = false, strength = 50, blurPx = 0, wallDim = 0.18, liquidBlur = 0, radiusStr = "";
-    let failed = false, lostCount = 0, retryTimer = 0;
+    let failed = false, lostCount = 0, retryTimer = 0, retryOnResume = false;
     const uni = {}, pUni = {}, bUni = {};
 
     // Active wallpaper media state (main window only)
@@ -388,9 +389,18 @@ void main() {
             e.preventDefault();
             unmount();
             failed = true;
+            if (shouldPause()) {
+                retryOnResume = true;
+                return;
+            }
             if (++lostCount <= 5) {
                 clearTimeout(retryTimer);
-                retryTimer = setTimeout(() => { retryTimer = 0; failed = false; sync(); }, 2000);
+                retryTimer = setTimeout(() => {
+                    retryTimer = 0;
+                    if (shouldPause()) { retryOnResume = true; return; }
+                    failed = false;
+                    sync();
+                }, 2000);
             }
         });
         prog = link(VERT, FRAG);
@@ -1053,8 +1063,9 @@ void main() {
             pauseLoops();
             return;
         }
-        if (!wasPaused) return;
+        if (!wasPaused && !retryOnResume) return;
         wasPaused = false;
+        if (retryOnResume) { retryOnResume = false; failed = false; }
         panesDirty = true;
         sync();
         if (mode === "aurora") start();

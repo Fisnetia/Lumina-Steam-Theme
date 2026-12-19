@@ -99,9 +99,12 @@
     new MutationObserver(records => {
         for (const rec of records) {
             const el = rec.target;
-            if (!el.matches || !el.matches(COLLAPSE)) continue;
-            const was = (rec.oldValue || "").split(/\s+/).includes(COLLAPSED);
+            if (!el.classList) continue;
             const now = el.classList.contains(COLLAPSED);
+            const old = rec.oldValue || "";
+            if (old.includes(COLLAPSED) === now) continue;
+            if (!el.matches || !el.matches(COLLAPSE)) continue;
+            const was = old.split(/\s+/).includes(COLLAPSED);
             if (was && !now) playExpand(el);
             else if (!was && now) playCollapse(el);
         }
@@ -228,6 +231,7 @@
     const MAIN = "{{LeftListSizableContainer.AppDetailsMain}}";
 
     const playWhenSettled = (main, play) => {
+        if (document.hidden) return;
         if (waiting) waiting.stop();
         main.classList.add("lm-page-wait");
         const t0 = performance.now();
