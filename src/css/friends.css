@@ -2316,11 +2316,19 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 }
 
 :is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .statusAndName {
+    display: flex !important;
+    align-items: center !important;
     height: auto !important;
+    min-width: 0 !important;
     line-height: 15px !important;
 }
 
 :is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .playerName {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 12.5px !important;
     font-weight: 500 !important;
     line-height: 15px !important;
@@ -2343,9 +2351,33 @@ html.friendsui-container .friend .avatarHolder img.avatar {
 }
 
 :is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .playerNickname {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 12px !important;
     font-weight: 400;
     color: var(--lm-text-dim) !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .playerNicknameBracket {
+    flex: none;
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 15px !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab {{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}} {
+    width: 12px !important;
+    height: 12px !important;
+    margin: 0 0 0 4px !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab {{SnoozeZ.SnoozeContainer}} {
+    width: 16px !important;
+    height: 10px !important;
+    margin: 0 0 0 4px !important;
 }
 
 .chatTabSetContainer .ChatTab.Active .playerName {

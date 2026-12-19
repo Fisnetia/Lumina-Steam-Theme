@@ -917,6 +917,138 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     border-radius: var(--lm-r);
 }
 
+/* ---- Status icons: custom rounded mobile phone and snooze ZZZ ---- */
+
+{{PersonaStatusIcon.PersonaStatusIcon}} {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: none !important;
+    margin: 0 0 0 4px !important;
+    vertical-align: middle;
+}
+
+{{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}} {
+    width: 13px !important;
+    height: 13px !important;
+    margin: 0 0 0 4px !important;
+    color: var(--lm-text-dim);
+}
+
+{{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}}.ingame {
+    color: #9ed461;
+}
+
+{{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}}.online {
+    color: #7cc4ff;
+}
+
+{{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}}.watchingbroadcast {
+    color: #c9bdf7;
+}
+
+{{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}} svg {
+    display: none !important;
+}
+
+{{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}}::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4.4' y='2.2' width='7.2' height='11.6' rx='1.4' fill='%23000' fill-opacity='0.22'/%3E%3Crect x='3.75' y='1.5' width='8.5' height='13' rx='2.2' fill='none' stroke='%23000' stroke-width='1.35'/%3E%3Crect x='6.5' y='3.4' width='3' height='1.05' rx='0.525' fill='%23000'/%3E%3Crect x='6.15' y='11.6' width='3.7' height='1.1' rx='0.55' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4.4' y='2.2' width='7.2' height='11.6' rx='1.4' fill='%23000' fill-opacity='0.22'/%3E%3Crect x='3.75' y='1.5' width='8.5' height='13' rx='2.2' fill='none' stroke='%23000' stroke-width='1.35'/%3E%3Crect x='6.5' y='3.4' width='3' height='1.05' rx='0.525' fill='%23000'/%3E%3Crect x='6.15' y='11.6' width='3.7' height='1.1' rx='0.55' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+{{SnoozeZ.SnoozeContainer}} {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: none !important;
+    width: 17px;
+    height: 11px;
+    margin: 0 0 0 4px !important;
+    overflow: visible !important;
+    color: var(--lm-text-dim);
+}
+
+{{SnoozeZ.SnoozeContainer}}.in-game {
+    color: #9ed461;
+}
+
+{{SnoozeZ.SnoozeContainer}}.online {
+    color: #7cc4ff;
+}
+
+{{SnoozeZ.SnoozeContainer}}.watchingbroadcast {
+    color: #c9bdf7;
+}
+
+{{SnoozeZ.SnoozeContainer}} {{SnoozeContainer.SnoozeZ}} {
+    display: none !important;
+}
+
+{{SnoozeZ.SnoozeContainer}}::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2 8.8h3.4L2 12.2h3.4' fill='none' stroke='%23000' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round' opacity='0.55'/%3E%3Cpath d='M7.8 5.2h4.2L7.8 9.6H12' fill='none' stroke='%23000' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' opacity='0.8'/%3E%3Cpath d='M14.2 1.6h5.2L14.2 6.8h5.2' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2 8.8h3.4L2 12.2h3.4' fill='none' stroke='%23000' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round' opacity='0.55'/%3E%3Cpath d='M7.8 5.2h4.2L7.8 9.6H12' fill='none' stroke='%23000' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' opacity='0.8'/%3E%3Cpath d='M14.2 1.6h5.2L14.2 6.8h5.2' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Hover card alignment and snooze glass pill */
+{{miniProfile.miniProfileContent}} {{miniProfile.personaAndIcons}} {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px;
+}
+
+{{miniProfile.miniProfileContent}} {{miniProfile.personaName}} {
+    display: inline-flex;
+    align-items: center;
+}
+
+{{miniProfile.miniProfileContent}} {{miniProfile.personaAndIcons}} {{PersonaStatusIcon.PersonaStatusIcon}}{{PersonaStatusIcon.MobilePhoneIcon}} {
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    transform: translateY(0.5px);
+}
+
+{{miniProfile.miniProfileContent}} {{miniProfile.SnoozeContainer}} {
+    position: absolute;
+    top: 9px !important;
+    inset-inline-start: 9px !important;
+    width: 30px !important;
+    height: 19px !important;
+    margin: 0 !important;
+    padding: 3px 6px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: rgba(10, 14, 22, 0.76);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+}
+
+{{miniProfile.miniProfileContent}} {{miniProfile.SnoozeContainer}}::before {
+    animation: lm-zzz-float 2.6s ease-in-out infinite;
+}
+
+@keyframes lm-zzz-float {
+    0%, 100% {
+        opacity: 0.85;
+        transform: translateY(0);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-1px);
+    }
+}
+
 /* ---- Emoticon picker: chat, reactions and comments ---- */
 
 .Picker .Tabs {
