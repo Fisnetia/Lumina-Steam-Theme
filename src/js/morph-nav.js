@@ -480,20 +480,20 @@
 
         const items = entries(title, wrapper);
         if (!items.some(e => e.item)) return false;
+        const dir = wrapper.getBoundingClientRect().left > current.wrapper.getBoundingClientRect().left ? 1 : -1;
         const page = buildPage(surface.doc, title, items);
+        page.style.setProperty("--lm-dir", dir);
+        page.classList.add("lm-enter");
         surface.panel.appendChild(page);
         const w = page.offsetWidth, h = page.offsetHeight;
-        const dir = wrapper.getBoundingClientRect().left > current.wrapper.getBoundingClientRect().left ? 1 : -1;
-        surface.panel.querySelectorAll(".lm-morph-page.leave").forEach(p => p.remove());   // one leaving at most
+        surface.panel.querySelectorAll(".lm-morph-page.lm-leave").forEach(p => p.remove());   // one leaving at most
         const old = current.page;
         old.classList.remove("lm-first");
         old.style.setProperty("--lm-dir", dir);
-        old.classList.add("leave");
+        old.classList.add("lm-leave");
         setTimeout(() => old.remove(), SHIFT);
-        page.style.setProperty("--lm-dir", dir);
-        page.classList.add("enter");
         void page.offsetWidth;
-        page.classList.remove("enter");
+        page.classList.remove("lm-enter");
         placePanel(wrapper, title, w, h);
         setCurrent({ wrapper, title, kind, page });
         return true;
@@ -529,9 +529,11 @@
 
     // A native nav popup that opened anyway (a hover that reached React) never
     // gets its leave, since the handlers below hold back mouseout; send one.
-    let synthetic = false;
+    let synthetic = false, nativeDirty = false;
     const closeNative = (except) => {
-        document.querySelectorAll(`${SUPERNAV}{{MenuWrapper.MenuOpen}}`).forEach(w => {
+        const openMenus = document.querySelectorAll(`${SUPERNAV}{{MenuWrapper.MenuOpen}}`);
+        nativeDirty = openMenus.length > 0;
+        openMenus.forEach(w => {
             if (w === except) return;   // still hovered: a deliberate fallback
             synthetic = true;
             try { w.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, cancelable: true, relatedTarget: null })); }
@@ -561,7 +563,8 @@
 
     window.addEventListener("mouseover", (e) => {
         if (!enabled()) return;
-        closeNative(e.target.closest && e.target.closest(SUPERNAV));
+        const nav = e.target.closest && e.target.closest(SUPERNAV);
+        if (nav || nativeDirty) closeNative(nav);
         const m = managed(e.target);
         if (m && m.kind === "nav") {
             if (hoverOpen(m)) e.stopImmediatePropagation();

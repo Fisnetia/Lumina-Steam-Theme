@@ -2361,19 +2361,20 @@ html.lm-morph-host .contextMenu {
     min-width: 150px;
     padding: 4px;
     box-sizing: border-box;
-    transition: opacity 200ms ease, transform 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+    transition: opacity 150ms ease-out 75ms, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
 }
 
-.lm-morph-page.enter {
+.lm-morph-page.lm-enter {
     opacity: 0;
-    transform: translateX(calc(var(--lm-dir) * 28px));
+    transform: translateX(calc(var(--lm-dir) * 20px));
     transition: none;
 }
 
-.lm-morph-page.leave {
+.lm-morph-page.lm-leave {
     opacity: 0;
-    transform: translateX(calc(var(--lm-dir) * -28px));
+    transform: translateX(calc(var(--lm-dir) * -18px));
     pointer-events: none;
+    transition: opacity 75ms ease-out, transform 150ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 .lm-morph-item {
