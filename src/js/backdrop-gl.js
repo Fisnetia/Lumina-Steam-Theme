@@ -32,7 +32,7 @@
     const CONTENT_FRAME = "{{ForceOpaqueBackground.ContentFrame}}";
     const LOCAL_CONTENT = "{{ForceOpaqueBackground.LocalContentContainer}}";
     const WEB_WRAPPER = `${CONTENT_FRAME} > {{ForceOpaqueBackground.BrowserWrapper}}`;
-    const LOGIN = "{{LoginStaticBackground}}";
+    const LOGIN = "{{Login.Login}}";
     const LEFT_PANE = "{{GameListHomeAndSearch.Container}}";
     const RIGHT_PANE = "{{LeftListSizableContainer.AppDetailsTransitionGroup}}";
     const INGAME_SEL = "{{TitleBarControls.AccountMenu}}.ingame, {{TitleBarControls.AccountMenu}} .avatarHolder.ingame";
