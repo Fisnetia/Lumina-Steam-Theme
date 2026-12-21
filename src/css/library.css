@@ -1479,6 +1479,12 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
     transform: translateY(-1px);
 }
 
+{{DownloadsPage.ItemLists}} {{DownloadsPage.SectionItem}}.lm-dl-drag-card {
+    max-width: none !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease,
+        width 240ms cubic-bezier(0.22, 1, 0.36, 1), translate 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 {{DownloadsPage.ItemLists}} {{DownloadsPage.SectionItemContent}} {
     gap: 14px;
     align-items: center;

@@ -17,6 +17,103 @@
 
     const COLLAPSE = "{{CollapseIconParent}}";
     const COLLAPSED = "{{SectionHeaderContent.SingleLine}}".slice(1);
+    const DL_ITEMS = "{{DownloadsPage.ItemLists}}";
+    const DL_LIST = "{{DownloadsPage.SectionList}}";
+    const DL_WRAPPER = "{{DownloadsPage.SectionItemWrapper}}";
+    const DL_ITEM = "{{DownloadsPage.SectionItem}}";
+    const DL_DRAGGING = "{{DownloadsPage.Dragging}}".slice(1);
+    const DL_DRAGOVER = "{{DownloadsPage.DragOver}}".slice(1);
+    const DL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const dlReduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let dragPtrX = 0, activeDrag = null, dropWatch = 0;
+
+    const targetListWidth = (list) => {
+        const sample = [...list.querySelectorAll(DL_WRAPPER)]
+            .find(w => (!activeDrag || w !== activeDrag.wrapper) && w.offsetWidth > 0);
+        if (sample) return sample.getBoundingClientRect().width;
+        const cs = getComputedStyle(list);
+        return Math.max(0, list.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+    };
+
+    const syncDragWidth = () => {
+        const d = activeDrag;
+        if (!d || d.dropping) return;
+        const over = document.querySelector(`${DL_ITEMS} ${DL_LIST}.${DL_DRAGOVER}`);
+        const w = over && over !== d.originList ? targetListWidth(over) : d.baseW;
+        const targetW = w > 0 ? w : d.baseW;
+        if (Math.abs(targetW - d.targetW) < 1) return;
+        d.targetW = targetW;
+        const shiftX = -(targetW - d.baseW) * d.grabRatio;
+        d.card.style.width = Math.round(targetW) + "px";
+        d.card.style.translate = Math.round(shiftX) + "px 0";
+    };
+
+    const finishDrag = () => {
+        cancelAnimationFrame(dropWatch);
+        dropWatch = 0;
+        const d = activeDrag;
+        if (!d) return;
+        activeDrag = null;
+        const endW = d.card.isConnected ? d.card.getBoundingClientRect().width : d.targetW;
+        d.card.classList.remove("lm-dl-drag-card");
+        d.card.style.width = "";
+        d.card.style.translate = "";
+        if (!d.id || dlReduced.matches) return;
+        requestAnimationFrame(() => {
+            const next = document.querySelector(`${DL_ITEMS} ${DL_WRAPPER}[data-rfd-draggable-id="${CSS.escape(d.id)}"] > ${DL_ITEM}`);
+            if (!next) return;
+            const finalW = next.getBoundingClientRect().width;
+            if (Math.abs(finalW - endW) > 16) {
+                next.animate([{ width: Math.round(endW) + "px" }, { width: Math.round(finalW) + "px" }],
+                    { duration: 220, easing: DL_EASE });
+            }
+        });
+    };
+
+    const startDrag = (wrapper) => {
+        if (dlReduced.matches) return;
+        const card = wrapper.querySelector(`:scope > ${DL_ITEM}`);
+        if (!card) return;
+        if (activeDrag) finishDrag();
+        const r = wrapper.getBoundingClientRect();
+        if (!r.width) return;
+        const grabRatio = dragPtrX ? Math.max(0, Math.min(1, (dragPtrX - r.left) / r.width)) : 0.5;
+        activeDrag = {
+            id: wrapper.getAttribute("data-rfd-draggable-id"),
+            wrapper,
+            card,
+            originList: wrapper.closest(DL_LIST),
+            baseW: r.width,
+            grabRatio,
+            targetW: r.width,
+            dropping: false,
+        };
+        card.style.width = Math.round(r.width) + "px";
+        card.style.translate = "0px 0";
+        card.classList.add("lm-dl-drag-card");
+        void card.offsetWidth;
+        syncDragWidth();
+    };
+
+    const watchDrop = () => {
+        if (!activeDrag) return;
+        if (!activeDrag.wrapper.isConnected || !activeDrag.wrapper.classList.contains(DL_DRAGGING)) {
+            finishDrag();
+            return;
+        }
+        dropWatch = requestAnimationFrame(watchDrop);
+    };
+
+    document.addEventListener("pointerdown", (e) => { dragPtrX = e.clientX; }, { capture: true, passive: true });
+    document.addEventListener("pointermove", (e) => { if (activeDrag) dragPtrX = e.clientX; }, { capture: true, passive: true });
+    document.addEventListener("pointerup", () => {
+        if (!activeDrag || activeDrag.dropping) return;
+        activeDrag.dropping = true;
+        activeDrag.card.style.translate = "0px 0";
+        cancelAnimationFrame(dropWatch);
+        dropWatch = requestAnimationFrame(watchDrop);
+    }, { capture: true, passive: true });
+    document.addEventListener("pointercancel", finishDrag, { capture: true, passive: true });
     let replaying = false;
     let pending = null;   // the collapse currently held back (see the click handler)
 
@@ -97,17 +194,28 @@
     };
 
     new MutationObserver(records => {
+        let dragOverChanged = false;
         for (const rec of records) {
             const el = rec.target;
             if (!el.classList) continue;
-            const now = el.classList.contains(COLLAPSED);
             const old = rec.oldValue || "";
+            const hasDrag = el.classList.contains(DL_DRAGGING);
+            const hadDrag = old.includes(DL_DRAGGING);
+            if (hasDrag !== hadDrag && el.matches && el.matches(DL_WRAPPER)) {
+                if (hasDrag) startDrag(el);
+                else if (activeDrag && activeDrag.wrapper === el) finishDrag();
+            }
+            if (activeDrag && el.classList.contains(DL_DRAGOVER) !== old.includes(DL_DRAGOVER)) {
+                dragOverChanged = true;
+            }
+            const now = el.classList.contains(COLLAPSED);
             if (old.includes(COLLAPSED) === now) continue;
             if (!el.matches || !el.matches(COLLAPSE)) continue;
             const was = old.split(/\s+/).includes(COLLAPSED);
             if (was && !now) playExpand(el);
             else if (!was && now) playCollapse(el);
         }
+        if (dragOverChanged) syncDragWidth();
     }).observe(document.documentElement, {
         subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class"],
     });
