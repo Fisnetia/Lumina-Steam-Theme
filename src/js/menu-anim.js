@@ -125,8 +125,25 @@
         if (document.visibilityState === "visible" && menu && menu.classList.contains("ready")) setDirection(menu);
     });
 
+    /* keep an in-window Picker inside the viewport vertically */
+    const clampInWindowPicker = (menu) => {
+        if (isPopup() || !menu.querySelector(".Picker")) return;
+        const pad = 8, maxH = Math.max(120, window.innerHeight - pad * 2);
+        const r = menu.getBoundingClientRect();
+        if (r.height > maxH) menu.style.maxHeight = maxH + "px";
+        const h = Math.min(r.height, maxH);
+        let top = r.top;
+        if (top + h > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - h - pad);
+        if (top < pad) top = pad;
+        if (Math.abs(top - r.top) >= 1) {
+            menu.style.top = Math.round(top) + "px";
+            menu.style.bottom = "";
+        }
+    };
+
     /* runs before paint, so the values are set when the animation starts */
     const numberItems = (menu) => {
+        clampInWindowPicker(menu);
         setDirection(menu);
         const items = menu.querySelectorAll(ITEM);
         items.forEach((it, i) => {

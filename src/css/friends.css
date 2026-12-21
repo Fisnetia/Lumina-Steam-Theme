@@ -33,6 +33,12 @@ html.friendsui-container.HoverPopup body::before {
     display: none;
 }
 
+/* Keep in-window menus (e.g. the reaction picker) fixed to the viewport so
+   auto-focusing a menu extending past the bottom does not scroll the chat view. */
+html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) {{contextMenu.ContextMenuPosition}} {
+    position: fixed !important;
+}
+
 .singleWindowFocusBar,
 .statusHeaderGlow,
 .FriendListInsetShadowTop,
