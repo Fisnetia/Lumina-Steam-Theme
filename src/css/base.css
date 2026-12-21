@@ -880,6 +880,66 @@ html.MillenniumWindow_Settings {{FamilyMemberRow.RoleAndIcon}} {{FamilyMemberRow
     text-transform: none;
 }
 
+/* Game Recording settings: recording mode radio cards */
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingMode}} {
+    gap: 10px;
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {
+    background: var(--lm-panel-soft);
+    border: none;
+    border-radius: var(--lm-r);
+    box-shadow: inset 0 0 0 1px var(--lm-border), var(--lm-sheen);
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}:hover,
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}.gpfocus {
+    background: var(--lm-hover);
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen);
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {
+    background: color-mix(in srgb, var(--lm-a) 11%, var(--lm-panel-soft));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 42%, transparent), var(--lm-sheen);
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}}:hover {
+    background: color-mix(in srgb, var(--lm-a) 15%, var(--lm-panel-soft));
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Pip}} {
+    width: 18px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    box-shadow: inset 0 0 0 1.5px rgba(233, 237, 243, 0.35);
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Pip}}{{RecordingModeOption.ActivePip}} {
+    background: color-mix(in srgb, var(--lm-a) 90%, #fff);
+    border: 3px solid #f5f7fb;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Content}} {{RecordingModeOption.Header}} {
+    color: rgba(233, 237, 243, 0.88);
+    font-weight: 600;
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {{RecordingModeOption.Content}} {{RecordingModeOption.Header}} {
+    color: #fff;
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Content}} {{RecordingModeOption.Body}} {
+    color: var(--lm-text-dim);
+}
+
+html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {{RecordingModeOption.Content}} {{RecordingModeOption.Body}} {
+    color: rgba(233, 237, 243, 0.82);
+}
+
 /* ---- Sliders and toggles ----
    Shared across Steam Settings, Game Properties, dialogs, and Lumina's own
    settings page; media player volume sliders keep their compact styling. */
