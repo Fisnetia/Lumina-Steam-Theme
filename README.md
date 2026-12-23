@@ -49,8 +49,15 @@ The script auto-detects Steam, checks installed Millennium and Lumina versions (
 - **Nav menu**: *Morph* uses one panel that slides between Store, Library, Community and profile, shared with the title bar and account menus; *Native* keeps Steam's popups.
 - **Smooth scrolling**: mouse-wheel smoothing in the library (game list and right pane).
 
-The Lumina Extended plugin reads the Wallpaper Engine library in place (no copying, web wallpapers included), shows the current wallpaper behind the Store and Community pages, and enables Windows desktop acrylic (no separate dwmx plugin needed). Enable it under Plugins in Millennium's settings. If *Wallpaper Engine…* still opens a folder picker, the wallpaper card says why; `Steam\millennium\logs\lumina-extended_log.log` lists the library folders it found.
+The optional **Lumina Extended** plugin adds:
+
+- **Direct Wallpaper Engine access**: browse your library in place with no copying and no repeated folder prompt (including web wallpapers), with one-click refresh and open-folder actions.
+- **Store & Community backdrop**: shows your current wallpaper behind web pages and adapts dimness to wallpaper brightness for readability.
+- **Windows desktop acrylic**: enables DWM desktop blur/acrylic (no separate dwmx plugin needed); in *Strong* mode the tint follows your Glass tint color.
+- **Status & recovery**: shows the plugin version and library status on the Wallpaper card, with automatic recovery and a retry button if the local file server stops.
+
+Enable it under Plugins in Millennium's settings.
 
 ---
 
-Not affiliated with Valve, Steam or Wallpaper Engine. The default wallpaper is third-party artwork. Scenes are rendered with [webwallgl](https://github.com/oneincase/webwallgl) (MIT).
+Not affiliated with Valve, Steam or Wallpaper Engine. The default wallpaper is third-party artwork by [蝶天希](https://www.pixiv.net/users/13526406). Scenes are rendered with [webwallgl](https://github.com/oneincase/webwallgl) (MIT).

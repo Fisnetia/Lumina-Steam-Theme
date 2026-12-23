@@ -1,7 +1,8 @@
 """Build the theme and sync it into the Millennium marketplace repo (Fisnetia/lumina).
 
-  python tools/publish.py <version>          build, sync, commit
+  python tools/publish.py <version>          build, sync, commit (theme only)
   python tools/publish.py <version> --push   also push and tag v<version> (never forced)
+  python tools/publish.py --plugin [version] zip lumina-extended using its own version
   -m "<summary>"                             body of the version commit
 
 The marketplace repo holds the built theme at its root; Millennium installs it
@@ -20,9 +21,9 @@ commit message. Without that record everything goes into the version commit.
 Edits made in that repo itself (its READMEs) must be committed there first,
 under their own subject.
 
-The plugin is zipped as release/market/lumina-extended-<version>.zip for that
-repo's release. Theme and plugin both carry the marketplace version there; the
-versions in this repo are separate.
+The plugin is packaged separately with --plugin as
+release/market/lumina-extended-<plugin-version>.zip using its own version in
+plugin.json, for an independent plugin-v<plugin-version> release (--latest=false).
 """
 import json
 import os
@@ -181,6 +182,21 @@ def commit_changes(version, summary):
     return made
 
 
+def plugin_changed(base, head):
+    """True if plugin/lumina-extended has uncommitted edits or diffs since base."""
+    if src_git("status", "--porcelain", "--", "plugin/lumina-extended"):
+        return True
+    if not base:
+        return True
+    return subprocess.run(
+        ["git", "-C", ROOT, "diff", "--quiet", f"{base}..{head}", "--", "plugin/lumina-extended"]
+    ).returncode != 0
+
+
+def plugin_version():
+    return json.load(open(os.path.join(PLUGIN, "plugin.json"), encoding="utf-8"))["version"]
+
+
 def zip_plugin(version):
     os.makedirs(OUT_DIR, exist_ok=True)
     out = os.path.join(OUT_DIR, f"lumina-extended-{version}.zip")
@@ -203,6 +219,12 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    if sys.argv[1] == "--plugin":
+        ver = sys.argv[2] if len(sys.argv) >= 3 and not sys.argv[2].startswith("-") else plugin_version()
+        out = zip_plugin(ver)
+        print("plugin", out)
+        print(f"release command: gh release create plugin-v{ver} \"{out}\" --repo {OWNER}/{NAME} --title \"Lumina Extended {ver}\" --latest=false")
+        return
     version, rest = sys.argv[1], sys.argv[2:]
     push = "--push" in rest
     summary = None
@@ -216,7 +238,8 @@ def main():
     own = git("status", "--porcelain", "--", *(k for k in KEEP if k != ".git"))
     if own:
         sys.exit(f"uncommitted changes to the marketplace repo's own files; commit them there first:\n{own}")
-    print("plugin", zip_plugin(version))
+    if plugin_changed(last_source(), src_git("rev-parse", "HEAD")):
+        print("note: plugin/lumina-extended has changes; package it separately with: python tools/publish.py --plugin")
 
     if not commit_changes(version, summary):
         print("no changes")

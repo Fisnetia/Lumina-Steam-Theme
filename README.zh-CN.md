@@ -49,8 +49,15 @@ irm https://raw.githubusercontent.com/Fisnetia/Lumina-Steam-Theme/main/install.p
 - **导航菜单**：*变形*由一个面板在商店、库、社区、个人资料之间滑动切换，标题栏菜单和账户菜单同样使用；*原生*保留 Steam 自带的弹窗。
 - **平滑滚动**：游戏列表和右侧库页面的鼠标滚轮平滑。
 
-插件 Lumina Extended 直接读取本机的 Wallpaper Engine 壁纸库（不复制文件，支持网页壁纸），在商店、社区页面后显示当前壁纸，并提供 64 位兼容的 Windows 桌面亚克力支持（无需再安装 dwmx 插件）。
+可选插件 **Lumina Extended** 提供以下功能：
+
+- **直连 Wallpaper Engine 壁纸库**：原地读取壁纸，免复制文件、免每次重选文件夹（支持网页壁纸），并支持刷新壁纸库与快捷打开所在文件夹。
+- **商店 / 社区背景**：在网页视图后显示当前壁纸，并根据壁纸亮度自动调节遮罩深浅以保证文字可读。
+- **Windows 桌面亚克力**：启用系统 DWM 模糊 / 亚克力（无需再安装 dwmx 插件），*强模糊*模式下底色跟随主题的玻璃着色。
+- **状态与恢复**：在壁纸设置卡显示插件版本与壁纸库状态，文件服务异常停止时支持自动恢复与重试。
+
+在 Millennium 设置的“插件”中启用。
 
 ---
 
-与 Valve、Steam、Wallpaper Engine 无关联。默认壁纸为第三方插画。Scene 由 [webwallgl](https://github.com/oneincase/webwallgl)（MIT）渲染。
+与 Valve、Steam、Wallpaper Engine 无关联。默认壁纸为第三方插画 by [蝶天希](https://www.pixiv.net/users/13526406)。Scene 由 [webwallgl](https://github.com/oneincase/webwallgl)（MIT）渲染。
