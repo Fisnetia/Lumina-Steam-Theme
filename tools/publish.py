@@ -39,7 +39,7 @@ PLUGIN = os.path.join(ROOT, "plugin", "lumina-extended")
 OUT_DIR = os.path.join(ROOT, "release", "market")
 REPO = os.environ.get("LUMINA_MARKET_REPO", os.path.join(os.path.dirname(ROOT), "lumina-millennium"))
 OWNER, NAME = "Fisnetia", "lumina"
-COVER = f"https://raw.githubusercontent.com/{OWNER}/{NAME}/main/.github/cover.webp"
+COVER = f"https://raw.githubusercontent.com/{OWNER}/{NAME}/assets/cover.webp"
 KEEP = {".git", ".github", "README.md", "README.zh-CN.md"}
 
 
