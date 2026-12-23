@@ -13,13 +13,27 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# port files of earlier servers: Steam ends this process before it can delete its own
+# port files of earlier servers: skip files written within 10s to avoid racing another startup
 try {
+    $cutoff = (Get-Date).ToUniversalTime().AddSeconds(-10)
     Get-ChildItem -LiteralPath ([IO.Path]::GetDirectoryName($PortFile)) -Filter 'lumina-extended-*.port' -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -ne $PortFile } | Remove-Item -Force -ErrorAction SilentlyContinue
+        Where-Object { $_.FullName -ne $PortFile -and $_.LastWriteTimeUtc -lt $cutoff } |
+        Remove-Item -Force -ErrorAction SilentlyContinue
 } catch { }
 
 $rootList = @($Roots -split '\|' | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFullPath($_).TrimEnd('\') + '\' })
+
+$mime = @{
+    '.html' = 'text/html; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'
+    '.js' = 'text/javascript; charset=utf-8'; '.mjs' = 'text/javascript; charset=utf-8'
+    '.css' = 'text/css; charset=utf-8'; '.json' = 'application/json; charset=utf-8'
+    '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.gif' = 'image/gif'
+    '.webp' = 'image/webp'; '.svg' = 'image/svg+xml'; '.bmp' = 'image/bmp'; '.ico' = 'image/x-icon'
+    '.mp4' = 'video/mp4'; '.webm' = 'video/webm'; '.m4v' = 'video/mp4'; '.mov' = 'video/quicktime'
+    '.mp3' = 'audio/mpeg'; '.ogg' = 'audio/ogg'; '.wav' = 'audio/wav'; '.m4a' = 'audio/mp4'
+    '.woff' = 'font/woff'; '.woff2' = 'font/woff2'; '.ttf' = 'font/ttf'; '.otf' = 'font/otf'
+    '.wasm' = 'application/wasm'; '.txt' = 'text/plain; charset=utf-8'
+}
 
 $listener = $null
 for ($p = $Port; $p -lt $Port + 50; $p++) {
@@ -35,20 +49,9 @@ if (-not $listener) { exit 1 }
 Set-Content -LiteralPath $PortFile -Value $p -Encoding ascii
 
 $handler = {
-    param($ctx, $token, $rootList)
+    param($ctx, $token, $rootList, $mime)
     $req = $ctx.Request
     $res = $ctx.Response
-    $mime = @{
-        '.html' = 'text/html; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'
-        '.js' = 'text/javascript; charset=utf-8'; '.mjs' = 'text/javascript; charset=utf-8'
-        '.css' = 'text/css; charset=utf-8'; '.json' = 'application/json; charset=utf-8'
-        '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.gif' = 'image/gif'
-        '.webp' = 'image/webp'; '.svg' = 'image/svg+xml'; '.bmp' = 'image/bmp'; '.ico' = 'image/x-icon'
-        '.mp4' = 'video/mp4'; '.webm' = 'video/webm'; '.m4v' = 'video/mp4'; '.mov' = 'video/quicktime'
-        '.mp3' = 'audio/mpeg'; '.ogg' = 'audio/ogg'; '.wav' = 'audio/wav'; '.m4a' = 'audio/mp4'
-        '.woff' = 'font/woff'; '.woff2' = 'font/woff2'; '.ttf' = 'font/ttf'; '.otf' = 'font/otf'
-        '.wasm' = 'application/wasm'; '.txt' = 'text/plain; charset=utf-8'
-    }
     $CHUNK = 32MB
     try {
         $res.AddHeader('Access-Control-Allow-Origin', '*')
@@ -117,12 +120,13 @@ $handler = {
             }
             $len = $end - $start + 1
             $res.ContentLength64 = $len
-            if ($req.HttpMethod -eq 'HEAD') { return }
+            if ($req.HttpMethod -eq 'HEAD' -or $len -le 0) { return }
             [void]$fs.Seek($start, 'Begin')
-            $buf = New-Object byte[] 1048576
+            $bufSize = [int][Math]::Min(1048576L, $len)
+            $buf = New-Object byte[] $bufSize
             $out = $res.OutputStream
             while ($len -gt 0) {
-                $n = $fs.Read($buf, 0, [int][Math]::Min($buf.Length, $len))
+                $n = $fs.Read($buf, 0, [int][Math]::Min([int64]$buf.Length, $len))
                 if ($n -le 0) { break }
                 $out.Write($buf, 0, $n)
                 $len -= $n
@@ -139,6 +143,16 @@ $pool = [RunspaceFactory]::CreateRunspacePool(1, 6)
 $pool.Open()
 $jobs = New-Object System.Collections.ArrayList
 
+$tidyJobs = {
+    for ($i = $jobs.Count - 1; $i -ge 0; $i--) {
+        if ($jobs[$i].handle.IsCompleted) {
+            try { $jobs[$i].ps.EndInvoke($jobs[$i].handle) } catch { }
+            $jobs[$i].ps.Dispose()
+            $jobs.RemoveAt($i)
+        }
+    }
+}
+
 $parentProc = $null
 try { $parentProc = [System.Diagnostics.Process]::GetProcessById($ParentPid) } catch { exit 0 }
 
@@ -147,20 +161,14 @@ try {
         $async = $listener.BeginGetContext($null, $null)
         while (-not $async.AsyncWaitHandle.WaitOne(1000)) {
             if ($parentProc.HasExited) { exit 0 }
+            & $tidyJobs
         }
         $ctx = $listener.EndGetContext($async)
         $ps = [PowerShell]::Create()
         $ps.RunspacePool = $pool
-        [void]$ps.AddScript($handler).AddArgument($ctx).AddArgument($Token).AddArgument($rootList)
+        [void]$ps.AddScript($handler).AddArgument($ctx).AddArgument($Token).AddArgument($rootList).AddArgument($mime)
         [void]$jobs.Add(@{ ps = $ps; handle = $ps.BeginInvoke() })
-        # tidy finished workers
-        for ($i = $jobs.Count - 1; $i -ge 0; $i--) {
-            if ($jobs[$i].handle.IsCompleted) {
-                try { $jobs[$i].ps.EndInvoke($jobs[$i].handle) } catch { }
-                $jobs[$i].ps.Dispose()
-                $jobs.RemoveAt($i)
-            }
-        }
+        & $tidyJobs
     }
 } finally {
     try { $listener.Stop() } catch { }

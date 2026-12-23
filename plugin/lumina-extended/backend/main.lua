@@ -2,16 +2,16 @@
   lumina-extended: companion plugin for the Lumina theme.
   - Lists the Wallpaper Engine library and serves its files through server.ps1,
     started on the first Status() call (only the library needs it)
-  - Shares a backdrop still for Store / Community web pages, kept in memory
+  - Shares a backdrop still and average luminance for Store / Community web pages
   - Applies Windows DWM desktop acrylic to Steam windows in Acrylic backdrop mode
 
-  Status() -> { base = "http://localhost:<port>/<token>/", hasLibrary } | { starting = true } | { error }
-  List()   -> [ { id = "<root>/<folder>", title, type, file, preview } ]
-  SetStill({ data = <base64 JPEG> }) -> { ok }
-  Still({ have = <version> }) -> { version, data = <base64 JPEG> }; data is left
-    out when the caller already has this version; version is nil before any still
-  PatchAcrylic({ enabled = <bool?> }) -> { ok, enabled, patched }
-  AcrylicState() -> { enabled }: the last state PatchAcrylic was asked for
+  Status({ retry? }) -> { base, hasLibrary, version, roots, serverAlive } | { starting, ... } | { error, ... }
+  List({ refresh? }) -> [ { id, title, type, file, preview, tags, contentrating, workshopid } ]
+  OpenFolder({ id }) -> { ok } | { error }
+  SetStill({ data, luma? }) -> { ok }
+  Still({ have? }) -> { version, luma?, data? }
+  PatchAcrylic({ enabled?, mode?, color?, flags?, inspect? }) -> { ok, enabled, patched, mode }
+  AcrylicState() -> { enabled, version, hasLibrary, rootCount, serverAlive }
 ]]
 
 local logger = require("logger")
@@ -64,6 +64,7 @@ int MultiByteToWideChar(uint32_t cp, uint32_t flags, const char *s, int n, uint1
 int WideCharToMultiByte(uint32_t cp, uint32_t flags, const uint16_t *w, int wn, char *s, int sn,
                         const char *def, int *used);
 int TerminateProcess(void *h, uint32_t code);
+int GetExitCodeProcess(void *h, uint32_t *code);
 int CloseHandle(void *h);
 int RemoveDirectoryW(const uint16_t *path);
 uint32_t GetCurrentProcessId(void);
@@ -92,6 +93,7 @@ local has_dwma = dwmapi ~= nil and pcall(function() return dwmapi.DwmSetWindowAt
 local has_dwm_ext = dwmapi ~= nil and pcall(function() return dwmapi.DwmExtendFrameIntoClientArea end)
 
 local CREATE_NO_WINDOW = 0x08000000
+local STILL_ACTIVE = 259
 local TH32CS_SNAPPROCESS = 0x00000002
 local INVALID_HANDLE = ffi.cast("void*", ffi.cast("intptr_t", -1))
 local WCA_ACCENT_POLICY = 19
@@ -111,7 +113,8 @@ local WS_THICKFRAME = 0x00040000
 local WS_CAPTION = 0x00C00000
 local WS_EX_TOOLWINDOW = 0x00000080
 local WS_EX_NOACTIVATE = 0x08000000
-local DEFAULT_ACRYLIC_COLOR = 0x55221712   -- ABGR: ~33% #121722 (non-zero alpha required on Win11)
+local DEFAULT_ACRYLIC_ALPHA = 0x55   -- ~33%; non-zero alpha required on Win11
+local DEFAULT_ACRYLIC_COLOR = 0x55221712   -- ABGR: ~33% #121722
 local bit = require("bit")
 local WALLPAPER_ENGINE = "431960"
 
@@ -152,6 +155,27 @@ local function plugin_dir()
     return (src:gsub("[/\\][^/\\]+$", ""))   -- .../lumina-extended/backend
 end
 
+local cached_version = nil
+local function plugin_version()
+    if cached_version then return cached_version end
+    local raw = read_file(plugin_dir() .. "\\..\\plugin.json")
+    if raw then
+        local ok, meta = pcall(json.decode, raw)
+        if ok and type(meta) == "table" and type(meta.version) == "string" then
+            cached_version = meta.version
+        end
+    end
+    return cached_version or ""
+end
+
+local function parse_hex_abgr(hex, alpha)
+    if type(hex) ~= "string" then return nil end
+    local r, g, b = hex:match("^#?([0-9a-fA-F][0-9a-fA-F])([0-9a-fA-F][0-9a-fA-F])([0-9a-fA-F][0-9a-fA-F])$")
+    if not r then return nil end
+    local a = alpha or DEFAULT_ACRYLIC_ALPHA
+    return bit.bor(bit.lshift(a, 24), bit.lshift(tonumber(b, 16), 16), bit.lshift(tonumber(g, 16), 8), tonumber(r, 16))
+end
+
 -- library roots: each Steam library's workshop/431960, plus WE's myprojects
 
 local roots = {}
@@ -182,11 +206,44 @@ end
 
 -- file server for the library, started when first asked for
 
-local still = { version = nil, data = nil }
-local server = { process = nil, port_file = nil, token = nil, base = nil, tried = false }
+local still = { version = nil, data = nil, luma = nil }
+local function parse_flag(args, key)
+    if args == true then return true end
+    if type(args) == "table" then return args[key] == true end
+    if type(args) == "string" and args:sub(1, 1) == "{" then
+        local ok, parsed = pcall(json.decode, args)
+        if ok and type(parsed) == "table" then return parsed[key] == true end
+    end
+    return false
+end
+
+local server = { process = nil, port_file = nil, token = nil, base = nil, roots_key = "", tried = false, auto_retried = false }
+local exit_code_buf = ffi.new("uint32_t[1]")
+
+local function server_alive()
+    if server.process == nil then return false end
+    if kernel32.GetExitCodeProcess(server.process, exit_code_buf) == 0 then return false end
+    return tonumber(exit_code_buf[0]) == STILL_ACTIVE
+end
+
+local function stop_server()
+    if server.process ~= nil then
+        kernel32.TerminateProcess(server.process, 0)
+        kernel32.CloseHandle(server.process)
+        server.process = nil
+    end
+    if server.port_file then os.remove(server.port_file) end
+    server.base = nil
+    server.port_file = nil
+    server.token = nil
+    server.roots_key = ""
+    server.tried = false
+end
 
 local function start_server()
     server.tried = true
+    server.base = nil
+    server.roots_key = table.concat(roots, "|")
     server.token = random_hex(16)
     server.port_file = (os.getenv("TEMP") or "C:\\Windows\\Temp") .. "\\lumina-extended-" .. server.token .. ".port"
     local script = plugin_dir() .. "\\server.ps1"
@@ -194,7 +251,7 @@ local function start_server()
     local cmd = string.format(
         'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "%s" ' ..
         '-Port %d -Token %s -Roots "%s" -ParentPid %d -PortFile "%s"',
-        script, port, server.token, table.concat(roots, "|"), kernel32.GetCurrentProcessId(), server.port_file)
+        script, port, server.token, server.roots_key, kernel32.GetCurrentProcessId(), server.port_file)
     local si = ffi.new("LMWE_STARTUPINFOW")
     si.cb = ffi.sizeof(si)
     local pi = ffi.new("LMWE_PROCESS_INFORMATION")
@@ -207,45 +264,89 @@ local function start_server()
     logger:info("[lumina-extended] file server starting (pid " .. tostring(pi.dwProcessId) .. ")")
 end
 
-local function stop_server()
-    if server.process ~= nil then
-        kernel32.TerminateProcess(server.process, 0)
-        kernel32.CloseHandle(server.process)
-        server.process = nil
-    end
-    if server.port_file then os.remove(server.port_file) end
-end
-
 -- methods
 
-function Status()
+function Status(args)
+    local retry = parse_flag(args, "retry")
+    local alive = server_alive()
+    if retry or #roots == 0 then
+        pcall(find_roots)
+    end
     if #roots == 0 then
-        return json.encode({ error = "no Wallpaper Engine library", hasLibrary = false })
+        if server.process ~= nil then stop_server() end
+        return json.encode({
+            error = "no Wallpaper Engine library",
+            hasLibrary = false,
+            version = plugin_version(),
+            roots = roots,
+            serverAlive = false,
+        })
+    end
+    if retry then
+        stop_server()
+        server.auto_retried = false
+    elseif server.tried and not alive and not server.auto_retried then
+        stop_server()
+        server.auto_retried = true
     end
     if not server.tried then
         local ok, err = pcall(start_server)
         if not ok then logger:error("[lumina-extended] " .. tostring(err)) end
+        alive = server_alive()
     end
     if not server.base and server.port_file then
         local port = read_file(server.port_file)
         port = port and tonumber(port:match("%d+"))
         if port then server.base = string.format("http://localhost:%d/%s/", port, server.token) end
     end
-    if server.base then
-        return json.encode({ base = server.base, hasLibrary = true })
+    if server.base and alive then
+        server.auto_retried = false
+        return json.encode({
+            base = server.base,
+            hasLibrary = true,
+            version = plugin_version(),
+            roots = roots,
+            serverAlive = true,
+        })
     end
-    if server.process == nil then
-        return json.encode({ error = "file server failed to start" })
+    if not alive then
+        return json.encode({
+            error = "file server failed to start",
+            hasLibrary = true,
+            version = plugin_version(),
+            roots = roots,
+            serverAlive = false,
+        })
     end
-    return json.encode({ starting = true })
+    return json.encode({
+        starting = true,
+        hasLibrary = true,
+        version = plugin_version(),
+        roots = roots,
+        serverAlive = true,
+    })
 end
 
-function SetStill(args)
-    local data = type(args) == "table" and args.data or args
+function SetStill(raw_data, raw_luma)
+    local data, luma = raw_data, raw_luma
+    if type(raw_data) == "table" then
+        data, luma = raw_data.data, raw_data.luma
+    elseif type(raw_data) == "string" and raw_data:sub(1, 1) == "{" then
+        local ok, parsed = pcall(json.decode, raw_data)
+        if ok and type(parsed) == "table" then
+            data, luma = parsed.data, parsed.luma
+        end
+    end
     if type(data) ~= "string" or #data == 0 or #data > 8 * 1024 * 1024 then
         return json.encode({ error = "no image" })
     end
     still.data = data
+    local ln = tonumber(luma)
+    if ln ~= nil and ln == ln then
+        still.luma = math.max(0, math.min(1, ln))
+    else
+        still.luma = nil
+    end
     still.version = tostring(os.time()) .. random_hex(2)
     return json.encode({ ok = true })
 end
@@ -253,50 +354,117 @@ end
 function Still(args)
     local have = type(args) == "table" and args.have or args   -- the value itself when passed alone
     if not still.version or have == still.version then
-        return json.encode({ version = still.version })
+        return json.encode({ version = still.version, luma = still.luma })
     end
-    return json.encode({ version = still.version, data = still.data })
+    return json.encode({ version = still.version, luma = still.luma, data = still.data })
 end
 
--- parsed project.json per item folder; folders added later are parsed when listed
+-- parsed project.json per item folder; failed reads are not cached so newly
+-- downloaded items appear on the next listing
 local projects = {}
 
-local function read_project(dir)
+local function normalize_tags(raw)
+    if type(raw) ~= "table" then return {} end
+    local out, seen = {}, {}
+    for _, v in ipairs(raw) do
+        if type(v) == "string" then
+            local t = v:match("^%s*(.-)%s*$")
+            local key = t:lower()
+            if #t > 0 and not seen[key] then
+                seen[key] = true
+                out[#out + 1] = t
+                if #out >= 12 then break end
+            end
+        end
+    end
+    return out
+end
+
+local function read_project(dir, folder_name)
     local cached = projects[dir]
     if cached ~= nil then return cached end
-    local ok, p = pcall(json.decode, read_file(dir .. "\\project.json") or "")
-    local item = false
-    if ok and type(p) == "table" then
-        item = {
-            title = type(p.title) == "string" and p.title or nil,
-            type = type(p.type) == "string" and p.type:lower() or "",
-            file = type(p.file) == "string" and p.file or "",
-            preview = type(p.preview) == "string" and p.preview or "",
-        }
+    local raw = read_file(dir .. "\\project.json")
+    if not raw or #raw == 0 then return nil end
+    local ok, p = pcall(json.decode, raw)
+    if not ok or type(p) ~= "table" then return nil end
+    local wid = nil
+    if type(p.workshopid) == "string" or type(p.workshopid) == "number" then
+        wid = tostring(p.workshopid)
+    elseif folder_name and folder_name:match("^%d+$") then
+        wid = folder_name
     end
+    local item = {
+        title = type(p.title) == "string" and p.title or nil,
+        type = type(p.type) == "string" and p.type:lower() or "",
+        file = type(p.file) == "string" and p.file or "",
+        preview = type(p.preview) == "string" and p.preview or "",
+        tags = normalize_tags(p.tags),
+        contentrating = type(p.contentrating) == "string" and p.contentrating or "",
+        workshopid = wid or "",
+    }
     projects[dir] = item
     return item
 end
 
-function List()
+function List(args)
+    local refresh = parse_flag(args, "refresh")
+    if refresh then
+        pcall(find_roots)
+        projects = {}
+        if server.tried and table.concat(roots, "|") ~= server.roots_key then
+            stop_server()
+            server.auto_retried = false
+        end
+    end
     local fs = require("fs")
-    local items = {}
+    local items, alive_dirs = {}, {}
     for ri, root in ipairs(roots) do
         local entries = fs.list(root) or {}
         for _, e in ipairs(entries) do
             if e.is_directory then
-                local p = read_project(e.path)
+                alive_dirs[e.path] = true
+                local p = read_project(e.path, e.name)
                 if p then
                     items[#items + 1] = {
                         id = tostring(ri - 1) .. "/" .. e.name,
                         title = p.title or e.name,
-                        type = p.type, file = p.file, preview = p.preview,
+                        type = p.type,
+                        file = p.file,
+                        preview = p.preview,
+                        tags = p.tags,
+                        contentrating = p.contentrating,
+                        workshopid = p.workshopid,
                     }
                 end
             end
         end
     end
+    for dir in pairs(projects) do
+        if not alive_dirs[dir] then projects[dir] = nil end
+    end
     return json.encode(items)
+end
+
+function OpenFolder(args)
+    local id = type(args) == "table" and args.id or args
+    if type(id) ~= "string" then return json.encode({ error = "invalid id" }) end
+    local ri_s, folder = id:match("^(%d+)/([^/\\]+)$")
+    local ri = ri_s and tonumber(ri_s) or nil
+    if not ri or not folder or folder == "." or folder == ".." or not roots[ri + 1] then
+        return json.encode({ error = "invalid id" })
+    end
+    local dir = roots[ri + 1] .. "\\" .. folder
+    if not is_dir(dir) then return json.encode({ error = "folder not found" }) end
+    local cmd = string.format('explorer.exe "%s"', dir)
+    local si = ffi.new("LMWE_STARTUPINFOW")
+    si.cb = ffi.sizeof(si)
+    local pi = ffi.new("LMWE_PROCESS_INFORMATION")
+    if kernel32.CreateProcessW(nil, wide(cmd), nil, nil, 0, 0, nil, nil, si, pi) == 0 then
+        return json.encode({ error = "failed to open folder" })
+    end
+    kernel32.CloseHandle(pi.hThread)
+    kernel32.CloseHandle(pi.hProcess)
+    return json.encode({ ok = true })
 end
 
 -- Windows DWM desktop acrylic (64-bit safe FFI, callback-free window walk)
@@ -328,16 +496,18 @@ end
 
 local function read_acrylic_config()
     local raw = read_file(millennium.steam_path() .. "\\millennium\\config\\config.json")
-    if not raw then return false, "blur" end
+    if not raw then return false, "blur", nil end
     local ok, cfg = pcall(json.decode, raw)
-    if not ok or type(cfg) ~= "table" then return false, "blur" end
+    if not ok or type(cfg) ~= "table" then return false, "blur", nil end
     local themes = cfg.themes
-    if type(themes) ~= "table" or themes.activeTheme ~= "lumina" then return false, "blur" end
+    if type(themes) ~= "table" or themes.activeTheme ~= "lumina" then return false, "blur", nil end
     local conds = type(themes.conditions) == "table" and themes.conditions.lumina
-    if type(conds) ~= "table" then return false, "blur" end
+    if type(conds) ~= "table" then return false, "blur", nil end
     local enabled = conds.Backdrop == "Acrylic"
     local mode = conds["Desktop blur"] == "Strong" and "acrylic" or "blur"
-    return enabled, mode
+    local colors = type(themes.themeColors) == "table" and themes.themeColors.lumina
+    local tint = type(colors) == "table" and parse_hex_abgr(colors["--lm-tint"], DEFAULT_ACRYLIC_ALPHA) or nil
+    return enabled, mode, tint
 end
 
 -- Steam's CEF top-level windows (main, friends, chat, settings) share this class
@@ -397,8 +567,9 @@ local function patch_hwnd(hwnd, enabled, mode, color, flags)
     end
 
     -- a hidden window is patched once, then again once it is shown
+    local eff_color = mode == "blur" and 0 or (color or DEFAULT_ACRYLIC_COLOR)
     local vis = user32.IsWindowVisible(hwnd) ~= 0
-    local skey = string.format("%s:%s:%s:%s", mode, tostring(color or ""), tostring(flags or ""), vis and "v" or "h")
+    local skey = string.format("%s:%s:%s:%s", mode, tostring(eff_color), tostring(flags or ""), vis and "v" or "h")
     if patched_hwnds[hkey] == skey then
         return true, 0
     end
@@ -419,7 +590,7 @@ local function patch_hwnd(hwnd, enabled, mode, color, flags)
     if not has_swca then return false, -1 end
     accent_policy.nAccentState = mode == "blur" and ACCENT_ENABLE_BLURBEHIND or ACCENT_ENABLE_ACRYLICBLURBEHIND
     accent_policy.nFlags = flags or (mode == "blur" and 0 or ACCENT_FLAG_GRADIENT)
-    accent_policy.nColor = color or (mode == "blur" and 0 or DEFAULT_ACRYLIC_COLOR)
+    accent_policy.nColor = eff_color
     accent_policy.nAnimationId = 0
     local ok = user32.SetWindowCompositionAttribute(hwnd, comp_data) ~= 0
     if ok then patched_hwnds[hkey] = skey end
@@ -494,13 +665,20 @@ function PatchAcrylic(spec)
         opts.enabled = spec
     end
     -- passed values take precedence over config.json
-    local enabled, mode = opts.enabled, opts.mode
-    if type(enabled) ~= "boolean" or type(mode) ~= "string" then
-        local cfg_enabled, cfg_mode = read_acrylic_config()
+    local enabled, mode, color = opts.enabled, opts.mode, opts.color
+    if type(color) == "string" then
+        color = parse_hex_abgr(color, DEFAULT_ACRYLIC_ALPHA)
+    elseif type(color) ~= "number" then
+        color = nil
+    end
+    if type(enabled) ~= "boolean" or type(mode) ~= "string" or color == nil then
+        local cfg_enabled, cfg_mode, cfg_color = read_acrylic_config()
         if type(enabled) ~= "boolean" then enabled = cfg_enabled end
         if type(mode) ~= "string" then mode = cfg_mode end
+        if color == nil then color = cfg_color end
     end
     opts.mode = mode
+    opts.color = color
     acrylic_wanted = enabled
     if not enabled and not acrylic_active and not opts.inspect then
         return json.encode({ ok = true, enabled = false, patched = 0 })
@@ -515,7 +693,13 @@ function PatchAcrylic(spec)
 end
 
 function AcrylicState()
-    return json.encode({ enabled = acrylic_wanted })
+    return json.encode({
+        enabled = acrylic_wanted,
+        version = plugin_version(),
+        hasLibrary = #roots > 0,
+        rootCount = #roots,
+        serverAlive = server_alive(),
+    })
 end
 
 -- lifecycle

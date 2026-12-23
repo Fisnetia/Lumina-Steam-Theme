@@ -11,6 +11,8 @@ const TRANSPARENT_FLAG = "274";
 // whether the backdrop is Acrylic, as the backend last heard; window.open
 // needs it synchronously
 let acrylicOn = false;
+window.__lmExtendedSetAcrylic = (on) => { acrylicOn = !!on; };
+
 const call = (method, args) => {
     try {
         if (typeof Millennium === "undefined" || typeof Millennium.callServerMethod !== "function") return;
@@ -21,7 +23,11 @@ const call = (method, args) => {
     } catch {}
 };
 const patchAcrylic = () => call("PatchAcrylic", { spec: "{}" });
-setInterval(() => call("AcrylicState", {}), 2000);
+const syncState = () => call("AcrylicState", {});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncState();
+});
 
 const patchSoon = (delays) => {
     for (const ms of delays) setTimeout(patchAcrylic, ms);
