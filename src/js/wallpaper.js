@@ -57,6 +57,13 @@
             desc: "Picture, video, or a Wallpaper Engine scene or video.",
             chooseFile: "Choose file…", engine: "Wallpaper Engine…", engineTip: "Choose from Wallpaper Engine",
             reset: "Reset to default", close: "Close", all: "All", prev: "Prev", next: "Next",
+            refresh: "Refresh library", openFolder: "Open folder",
+            mature: "Hide mature", hideMature: "Hide Mature / Questionable items",
+            retry: "Retry",
+            pluginStatus: (ver, hasLib) => hasLib
+                ? `Lumina Extended v${ver} · Library ready`
+                : `Lumina Extended v${ver} · No WE library`,
+            pluginMissing: "Lumina Extended not installed",
             search: "Search wallpapers…", clearSearch: "Clear search", noMatch: "No matching wallpapers",
             libraryTitle: "Wallpaper Engine library", pickOne: "Choose a wallpaper",
             kinds: { scene: "Scene", video: "Video", web: "Web", picture: "Picture", application: "App", "": "Other" },
@@ -64,8 +71,8 @@
             failed: "Live wallpaper failed to load. Showing preview. Try selecting it again or choosing another wallpaper.",
             pluginOff: "Companion plugin not running. Showing default.",
             noLibrary: "Companion plugin found no Wallpaper Engine library. Choose its folder instead.",
-            chooseEngineFolder: "Companion plugin not installed. Choose a Wallpaper Engine wallpaper or library folder.",
-            chooseEngineAt: (dir) => `Companion plugin not installed. Choose the library folder: ${dir} (copied; paste it into the dialog's address bar)`,
+            chooseEngineFolder: "Companion plugin not installed. Choose a Wallpaper Engine wallpaper or library folder (the browser prompt says \"upload\", but files stay local).",
+            chooseEngineAt: (dir) => `Companion plugin not installed. Choose the library folder: ${dir} (copied; paste it into the dialog's address bar; files stay local)`,
             serverDown: "Companion plugin's file server did not start. Choose a folder instead.",
             tooBig: (mb) => `File exceeds the ${mb} MB limit.`,
             readingVideo: "Reading video…", savingScene: "Saving scene…", savingVideo: "Saving video…",
@@ -83,6 +90,13 @@
             desc: "图片、视频，或 Wallpaper Engine 的 Scene 与视频壁纸",
             chooseFile: "选择文件…", engine: "WE 壁纸库…", engineTip: "从 Wallpaper Engine 选择",
             reset: "恢复默认", close: "关闭", all: "全部", prev: "上一页", next: "下一页",
+            refresh: "刷新壁纸库", openFolder: "打开所在文件夹",
+            mature: "隐藏限制级", hideMature: "隐藏限制级内容（默认全部显示）",
+            retry: "重试",
+            pluginStatus: (ver, hasLib) => hasLib
+                ? `Lumina Extended v${ver} · 壁纸库已就绪`
+                : `Lumina Extended v${ver} · 未检测到 WE 壁纸库`,
+            pluginMissing: "未安装 Lumina Extended",
             search: "搜索壁纸…", clearSearch: "清空搜索", noMatch: "未找到匹配的壁纸",
             libraryTitle: "Wallpaper Engine 壁纸库", pickOne: "选择壁纸",
             kinds: { scene: "Scene", video: "视频", web: "网页", picture: "图片", application: "应用程序", "": "其他" },
@@ -90,8 +104,8 @@
             failed: "动态壁纸加载失败，已显示预览图。可尝试重新选择或更换其他壁纸",
             pluginOff: "配套插件未运行，已使用默认壁纸",
             noLibrary: "配套插件未找到 Wallpaper Engine 壁纸库，请手动选择文件夹",
-            chooseEngineFolder: "未安装配套插件，请选择 Wallpaper Engine 的壁纸或壁纸库文件夹",
-            chooseEngineAt: (dir) => `未安装配套插件，请选择壁纸库文件夹：${dir}（路径已复制，可粘贴到对话框地址栏）`,
+            chooseEngineFolder: "未安装配套插件，请选择 Wallpaper Engine 的壁纸或壁纸库文件夹（浏览器会提示“上传文件”，实际仅本地读取）",
+            chooseEngineAt: (dir) => `未安装配套插件，请选择壁纸库文件夹：${dir}（路径已复制，可粘贴到对话框地址栏；提示“上传文件”时实际仅本地读取）`,
             serverDown: "配套插件的文件服务未能启动，请手动选择文件夹",
             tooBig: (mb) => `文件超过 ${mb} MB 上限`,
             readingVideo: "正在读取视频…", savingScene: "正在保存 Scene…", savingVideo: "正在保存视频…",
@@ -107,6 +121,46 @@
     };
     const T = STRINGS[ZH ? "zh" : "en"];
     const kindLabel = (k) => T.kinds[k] ?? k;
+    // Matches Wallpaper Engine's locale/ui_zh-chs.json (ui_workshop_tags_*)
+    const TAG_ZH = {
+        abstract: "抽象",
+        animal: "动物",
+        anime: "动漫",
+        cartoon: "卡通",
+        cgi: "CGI",
+        cyberpunk: "网络朋克",
+        fantasy: "幻想",
+        game: "游戏",
+        girls: "女性",
+        guys: "男性",
+        landscape: "风景",
+        medieval: "中世纪",
+        memes: "网红事物",
+        mmd: "MMD（Miku-Miku Dance）",
+        "mmd (miku-miku dance)": "MMD（Miku-Miku Dance）",
+        music: "音乐",
+        nature: "自然",
+        "pixel art": "像素艺术",
+        relaxing: "放松",
+        retro: "复古",
+        "sci-fi": "科幻",
+        sports: "运动",
+        technology: "科技",
+        television: "电视节目",
+        vehicle: "汽车",
+        unspecified: "未指定样式",
+        "unspecified genre": "未指定样式",
+        "audio responsive": "音频响应",
+        customizable: "可自定义的",
+        interactive: "互动",
+        space: "空间",
+        clock: "时钟",
+        weather: "天气",
+    };
+    const tagLabel = (raw) => {
+        const t = String(raw || "").trim();
+        return ZH ? (TAG_ZH[t.toLowerCase()] || t) : t;
+    };
 
     /* ---- storage: meta, wallpaper (Blob), poster (Blob) ---- */
 
@@ -159,12 +213,12 @@
     };
 
     // Retries while the server is still starting.
-    const findPlugin = async () => {
+    const findPlugin = async (retry = false) => {
         plugin = null;
         pluginIssue = "";
         for (let i = 0; i < 12; i++) {
             let s;
-            try { s = await callPlugin("Status"); } catch { return null; }   // not enabled
+            try { s = await callPlugin("Status", i === 0 && retry ? { retry: true } : {}); } catch { return null; }   // not enabled
             if (s && s.base) return (plugin = s);
             if (!s || !s.starting) {
                 pluginIssue = s && /library/i.test(s.error || "") ? T.noLibrary : T.serverDown;
@@ -507,19 +561,48 @@
     let pluginOn = null;
     const pluginEnabled = () => pluginOn || (pluginOn = callPlugin("AcrylicState").then(() => true, () => false));
 
+    const blobLuma = async (blob) => {
+        try {
+            const bmp = await createImageBitmap(blob);
+            try {
+                const c = document.createElement("canvas");
+                c.width = 32;
+                c.height = 32;
+                const g = c.getContext("2d", { willReadFrequently: true });
+                g.drawImage(bmp, 0, 0, 32, 32);
+                const px = g.getImageData(0, 0, 32, 32).data;
+                let sum = 0;
+                for (let i = 0; i < px.length; i += 4) {
+                    sum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+                }
+                return Math.max(0, Math.min(1, sum / (32 * 32 * 255)));
+            } finally { bmp.close(); }
+        } catch { return null; }
+    };
+
+    const webDim = (luma) => {
+        if (typeof luma !== "number" || Number.isNaN(luma)) return "55%";
+        const t = Math.max(0, Math.min(1, (luma - 0.35) / 0.4));
+        return `${Math.round(55 + t * 23)}%`;
+    };
+
     async function shareStill(src) {
         if (!isMain || src === shared) return;
         shared = src;
         if (!(await pluginEnabled()) || shared !== src) return;
         try {
             const jpeg = await firstFrame(src);
-            const data = await new Promise((resolve, reject) => {
-                const r = new FileReader();
-                r.onload = () => resolve(String(r.result).split(",")[1]);
-                r.onerror = () => reject(r.error);
-                r.readAsDataURL(jpeg);
-            });
-            if (shared === src) await callPlugin("SetStill", { data });
+            const [data, luma] = await Promise.all([
+                new Promise((resolve, reject) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(String(r.result).split(",")[1]);
+                    r.onerror = () => reject(r.error);
+                    r.readAsDataURL(jpeg);
+                }),
+                blobLuma(jpeg),
+            ]);
+            const payload = luma === null ? { data } : { data, luma: Number(luma.toFixed(3)) };
+            if (shared === src) await callPlugin("SetStill", payload);
         } catch (err) { console.warn("[Lumina] sharing the backdrop:", err); }
     }
 
@@ -534,6 +617,12 @@
                 if (s && s.version && s.version !== version && s.data) {
                     version = s.version;
                     url = `data:image/jpeg;base64,${s.data}`;
+                }
+                if (s && typeof s.luma === "number") {
+                    const dim = webDim(s.luma);
+                    if (html.style.getPropertyValue("--lm-web-dim") !== dim) html.style.setProperty("--lm-web-dim", dim);
+                } else if (html.style.getPropertyValue("--lm-web-dim")) {
+                    html.style.removeProperty("--lm-web-dim");
                 }
             } catch {
                 try { const s = await callPlugin("Status"); if (s && s.still) url = s.still; } catch {}
@@ -719,6 +808,21 @@
         } else {
             await store({ kind: "picture", source: "local", title: file.name }, await shrinkPicture(file));
         }
+        note("");
+    };
+
+    const normalizeTags = (raw) => {
+        if (!Array.isArray(raw)) return [];
+        const out = [], seen = new Set();
+        for (const v of raw) {
+            if (typeof v !== "string") continue;
+            const t = v.trim(), key = t.toLowerCase();
+            if (!t || seen.has(key)) continue;
+            seen.add(key);
+            out.push(t);
+            if (out.length >= 12) break;
+        }
+        return out;
     };
 
     // A picked folder -> Wallpaper Engine items (folders holding a project.json).
@@ -738,8 +842,16 @@
             try {
                 const project = JSON.parse(await g.pj.text());
                 const id = g.dir.split("/").filter(Boolean).pop() || "item";
-                items.push({ id, project, files: g.files, title: project.title || id,
-                    kind: String(project.type || "").toLowerCase() });
+                const wid = (typeof project.workshopid === "string" || typeof project.workshopid === "number")
+                    ? String(project.workshopid)
+                    : (/^\d+$/.test(id) ? id : "");
+                items.push({
+                    id, project, files: g.files, title: project.title || id,
+                    kind: String(project.type || "").toLowerCase(),
+                    tags: normalizeTags(project.tags),
+                    contentrating: typeof project.contentrating === "string" ? project.contentrating : "",
+                    workshopid: wid,
+                });
             } catch {}
         }
         return items;
@@ -755,12 +867,14 @@
             if (tooBig(pkg)) throw new UserError(T.tooBig(MAX_FILE_MB));
             note(T.savingScene);
             await store({ kind: "scene", source: "local", title, project: p }, pkg, preview);
+            note("");
         } else if (item.kind === "video") {
             const v = fileOf(item, p.file);
             if (!v) throw new UserError(T.noVideo);
             if (tooBig(v)) throw new UserError(T.tooBig(MAX_FILE_MB));
             note(T.savingVideo);
             await store({ kind: "video", source: "local", title }, v, preview || await posterOf(v));
+            note("");
         } else {
             if (!preview) throw new UserError(T.noPreview);
             await store({ kind: "picture", source: "local", title }, preview);
@@ -770,17 +884,42 @@
 
     /* ---- gallery ---- */
 
-    // items: [{ id?, title, kind, preview (URL or Blob), pick() }]
+    // items: [{ id?, title, kind, tags?, contentrating?, workshopid?, preview (URL or Blob), pick() }]
+    // opts: { onRefresh?, onOpenFolder?, initial? }
     let closeGallery = null;
-    const gallery = (items, heading) => {
+    const isMatureItem = (it) => /^(mature|questionable)$/i.test(String(it.contentrating || ""));
+    const gallery = (items, heading, opts = {}) => {
         if (closeGallery) closeGallery();
         // about 24 per page, in whole rows of the grid's current columns
         const PAGE_TARGET = 24;
         let pageSize = PAGE_TARGET;
-        const indexed = items.map(it => ({
-            it,
-            hay: `${it.title || ""} ${it.id || ""}`.toLowerCase(),
-        }));
+        const indexed = items.map(it => {
+            const tags = Array.isArray(it.tags)
+                ? it.tags.filter(t => typeof t === "string" && t.trim()).map(t => t.trim())
+                : [];
+            const labels = ZH ? tags.map(tagLabel) : tags;
+            return {
+                it,
+                tags,
+                labels,
+                mature: isMatureItem(it),
+                tagSet: new Set(tags.map(t => t.toLowerCase())),
+                hay: `${it.title || ""} ${it.id || ""} ${tags.join(" ")}${ZH ? ` ${labels.join(" ")}` : ""}`.toLowerCase(),
+            };
+        });
+        const tagCounts = new Map();
+        for (const { tags } of indexed) {
+            for (const raw of tags) {
+                const key = raw.toLowerCase();
+                const prev = tagCounts.get(key);
+                if (prev) prev.count++;
+                else tagCounts.set(key, { key, label: tagLabel(raw), count: 1 });
+            }
+        }
+        const tagList = [...tagCounts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, ZH ? "zh-CN" : "en"));
+        const kinds = [...new Set(items.map(i => i.kind))].sort();
+        const hasMature = indexed.some(e => e.mature);
+        const initial = opts.initial || {};
         const root = document.createElement("div");
         root.className = "lm-gallery";
         const blobUrls = new Map();
@@ -808,7 +947,10 @@
         };
         closeGallery = close;
 
-        let activeKind = null, query = "", filtered = items, page = 0;
+        let activeKind = initial.activeKind != null && kinds.includes(initial.activeKind) ? initial.activeKind : null;
+        let activeTag = initial.activeTag && tagCounts.has(initial.activeTag) ? initial.activeTag : null;
+        let query = initial.query || "", hideMature = hasMature && !!initial.hideMature;
+        let filtered = items, page = 0;
         const totalPages = () => Math.max(1, Math.ceil(filtered.length / pageSize));
 
         const panel = document.createElement("div");
@@ -821,6 +963,19 @@
         const filters = document.createElement("div");
         filters.className = "lm-gallery-filters";
 
+        let matureBtn = null;
+        if (hasMature) {
+            matureBtn = document.createElement("button");
+            matureBtn.type = "button";
+            matureBtn.className = `lm-gallery-mature${hideMature ? " active" : ""}`;
+            matureBtn.title = T.hideMature;
+            matureBtn.onclick = () => {
+                hideMature = !hideMature;
+                matureBtn.classList.toggle("active", hideMature);
+                updateView();
+            };
+        }
+
         const searchWrap = document.createElement("div");
         searchWrap.className = "lm-gallery-search";
         const searchIcon = document.createElement("span");
@@ -831,20 +986,53 @@
         searchInput.className = "lm-gallery-search-input";
         searchInput.placeholder = T.search;
         searchInput.spellcheck = false;
+        searchInput.value = query;
         const searchClear = document.createElement("button");
         searchClear.type = "button";
         searchClear.className = "lm-gallery-search-clear";
         searchClear.textContent = "✕";
         searchClear.title = T.clearSearch;
-        searchClear.style.display = "none";
+        searchClear.style.display = query ? "" : "none";
         searchWrap.append(searchIcon, searchInput, searchClear);
+
+        let refreshBtn = null;
+        if (typeof opts.onRefresh === "function") {
+            refreshBtn = document.createElement("button");
+            refreshBtn.type = "button";
+            refreshBtn.className = "lm-gallery-refresh";
+            refreshBtn.textContent = "↻";
+            refreshBtn.title = T.refresh;
+            refreshBtn.onclick = async () => {
+                if (refreshBtn.disabled) return;
+                refreshBtn.disabled = true;
+                refreshBtn.classList.add("spinning");
+                try {
+                    const next = await opts.onRefresh();
+                    if (closeGallery !== close) return;
+                    if (Array.isArray(next)) {
+                        gallery(next, heading, { ...opts, initial: { query, activeKind, activeTag, hideMature } });
+                    }
+                } catch (err) {
+                    if (closeGallery === close) report(err);
+                } finally {
+                    if (refreshBtn.isConnected) {
+                        refreshBtn.disabled = false;
+                        refreshBtn.classList.remove("spinning");
+                    }
+                }
+            };
+        }
 
         const x = document.createElement("button");
         x.className = "lm-gallery-close";
         x.textContent = "✕";
         x.title = T.close;
         x.onclick = close;
-        head.append(h, filters, searchWrap, x);
+        head.append(h, filters);
+        if (matureBtn) head.append(matureBtn);
+        head.append(searchWrap);
+        if (refreshBtn) head.append(refreshBtn);
+        head.append(x);
 
         const onKey = (e) => {
             const typing = document.activeElement === searchInput;
@@ -933,43 +1121,112 @@
                 return;
             }
             const slice = filtered.slice(page * pageSize, (page + 1) * pageSize);
+            const openFolder = typeof opts.onOpenFolder === "function" ? opts.onOpenFolder : null;
             grid.replaceChildren(...slice.map(it => {
-                const card = document.createElement("button");
-                card.className = "lm-gallery-card";
-                card.title = it.title;
+                const cardEl = document.createElement("div");
+                cardEl.className = "lm-gallery-card";
+                cardEl.setAttribute("role", "button");
+                cardEl.tabIndex = 0;
+                const rawTags = Array.isArray(it.tags) ? it.tags.filter(t => typeof t === "string" && t.trim()).map(tagLabel) : [];
+                cardEl.title = rawTags.length
+                    ? `${it.title}\n${rawTags.join(" · ")}`
+                    : it.title;
                 const img = document.createElement("img");
                 img.decoding = "async";
                 const src = previewUrl(it.preview);
                 if (src) img.src = src;
-                const badge = document.createElement("span");
-                badge.className = "lm-gallery-badge";
-                badge.textContent = kindLabel(it.kind);
+                const badgeEl = document.createElement("span");
+                badgeEl.className = "lm-gallery-badge";
+                badgeEl.textContent = kindLabel(it.kind);
                 const name = document.createElement("span");
                 name.className = "lm-gallery-name";
                 name.textContent = it.title;
-                card.append(img, badge, name);
-                card.onclick = async () => {
+                cardEl.append(img, badgeEl);
+                if (openFolder && it.id) {
+                    const folderBtn = document.createElement("button");
+                    folderBtn.type = "button";
+                    folderBtn.className = "lm-gallery-folder";
+                    folderBtn.title = T.openFolder;
+                    folderBtn.innerHTML = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 4.2A1.2 1.2 0 0 1 3.2 3h3l1.3 1.5h5.3A1.2 1.2 0 0 1 14 5.7v6.1a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 11.8z"/></svg>`;
+                    folderBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        openFolder(it.id);
+                    };
+                    cardEl.append(folderBtn);
+                }
+                cardEl.append(name);
+                const pick = async () => {
                     close();
                     try { await it.pick(); await changed(); } catch (err) { report(err); }
                 };
-                return card;
+                cardEl.onclick = pick;
+                cardEl.onkeydown = (e) => {
+                    if (e.target === cardEl && (e.key === "Enter" || e.key === " ")) {
+                        e.preventDefault();
+                        pick();
+                    }
+                };
+                return cardEl;
             }));
             grid.scrollTop = 0;
             renderPager();
         };
 
-        const kinds = [...new Set(items.map(i => i.kind))].sort();
+        const tagBtns = [];
+        let tagBar = null;
+        if (tagList.length) {
+            tagBar = document.createElement("div");
+            tagBar.className = "lm-gallery-tags";
+            tagBar.addEventListener("wheel", (e) => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tagBar.scrollWidth > tagBar.clientWidth) {
+                    e.preventDefault();
+                    tagBar.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+            for (const { key, label } of tagList) {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = key === activeTag ? "active" : "";
+                b.onclick = () => {
+                    activeTag = activeTag === key ? null : key;
+                    tagBtns.forEach(({ key: k, btn }) => btn.classList.toggle("active", k === activeTag));
+                    updateView();
+                };
+                tagBtns.push({ key, label, btn: b });
+                tagBar.appendChild(b);
+            }
+        }
+
         const filterBtns = [];
         const updateView = () => {
             const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-            const matched = terms.length
-                ? indexed.filter(e => terms.every(w => e.hay.includes(w))).map(e => e.it)
-                : items;
+            const searched = terms.length
+                ? indexed.filter(e => terms.every(w => e.hay.includes(w)))
+                : indexed;
+            if (matureBtn) {
+                const matureCount = searched.filter(e => e.mature).length;
+                matureBtn.textContent = `${T.mature} ${matureCount}`;
+                matureBtn.style.display = matureCount > 0 || hideMature ? "" : "none";
+            }
+            const matureFiltered = hideMature ? searched.filter(e => !e.mature) : searched;
+            const kindBase = activeTag ? matureFiltered.filter(e => e.tagSet.has(activeTag)) : matureFiltered;
             for (const { kind: k, btn } of filterBtns) {
-                const count = k === null ? matched.length : matched.filter(it => it.kind === k).length;
+                const count = k === null ? kindBase.length : kindBase.filter(e => e.it.kind === k).length;
                 btn.textContent = `${k === null ? T.all : kindLabel(k)} ${count}`;
             }
-            filtered = activeKind === null ? matched : matched.filter(it => it.kind === activeKind);
+            const kindFiltered = activeKind === null ? matureFiltered : matureFiltered.filter(e => e.it.kind === activeKind);
+            if (tagBtns.length) {
+                const counts = new Map();
+                for (const e of kindFiltered) {
+                    for (const k of e.tagSet) counts.set(k, (counts.get(k) || 0) + 1);
+                }
+                for (const { key, label, btn } of tagBtns) {
+                    const c = counts.get(key) || 0;
+                    btn.textContent = `${label} ${c}`;
+                    btn.style.display = c > 0 || key === activeTag ? "" : "none";
+                }
+            }
+            filtered = (activeTag ? kindFiltered.filter(e => e.tagSet.has(activeTag)) : kindFiltered).map(e => e.it);
             showPage(0);
         };
 
@@ -991,10 +1248,10 @@
             searchInput.focus();
         };
 
-        [null, ...kinds].forEach((k, i) => {
+        [null, ...kinds].forEach((k) => {
             const b = document.createElement("button");
             b.type = "button";
-            b.className = i === 0 ? "active" : "";
+            b.className = k === activeKind ? "active" : "";
             b.onclick = () => {
                 activeKind = k;
                 filterBtns.forEach(({ btn }) => btn.className = "");
@@ -1004,7 +1261,9 @@
             filterBtns.push({ kind: k, btn: b });
             filters.appendChild(b);
         });
-        panel.append(head, grid, foot);
+        panel.append(head);
+        if (tagBar) panel.append(tagBar);
+        panel.append(grid, foot);
         root.appendChild(panel);
         document.body.appendChild(root);
 
@@ -1053,8 +1312,19 @@
         } catch { return null; }
     };
 
-    const pickEngine = async () => {
-        const p = await findPlugin();
+    const mapPluginItems = (list) => list.map(it => ({
+        id: it.id, title: it.title, kind: it.type,
+        tags: it.tags, contentrating: it.contentrating, workshopid: it.workshopid,
+        preview: it.preview ? itemBase(it.id) + encodePath(it.preview) : null,
+        pick: async () => {
+            if (it.type === "application") throw new UserError(T.appUnsupported);
+            const kind = ["scene", "web", "video"].includes(it.type) ? it.type : "picture";
+            await store({ kind, source: "plugin", id: it.id, title: it.title, file: it.file, preview: it.preview });
+        },
+    }));
+
+    const pickEngine = async (retry = false) => {
+        const p = await findPlugin(retry === true);
         if (p && p.hasLibrary !== false) {
             note(T.readingLibrary);
             try {
@@ -1062,24 +1332,25 @@
                 const list = Array.isArray(got) ? got : [];
                 note("");
                 if (!list.length) throw new UserError(T.emptyLibrary);
-                gallery(list.map(it => ({
-                    id: it.id, title: it.title, kind: it.type,
-                    preview: it.preview ? itemBase(it.id) + encodePath(it.preview) : null,
-                    pick: async () => {
-                        if (it.type === "application") throw new UserError(T.appUnsupported);
-                        const kind = ["scene", "web", "video"].includes(it.type) ? it.type : "picture";
-                        await store({ kind, source: "plugin", id: it.id, title: it.title, file: it.file, preview: it.preview });
+                gallery(mapPluginItems(list), T.libraryTitle, {
+                    onRefresh: async () => {
+                        const refreshed = await callPlugin("List", { refresh: true });
+                        await findPlugin(false);
+                        if (!plugin) return [];
+                        return Array.isArray(refreshed) ? mapPluginItems(refreshed) : [];
                     },
-                })), T.libraryTitle);
+                    onOpenFolder: (id) => {
+                        callPlugin("OpenFolder", { id }).catch(err => console.warn("[Lumina] open folder:", err));
+                    },
+                });
             } catch (err) { report(err); }
             return;
         }
         if (p && p.hasLibrary === false) pluginIssue = T.noLibrary;
         // No plugin or no WE library: pick one item folder, or the whole library folder.
-        // The folder dialog's title and start folder can't be set, so the card
-        // says what to pick (or why the plugin can't serve the library) until
-        // the dialog closes; the library path, when Steam knows it, is copied.
-        if (pluginIssue) note(pluginIssue);
+        // Steam's CEF exposes showDirectoryPicker but opens a broken file-style dialog
+        // for it, so keep webkitdirectory as the reliable fallback.
+        if (pluginIssue) note(pluginIssue, pluginIssue === T.serverDown);
         else {
             const dir = await engineLibrary();
             if (dir) {
@@ -1100,7 +1371,9 @@
                 if (!items.length) throw new UserError(T.noItems);
                 if (items.length === 1) { await useLocalItem(items[0]); await changed(); return; }
                 gallery(items.map(it => ({
-                    id: it.id, title: it.title, kind: it.kind, preview: fileOf(it, it.project.preview),
+                    id: it.id, title: it.title, kind: it.kind,
+                    tags: it.tags, contentrating: it.contentrating, workshopid: it.workshopid,
+                    preview: fileOf(it, it.project.preview),
                     pick: () => useLocalItem(it),
                 })), T.pickOne);
             } catch (err) { report(err); }
@@ -1108,14 +1381,35 @@
         input.click();
     };
 
-    const reset = async () => { await write({ meta: null, wallpaper: null, poster: null, frame: null }); await changed(); };
+    const reset = async () => { await write({ meta: null, wallpaper: null, poster: null, frame: null }); note(""); await changed(); };
 
     /* ---- settings card ---- */
 
-    let card = null, preview = null, badge = null, title = null, resetBtn = null, noteEl = null;
-    let noteText = "";
+    let card = null, preview = null, badge = null, title = null, resetBtn = null;
+    let noteEl = null, noteTextEl = null, retryBtn = null, statusEl = null;
+    let noteText = "", noteRetry = false, statusText = "", diagLoaded = false;
 
-    function note(text) { noteText = text || ""; refreshCard(); }
+    function note(text, retry = false) {
+        noteText = text || "";
+        noteRetry = !!(text && retry);
+        refreshCard();
+    }
+
+    const loadPluginDiag = () => {
+        if (diagLoaded) return;
+        diagLoaded = true;
+        callPlugin("AcrylicState").then((s) => {
+            if (!s) return;
+            pluginOn = Promise.resolve(true);
+            const ver = s.version || "";
+            const hasLib = typeof s.hasLibrary === "boolean" ? s.hasLibrary : (s.rootCount || 0) > 0;
+            statusText = ver ? T.pluginStatus(ver, hasLib) : "";
+            refreshCard();
+        }).catch(() => {
+            statusText = T.pluginMissing;
+            refreshCard();
+        });
+    };
 
     function refreshCard() {
         if (!card || !card.isConnected) return;
@@ -1124,8 +1418,13 @@
         title.textContent = state.title || "";
         resetBtn.disabled = !state.kind;
         resetBtn.style.opacity = state.kind ? "" : "0.45";
-        noteEl.textContent = noteText || state.error || "";
-        noteEl.style.display = noteEl.textContent ? "" : "none";
+        const msg = noteText || state.error || "";
+        noteTextEl.textContent = msg;
+        retryBtn.style.display = noteRetry && !!noteText ? "" : "none";
+        noteEl.style.display = msg ? "" : "none";
+        const showStatus = statusText && !(statusText === T.pluginMissing && /^(未安装|Companion plugin not installed|Lumina Extended not installed)/.test(msg));
+        statusEl.textContent = showStatus ? statusText : "";
+        statusEl.style.display = showStatus ? "" : "none";
     }
 
     const button = (label, onClick, tip) => {
@@ -1164,10 +1463,21 @@
         row.className = "lm-wp-buttons";
         resetBtn = button("↺", reset, T.reset);
         resetBtn.classList.add("lm-wp-icon");
-        row.append(button(T.chooseFile, pickFile), button(T.engine, pickEngine, T.engineTip), resetBtn);
+        row.append(button(T.chooseFile, pickFile), button(T.engine, () => pickEngine(false), T.engineTip), resetBtn);
         noteEl = document.createElement("div");
         noteEl.className = "lm-wp-note";
-        box.append(preview, row, noteEl);
+        noteTextEl = document.createElement("span");
+        retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "lm-wp-retry";
+        retryBtn.textContent = T.retry;
+        retryBtn.style.display = "none";
+        retryBtn.addEventListener("click", () => pickEngine(true));
+        noteEl.append(noteTextEl, retryBtn);
+        statusEl = document.createElement("div");
+        statusEl.className = "lm-wp-status";
+        statusEl.style.display = "none";
+        box.append(preview, row, noteEl, statusEl);
         slot.replaceChildren(box);
         return r;
     };
@@ -1207,7 +1517,10 @@
                     const prev = lastSettingsBlur;
                     lastSettingsBlur = target;
                     if (prev) {
-                        callPlugin("PatchAcrylic", { spec: JSON.stringify({ enabled: true, mode: target }) }).catch(() => {});
+                        const spec = { enabled: true, mode: target };
+                        const tint = target === "acrylic" ? readTint() : "";
+                        if (tint) spec.color = tint;
+                        callPlugin("PatchAcrylic", { spec: JSON.stringify(spec) }).catch(() => {});
                     }
                 }
             }
@@ -1221,10 +1534,12 @@
                     setHidden(card, mode !== "wallpaper");
                     backdropAnchor.after(card);
                     refreshCard();
+                    loadPluginDiag();
                 }
             }
         } else {
             lastSettingsBlur = "";
+            diagLoaded = false;
             if (card && card.isConnected) {
                 card.remove();
                 card = null;
@@ -1254,16 +1569,22 @@
         const v = getComputedStyle(html).getPropertyValue("--lm-acrylic-mode").trim();
         return v === "acrylic" ? "acrylic" : "blur";
     };
+    const readTint = () => getComputedStyle(html).getPropertyValue("--lm-tint").trim();
     const syncAcrylic = () => {
         if (!isMain) return;
         const mode = readBackdropMode();
         if (!mode) return;
         const on = mode === "acrylic";
         const blurMode = on ? readAcrylicMode() : "blur";
-        const key = on ? blurMode : "off";
+        const tint = on && blurMode === "acrylic" ? readTint() : "";
+        const key = on ? `${blurMode}:${tint}` : "off";
         if (key === lastAcrylicKey) return;
         lastAcrylicKey = key;
-        callPlugin("PatchAcrylic", { spec: JSON.stringify({ enabled: on, mode: blurMode }) })
+        try { window.__lmExtendedSetAcrylic?.(on); } catch {}
+        try { window.opener?.__lmExtendedSetAcrylic?.(on); } catch {}
+        const spec = { enabled: on, mode: blurMode };
+        if (tint) spec.color = tint;
+        callPlugin("PatchAcrylic", { spec: JSON.stringify(spec) })
             .catch(() => { if (lastAcrylicKey === key) lastAcrylicKey = ""; });
     };
     const syncLayer = () => {

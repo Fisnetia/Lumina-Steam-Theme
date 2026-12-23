@@ -2376,8 +2376,41 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
 }
 
 .lm-wp-note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
     font-size: 12px;
     color: var(--lm-text-dim);
+}
+
+.lm-wp-note > span {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.lm-wp-retry {
+    border: none;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--lm-text);
+    background: var(--lm-hover);
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+    cursor: pointer;
+}
+
+.lm-wp-retry:hover {
+    color: #fff;
+    background: var(--lm-selected);
+}
+
+.lm-wp-status {
+    font-size: 11px;
+    color: var(--lm-text-dim);
+    opacity: 0.78;
 }
 
 .lm-gallery {
@@ -2424,6 +2457,8 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
 }
 
 .lm-gallery-filters button,
+.lm-gallery-mature,
+.lm-gallery-refresh,
 .lm-gallery-close {
     border: none;
     border-radius: 999px;
@@ -2436,18 +2471,71 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     white-space: nowrap;
 }
 
-.lm-gallery-filters button.active {
+.lm-gallery-filters button.active,
+.lm-gallery-mature.active {
     color: #fff;
     background: var(--lm-selected);
 }
 
+.lm-gallery-refresh,
 .lm-gallery-close {
     padding: 4px 10px;
 }
 
+.lm-gallery-refresh:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+@keyframes lm-gallery-spin {
+    to { transform: rotate(360deg); }
+}
+
+.lm-gallery-refresh.spinning {
+    animation: lm-gallery-spin 0.75s linear infinite;
+}
+
 .lm-gallery-close:hover,
-.lm-gallery-filters button:hover {
+.lm-gallery-refresh:hover:not(:disabled),
+.lm-gallery-mature:hover,
+.lm-gallery-filters button:hover,
+.lm-gallery-tags button:hover {
     color: #fff;
+}
+
+.lm-gallery-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--lm-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.lm-gallery-tags::-webkit-scrollbar {
+    display: none;
+}
+
+.lm-gallery-tags button {
+    border: none;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font: inherit;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--lm-text-dim);
+    background: var(--lm-panel-soft);
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.lm-gallery-tags button.active {
+    color: #fff;
+    background: var(--lm-selected);
+    box-shadow: none;
 }
 
 .lm-gallery-search {
@@ -2574,6 +2662,35 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     bottom: auto;
     background: rgba(8, 12, 20, 0.72);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.lm-gallery-folder {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(8, 12, 20, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.lm-gallery-card:hover .lm-gallery-folder,
+.lm-gallery-card:focus-within .lm-gallery-folder {
+    opacity: 1;
+}
+
+.lm-gallery-folder:hover {
+    background: var(--lm-selected);
 }
 
 .lm-gallery-name {
