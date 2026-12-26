@@ -562,20 +562,68 @@ html.MillenniumWindow_MainSteamWindow {{ListBox.ListBox}} {
     backdrop-filter: blur(22px) saturate(1.4) !important;
 }
 
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{ListBox.ListBox}} {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 40%), 96%), transparent) !important;
+    backdrop-filter: blur(24px) saturate(1.4) !important;
+}
+
 {{ListBox.ListBox}} {{ListBox.ListBoxOption}} {
     border-radius: var(--lm-r-sm) !important;
     color: var(--lm-text) !important;
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-{{ListBox.ListBox}} {{ListBox.ListBoxOption}}[data-focused="true"] {
+{{ListBox.ListBox}} {{ListBox.ListBoxOption}}[data-focused="true"]:not([aria-disabled="true"]),
+{{ListBox.ListBox}} {{ListBox.ListBoxOption}}:hover:not([aria-disabled="true"]) {
     background: var(--lm-hover) !important;
     color: #fff !important;
 }
 
-{{ListBox.ListBox}} {{ListBox.ListBoxOption}}[data-selected="true"] {
+{{ListBox.ListBox}} {{ListBox.ListBoxOption}}[data-selected="true"]:not(:has([role="checkbox"])) {
     background: var(--lm-selected) !important;
     color: #fff !important;
+}
+
+{{ListBox.ListBox}} {{ListBox.ListBoxOption}}[data-selected="true"]:has([role="checkbox"]):not([data-focused="true"]):not(:hover) {
+    background: transparent !important;
+}
+
+{{ListBox.ListBox}} {{ListBox.ListBoxOption}}[aria-disabled="true"] {
+    opacity: 0.65;
+}
+
+/* design-system checkboxes (e.g. Notifications multi-select menus, Settings) */
+:is(html.MillenniumWindow_MainSteamWindow, html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{Variant-dark.Root}} {
+    --icon-color: #fff;
+    --bg-default: rgba(255, 255, 255, 0.08);
+    --bg-focus: rgba(255, 255, 255, 0.14);
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{Variant-dark.Root}} {{Variant-dark.Checkbox}} {
+    border-radius: 5px !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: none !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
+    transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{Variant-dark.Root}}[data-state="checked"] {{Variant-dark.Checkbox}},
+:is(html.MillenniumWindow_MainSteamWindow, html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{Variant-dark.Root}}[data-state="indeterminate"] {{Variant-dark.Checkbox}} {
+    background-color: var(--lm-selected) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 72%, transparent) !important;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{Variant-dark.Root}}[data-state="checked"] {{Variant-dark.Checkbox}} svg,
+:is(html.MillenniumWindow_MainSteamWindow, html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{Variant-dark.Root}}[data-state="indeterminate"] {{Variant-dark.Checkbox}} svg {
+    color: #fff !important;
+    stroke: #fff !important;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{Variant-dark.Root}}{{Variant-dark.Disabled}} {{Variant-dark.Checkbox}} {
+    opacity: 0.65;
 }
 
 {{ListBox.ListBox}} [role="separator"] {
@@ -601,6 +649,18 @@ html.MillenniumWindow_MainSteamWindow {{ListBox.ListBox}} {
     text-shadow: none;
 }
 
+/* an ancestor with opacity < 1 disables backdrop-filter; fade the tooltip itself */
+html.MillenniumWindow_MainSteamWindow {{HoverPosition.HoverPosition}}:has(
+    {{TextToolTip.TextToolTip}},
+    {{TextToolTip.ToolTipCustom}},
+    {{DateToolTip}},
+    {{RoutingToolTip.RoutingToolTip}},
+    {{RoutingToolTip.PingOrQualityToolTip}},
+    {{RoutingToolTip.CloseReasonToolTip}}
+) {
+    transition: none !important;
+}
+
 html.MillenniumWindow_MainSteamWindow {{TextToolTip.TextToolTip}},
 html.MillenniumWindow_MainSteamWindow {{TextToolTip.ToolTipCustom}},
 html.MillenniumWindow_MainSteamWindow {{DateToolTip}},
@@ -609,6 +669,11 @@ html.MillenniumWindow_MainSteamWindow {{RoutingToolTip.PingOrQualityToolTip}},
 html.MillenniumWindow_MainSteamWindow {{RoutingToolTip.CloseReasonToolTip}} {
     background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 26%), 100%), transparent) !important;
     backdrop-filter: blur(20px) saturate(1.4) !important;
+    animation: lm-overlay-in 0.16s ease-out both;
+}
+
+@keyframes lm-overlay-in {
+    from { opacity: 0; }
 }
 
 {{TextToolTip.TextToolTip}} {
@@ -1132,6 +1197,167 @@ html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}}:hover {
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogDropDown:not(.Disabled):hover .DialogDropDown_Arrow svg {
     fill: var(--lm-text) !important;
     color: var(--lm-text) !important;
+}
+
+/* design-system select triggers (Notifications: notify-via dropdowns) */
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{ControlBox.ControlBox}}{{ControlBox.Variant-basic}} {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{ControlBox.ControlBox}}{{ControlBox.Variant-basic}}:not({{ControlBox.Disabled}}):hover,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{ControlBox.ControlBox}}{{ControlBox.Variant-basic}}:focus-visible {
+    background: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    outline: none !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{ControlBox.ControlBox}}{{ControlBox.Variant-basic}} svg {
+    color: var(--lm-text-dim);
+    fill: currentColor;
+    transition: color 0.12s ease;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{ControlBox.ControlBox}}{{ControlBox.Variant-basic}}:not({{ControlBox.Disabled}}):hover svg {
+    color: var(--lm-text);
+}
+
+/* Notifications section dividers and expandable rows */
+html.MillenniumWindow_Settings {{TargetSelectCtn.NotificationGroup}} {
+    border-bottom-color: var(--lm-border) !important;
+}
+
+html.MillenniumWindow_Settings {{TargetSelectCtn.NotificationGroupExpanded}} {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+}
+
+html.MillenniumWindow_Settings {{TargetSelectCtn.NotificationPrefDetails}} {
+    background: var(--lm-panel-strong) !important;
+    border-radius: 0 0 var(--lm-r-sm) var(--lm-r-sm) !important;
+    box-shadow: inset 0 1px 0 var(--lm-border) !important;
+}
+
+/* Checkboxes in Settings, Game Properties, and modal dialogs */
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox {
+    border-radius: 5px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
+    transition: background-color 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox_Container:hover .DialogCheckbox:not(.Disabled),
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox:hover:not(.Disabled),
+html.MillenniumWindow_Settings {{DriveSettingsButton.AppBody}}:hover {{DriveSettingsButton.AppSelected}} .DialogCheckbox:not(.Active):not(.Disabled) {
+    background: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34) !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox.Active,
+html.MillenniumWindow_Settings {{DriveSettingsButton.AppBody}}:hover {{DriveSettingsButton.AppSelected}} .DialogCheckbox.Active:not(.Disabled) {
+    background: var(--lm-selected) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 72%, transparent) !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox.Active .SVGIcon_DialogCheck path {
+    stroke: #fff !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox.Active .SVGIcon_DialogCheck path[filter] {
+    opacity: 0 !important;
+}
+
+/* Storage settings: drive menu, overflow button, sort control, rows, action bar */
+html.MillenniumWindow_Settings {{DriveSettingsButton.InstallFolder}} {
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.InstallFolder}}:hover,
+html.MillenniumWindow_Settings {{DriveSettingsButton.InstallFolder}}:focus {
+    background: var(--lm-hover) !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.DriveSettingsButton}} {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.DriveSettingsButton}}:hover,
+html.MillenniumWindow_Settings {{DriveSettingsButton.DriveSettingsButton}}:focus {
+    background: var(--lm-hover) !important;
+    color: #fff !important;
+}
+
+html.MillenniumWindow_Settings {{BasicHomeDropDownControlButton.BasicHomeDropDownControlButton}} {
+    padding: 4px 10px !important;
+    border-radius: var(--lm-r-sm) !important;
+    background: var(--lm-panel-soft) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    font-size: 13px !important;
+    transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+html.MillenniumWindow_Settings {{BasicHomeDropDownControlButton.BasicHomeDropDownControlButton}}:hover,
+html.MillenniumWindow_Settings {{BasicHomeDropDownControlButton.BasicHomeDropDownControlButton}}:active,
+html.MillenniumWindow_Settings {{BasicHomeDropDownControlButton.BasicHomeDropDownControlButton}}:focus {
+    padding: 4px 10px !important;
+    background: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: #fff !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.AppHeader}} {{DriveSettingsButton.Rule}} {
+    background: var(--lm-border) !important;
+    height: 1px !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.AppBody}} {
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.12s ease;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.AppBody}}:hover {
+    background: var(--lm-hover) !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.AppSelected}} .DialogCheckbox {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.AppSelected}} .DialogCheckbox .SVGIcon_DialogCheck {
+    width: 12px !important;
+    height: 12px !important;
+    margin: 0 !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.ActionButton}}.DialogButton {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border), var(--lm-sheen) !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.ActionButton}}.DialogButton:not(:disabled):hover {
+    background: var(--lm-hover) !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.ActionButtonActive}}.DialogButton {
+    background: var(--lm-selected) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 55%, transparent), var(--lm-sheen) !important;
+    color: #fff !important;
+}
+
+html.MillenniumWindow_Settings {{DriveSettingsButton.ActionButtonActive}}.DialogButton:not(:disabled):hover {
+    background: color-mix(in srgb, var(--lm-a) 62%, transparent) !important;
 }
 
 html.MillenniumWindow_GameProperties {{AppProperties.SectionTopLine}} {
