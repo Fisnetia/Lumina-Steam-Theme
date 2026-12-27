@@ -19,6 +19,7 @@
 
     const html = document.documentElement;
     if (html.matches("{{contextMenu.ContextMenuPopup}}, .HoverPopup")) return;
+    if (/^OverlayTimeline_/.test(window.name)) return;
 
     const DB = "lumina", STORE = "kv";
     const MAX_SIDE = 2560, QUALITY = 0.88, POSTER_SIDE = 1280;

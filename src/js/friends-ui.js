@@ -113,11 +113,13 @@
         // the bare number, for badges drawn without parentheses
         list.querySelectorAll(".friendGroup .groupCount").forEach(setBadgeNum);
 
+        let countChanged = false;
         for (const [key, el] of countEls) {
             const n = matchingGroups(list, key).reduce((s, g) => s + groupCount(g), 0);
-            if (el.textContent !== String(n)) el.textContent = String(n);
+            if (el.textContent !== String(n)) { el.textContent = String(n); countChanged = true; }
             el.parentElement.classList.toggle("lm-zero", n === 0);
         }
+        if (countChanged) updateIndicator(true);
         updateEmptyState(list);
     };
 

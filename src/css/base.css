@@ -727,21 +727,34 @@ html.MillenniumWindow_Settings body {
     background: var(--lm-base-bg, #07090f) !important;
 }
 
+/* overlay Settings window: rounded frame over the game, same backdrop as desktop Settings */
+html{{OverlayPopup.SettingsModalRoot}} {
+    background: transparent !important;
+}
+
+html{{OverlayPopup.SettingsModalRoot}} body {
+    background: #07090f !important;
+    clip-path: inset(0 round var(--lm-r));
+}
+
 /* other dialog windows (system info, product code, About, add a non-Steam
    game...) take the same backdrop; they aren't made transparent for desktop
-   acrylic, so their base stays dark */
-html.ModalDialogPopup:not(.MillenniumWindow_Settings),
-html.ModalDialogPopup:not(.MillenniumWindow_Settings) body {
+   acrylic, so their base stays dark. Game-overlay popups (OverlayTimeline and
+   pinnable overlay windows) manage their own background and transparency. */
+html.ModalDialogPopup:not(.MillenniumWindow_Settings):not({{OverlayPopup.SettingsModalRoot}}):not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})),
+html.ModalDialogPopup:not(.MillenniumWindow_Settings):not({{OverlayPopup.SettingsModalRoot}}):not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) body {
     background: #07090f !important;
 }
 
 html.MillenniumWindow_Settings body,
-html.ModalDialogPopup body {
+html{{OverlayPopup.SettingsModalRoot}} body,
+html.ModalDialogPopup:not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) body {
     isolation: isolate;
 }
 
 html.MillenniumWindow_Settings body::before,
-html.ModalDialogPopup body::before {
+html{{OverlayPopup.SettingsModalRoot}} body::before,
+html.ModalDialogPopup:not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) body::before {
     content: "";
     position: fixed;
     inset: calc(var(--lm-blur-px) * -2);
@@ -751,18 +764,22 @@ html.ModalDialogPopup body::before {
     filter: blur(var(--lm-blur-px)) saturate(1.15);
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog {
+html.ModalDialogPopup:not({{OverlayPopup.SettingsModalRoot}}):is(.lm-overlay-transparent, :has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) > body > .lm-aurora-layer {
+    display: none !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListColumn {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListColumn {
     background: var(--lm-panel-strong) !important;
     border-right: 1px solid var(--lm-border);
     box-shadow: var(--lm-sheen);
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{GamepadDialogContent.FieldDescription}},
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .DialogBodyText,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{GamepadDialogContent.FieldDescription}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .DialogBodyText,
 html.MillenniumWindow_GameProperties {{AppProperties.AppProperties}} .DialogBody,
 html.MillenniumWindow_GameProperties {{AppProperties.DefaultOptionText}},
 html.MillenniumWindow_GameProperties {{AppProperties.SecondaryText}},
@@ -774,42 +791,42 @@ html.MillenniumWindow_GameProperties {{AppProperties.SubscriptionTime}} {
     color: rgba(235, 240, 248, 0.84) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListItem {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem {
     border-radius: var(--lm-r-sm);
     transition: background-color 0.12s ease;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListItem:hover {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem:hover {
     background: var(--lm-hover) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageListItem.Active {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem.Active {
     background: var(--lm-selected) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingDialog_ContentColumn,
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageContent {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingDialog_ContentColumn,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageContent {
     background: var(--lm-panel) !important;
     background-image: none !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .PagedSettingsDialog_PageContent {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageContent {
     background: transparent !important;
 }
 
 /* setting rows and the big buttons on the Account page */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .Field.Background,
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .SettingsDialogFatButton {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .Field.Background,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .SettingsDialogFatButton {
     background: var(--lm-panel-soft) !important;
     border-radius: var(--lm-r-sm) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) .SettingsDialogFatButton:hover {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .SettingsDialogFatButton:hover {
     background: var(--lm-hover) !important;
 }
 
 /* a row Steam builds without Field (Downloads: game update timing) */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties) {{FakeContainer}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{FakeContainer}} {
     background: var(--lm-panel-soft) !important;
     border-radius: var(--lm-r-sm);
 }
@@ -977,11 +994,11 @@ html.MillenniumWindow_Settings {{FamilyMemberRow.RoleAndIcon}} {{FamilyMemberRow
 }
 
 /* Game Recording settings: recording mode radio cards */
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingMode}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingMode}} {
     gap: 10px;
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}} {
     background: var(--lm-panel-soft);
     border: none;
     border-radius: var(--lm-r);
@@ -989,22 +1006,22 @@ html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {
     transition: background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}:hover,
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}.gpfocus {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}}:hover,
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}}.gpfocus {
     background: var(--lm-hover);
     box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen);
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {
     background: color-mix(in srgb, var(--lm-a) 11%, var(--lm-panel-soft));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 42%, transparent), var(--lm-sheen);
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}}:hover {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}}:hover {
     background: color-mix(in srgb, var(--lm-a) 15%, var(--lm-panel-soft));
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Pip}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Pip}} {
     width: 18px;
     height: 18px;
     background: rgba(255, 255, 255, 0.06);
@@ -1013,27 +1030,75 @@ html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{Rec
     transition: background-color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Pip}}{{RecordingModeOption.ActivePip}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Pip}}{{RecordingModeOption.ActivePip}} {
     background: color-mix(in srgb, var(--lm-a) 90%, #fff);
     border: 3px solid #f5f7fb;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Content}} {{RecordingModeOption.Header}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Content}} {{RecordingModeOption.Header}} {
     color: rgba(233, 237, 243, 0.88);
     font-weight: 600;
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {{RecordingModeOption.Content}} {{RecordingModeOption.Header}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {{RecordingModeOption.Content}} {{RecordingModeOption.Header}} {
     color: #fff;
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Content}} {{RecordingModeOption.Body}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}} {{RecordingModeOption.Content}} {{RecordingModeOption.Body}} {
     color: var(--lm-text-dim);
 }
 
-html.MillenniumWindow_Settings {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {{RecordingModeOption.Content}} {{RecordingModeOption.Body}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{RecordingModeOption.RecordingModeOption}}{{RecordingModeOption.Active}} {{RecordingModeOption.Content}} {{RecordingModeOption.Body}} {
     color: rgba(233, 237, 243, 0.82);
+}
+
+/* Info, warning, and error notice banners (Game Recording off, storage, etc.) */
+{{WarningBox.WarningBox}} {
+    border: none !important;
+    border-radius: var(--lm-r) !important;
+}
+
+{{WarningBox.WarningBox}}{{WarningBox.Info}} {
+    background: color-mix(in srgb, var(--lm-a) 12%, var(--lm-panel-soft)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 36%, transparent), var(--lm-sheen) !important;
+    color: color-mix(in srgb, var(--lm-a) 72%, #fff) !important;
+}
+
+{{WarningBox.WarningBox}}{{WarningBox.Info}} {{WarningBox.Explainer}} {{WarningBox.Heading}} {
+    color: #fff;
+}
+
+{{WarningBox.WarningBox}}{{WarningBox.Info}} {{WarningBox.Explainer}} {{WarningBox.Body}} {
+    color: var(--lm-text-dim) !important;
+}
+
+{{WarningBox.WarningBox}}{{WarningBox.Warning}} {
+    background: color-mix(in srgb, #f5b942 12%, var(--lm-panel-soft)) !important;
+    box-shadow: inset 0 0 0 1px rgba(245, 185, 66, 0.36), var(--lm-sheen) !important;
+    color: #ffd97d !important;
+}
+
+{{WarningBox.WarningBox}}{{WarningBox.Warning}} {{WarningBox.Explainer}} {{WarningBox.Body}} {
+    color: rgba(255, 224, 152, 0.82) !important;
+}
+
+{{WarningBox.WarningBox}}{{WarningBox.Error}} {
+    background: color-mix(in srgb, #e5484d 14%, var(--lm-panel-soft)) !important;
+    box-shadow: inset 0 0 0 1px rgba(229, 72, 77, 0.42), var(--lm-sheen) !important;
+    color: #ff9a9d !important;
+}
+
+{{WarningBox.WarningBox}}{{WarningBox.Error}} {{WarningBox.Explainer}} {{WarningBox.Body}} {
+    color: rgba(255, 185, 188, 0.82) !important;
+}
+
+{{WarningBox.WarningBox}} {{ClearDiskSpaceRightColumn.ClearDiskSpaceRightColumn}} {{ClearDiskSpaceRightColumn.Label}} {
+    color: var(--lm-text-dim) !important;
+}
+
+{{WarningBox.WarningBox}} {{ClearDiskSpaceRightColumn.ClearDiskSpaceRightColumn}} {{ClearDiskSpaceRightColumn.Value}} {
+    color: #fff !important;
 }
 
 /* ---- Sliders and toggles ----
@@ -1257,16 +1322,16 @@ html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}}:hover {
 }
 
 /* Notifications section dividers and expandable rows */
-html.MillenniumWindow_Settings {{TargetSelectCtn.NotificationGroup}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{TargetSelectCtn.NotificationGroup}} {
     border-bottom-color: var(--lm-border) !important;
 }
 
-html.MillenniumWindow_Settings {{TargetSelectCtn.NotificationGroupExpanded}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{TargetSelectCtn.NotificationGroupExpanded}} {
     background: var(--lm-panel-soft) !important;
     border-radius: var(--lm-r-sm) !important;
 }
 
-html.MillenniumWindow_Settings {{TargetSelectCtn.NotificationPrefDetails}} {
+:is(html.MillenniumWindow_Settings, html{{OverlayPopup.SettingsModalRoot}}) {{TargetSelectCtn.NotificationPrefDetails}} {
     background: var(--lm-panel-strong) !important;
     border-radius: 0 0 var(--lm-r-sm) var(--lm-r-sm) !important;
     box-shadow: inset 0 1px 0 var(--lm-border) !important;
@@ -1461,7 +1526,7 @@ html.MillenniumWindow_GameProperties {{AppProperties.WorkshopItemAuthorSnapshot}
    Steam's dialog layout: a glass panel over the window's backdrop in dialog
    windows, and over the library, blurring it, for modals in the main window
    (account switcher). Buttons, inputs and lists inside follow the theme. */
-html.ModalDialogPopup:not(.MillenniumWindow_Settings):not(.MillenniumWindow_GameProperties) .DialogContent._DialogLayout,
+html.ModalDialogPopup:not(.MillenniumWindow_Settings):not(.MillenniumWindow_GameProperties):not({{OverlayPopup.SettingsModalRoot}}) .DialogContent._DialogLayout,
 html.ModalDialogPopup {{NewUpdates.WhatsNewSettingsContainer}} {
     background: var(--lm-panel) !important;
     background-image: none !important;
@@ -1529,8 +1594,8 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
     opacity: 0.45;
 }
 
-html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"], :not([type])),
-.DialogContent input:is([type="text"], [type="password"], [type="search"], :not([type])),
+html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input),
+.DialogContent input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input),
 {{LoginForm.TextInput}} {
     background: var(--lm-panel-soft) !important;
     border: none !important;
@@ -3637,4 +3702,878 @@ html.lm-click-menu {{BottomBarContainer.DownloadStatus}} {
     .lm-morph-page {
         transition: none;
     }
+}
+
+/* ---- Achievements (shared by Library and Overlay) ---- */
+/* Overall progress card */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.SummaryHeading}} {
+    background: var(--lm-panel) !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r) !important;
+    box-shadow: var(--lm-sheen) !important;
+    padding: 16px 20px !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.AllGroupsCompleted}},
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.CompletionBackgroundLayer}} {
+    border-radius: var(--lm-r) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.AllGroupsCompleted}} {{SummaryHeading.SummaryHeading}} {
+    border-color: rgba(255, 196, 86, 0.35) !important;
+}
+
+/* progress bar track and seamless unlocked fill, here and on the game page */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) [style*="--grid-columns"]:has(> {{CompletedCallout.Unlocked}}) {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+[style*="--grid-columns"] > {{CompletedCallout.Unlocked}} {
+    --color-blue-8: var(--lm-a);
+    --color-plum-10: color-mix(in srgb, #c084fc 85%, #fff);
+    --color-dull-9: color-mix(in srgb, var(--lm-a) 28%, #252b38);
+    --color-plum-8: color-mix(in srgb, #c084fc 28%, #252b38);
+    position: relative;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    transition: background-color 0.14s ease;
+}
+
+[style*="--grid-columns"] > {{CompletedCallout.Unlocked}}::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% - 1px);
+    width: min(6px, 100%);
+    border-radius: 0 999px 999px 0;
+    background-color: inherit;
+    transition: background-color 0.14s ease;
+    pointer-events: none;
+}
+
+/* hover callout bubble above the segmented progress bar */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) div:not([style*="--grid-columns"]) > {{CompletedCallout.Unlocked}} {
+    background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 26%), 100%), transparent) !important;
+    backdrop-filter: blur(18px) saturate(1.4);
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 40%, var(--lm-border-strong)) !important;
+}
+
+/* Friend comparison strip */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{FriendCompareBox.FriendCompareBox}} {
+    background: var(--lm-panel-soft) !important;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: var(--lm-r) !important;
+    padding: 10px 16px !important;
+    box-shadow: var(--lm-sheen);
+}
+
+/* Pinned achievements section and dragged clone card (portal on document.body) */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{PinnedSection.PinnedSection}} {
+    outline: none !important;
+    padding: 14px 16px 14px !important;
+    border-radius: var(--lm-r) !important;
+    background: var(--lm-panel-soft) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{PinnedSection.PinnedRow}}:hover,
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{PinnedSection.PinnedRow}}:focus-within {
+    filter: none !important;
+    border-radius: var(--lm-r-sm) !important;
+    background: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+}
+
+{{PinnedSection.CloneRoot}} {{PinnedSection.PinnedRow}} {
+    background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 26%), 100%), transparent) !important;
+    backdrop-filter: blur(20px) saturate(1.4);
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 45%, var(--lm-border-strong)), var(--lm-sheen) !important;
+}
+
+{{PinnedSection.CloneRoot}} {{AchievementsTable.AchievementRow}} {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+{{PinnedSection.CloneRoot}} {{AchievementsTable.AchievementIconWrapper}},
+{{PinnedSection.CloneRoot}} {{RareAchievementIconGlowContainerRoot.AchievementIconWrapper}} {
+    border-radius: 10px !important;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+{{PinnedSection.CloneRoot}} {{AchievementsTable.AchievementIconWrapper}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}),
+{{PinnedSection.CloneRoot}} {{RareAchievementIconGlowContainerRoot.AchievementIconWrapper}}:has(> {{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) {
+    overflow: visible;
+}
+
+/* Single-achievement progress bar (in rows, pinned list, and drag clone) */
+{{AchievementProgressBar.AchievementProgressBar}} {
+    --achievement-progress-bar-background: rgba(255, 255, 255, 0.12);
+    --achievement-progress-bar-foreground: var(--lm-a);
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+{{AchievementProgressBar.AchievementProgressBar}}{{AchievementProgressBar.DLC}} {
+    --achievement-progress-bar-foreground: color-mix(in srgb, #c084fc 85%, #fff);
+    box-shadow: inset 0 0 0 1px rgba(186, 120, 245, 0.22);
+}
+
+/* Achievement group header bars (Base / DLC) and their progress bars */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{GroupHeader.GroupHeader}} {
+    background: var(--lm-panel) !important;
+    background-image: none !important;
+    border-radius: var(--lm-r) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{GroupHeader.GroupHeader}}{{GroupHeader.DLCGroup}} {
+    background: color-mix(in srgb, #a855f7 10%, var(--lm-panel)) !important;
+    box-shadow: inset 0 0 0 1px rgba(186, 120, 245, 0.28), var(--lm-sheen) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{GroupHeader.GroupHeader}}:hover {
+    background: var(--lm-hover) !important;
+    filter: none !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{GroupHeader.GroupHeader}}{{GroupHeader.DLCGroup}}:hover {
+    background: color-mix(in srgb, #a855f7 16%, var(--lm-hover)) !important;
+    box-shadow: inset 0 0 0 1px rgba(186, 120, 245, 0.42), var(--lm-sheen) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{GroupHeader.DLCProgressBar}} {
+    --achievement-progress-bar-background: rgba(255, 255, 255, 0.12);
+    --achievement-progress-bar-foreground: color-mix(in srgb, #c084fc 85%, #fff);
+    box-shadow: inset 0 0 0 1px rgba(186, 120, 245, 0.22);
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{GroupHeader.GroupHeader}} {{AvatarHolder.AvatarHolder}} img{{AvatarHolder.Avatar}} {
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+    border-radius: 5px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{GroupHeader.GroupHeader}} {{AvatarHolder.AvatarStatus}} {
+    top: 3px !important;
+    bottom: 3px !important;
+    inset-inline-end: -4px !important;
+    width: 2px !important;
+    border-radius: 999px !important;
+}
+
+/* Friend comparison avatar box on achievement rows */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{FriendCompareBox.FriendCompareBoxSm}} {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AvatarAchievement}} {
+    border: 1px solid color-mix(in srgb, var(--lm-a) 75%, transparent) !important;
+    border-radius: 6px !important;
+    overflow: hidden;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AvatarAchievement}}{{AchievementsTable.AvatarUnachieved}} {
+    border-color: transparent !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AvatarAchievement}} {{AvatarHolder.AvatarHolder}} img{{AvatarHolder.Avatar}} {
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+}
+
+/* Filter bar controls: dropdowns, search field, and toggle switches */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{ControlBox.ControlBox}} {
+    background-color: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{ControlBox.ControlBox}}{{ControlBox.Hoverable}}:hover {
+    background-color: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{ControlBox.ControlBox}}{{ControlBox.Focusable}}:focus-within {
+    background-color: var(--lm-panel-strong) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 70%, transparent) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{Track.Track}} {
+    background: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{Track.Track}}::before {
+    background: var(--lm-a) !important;
+}
+
+/* achievement rows as glass cards; row height unchanged for the virtualized list */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}} {
+    --color-achievements-global-progress-common: color-mix(in srgb, var(--lm-a) 22%, transparent);
+    --color-achievements-global-progress-rare: rgba(255, 122, 214, 0.2);
+    margin: 5px 0 !important;
+    border: none !important;
+    border-radius: var(--lm-r-sm) !important;
+    background-color: var(--lm-panel-soft) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}:hover {
+    background-color: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} {
+    box-shadow: none !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:hover {
+    box-shadow: var(--lm-sheen) !important;
+}
+
+/* ---- Rare achievements: iridescent instead of Steam's gold ---- */
+:root {
+    --lm-iris: linear-gradient(100deg, #ffd36b, #ff7ad6 28%, #a98bff 52%, #6be4ff 76%, #ffd36b);
+}
+
+/* a thin iridescent rim; unlocked ones (Steam gives their icon the glow)
+   get a glowing one, drawn in an element js/rare-rim.js adds */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} {
+    position: relative;
+    isolation: isolate;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--lm-iris);
+    opacity: 0.55;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.lm-rare-rim {
+    display: none;
+}
+
+/* :has() only sets variables on the row itself; its descendants read them.
+   A :has() rule reaching into descendants (h1, the light) would be
+   re-checked on every title whenever the list adds or removes a row. */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) {
+    --lm-rare-light: block;
+    --lm-rare-title: var(--lm-iris);
+    --lm-rare-title-fill: transparent;
+    --lm-rare-title-anim: lm-iris-drift;
+    --lm-rare-title-glow: drop-shadow(0 0 6px rgba(255, 122, 214, 0.35));
+}
+
+/* The glowing rim: a 1px line that is always lit, a band up to 3px wide
+   where it swells, and a blurred copy of both as the glow. Each is a static
+   ring mask over a strip that only slides sideways, so the motion runs on the
+   compositor. Colours and width share one pattern, 1200px wide; the strip is
+   one pattern wider than the card and slides by one pattern per cycle. The
+   17deg slant offsets the bottom edge from the top by 255px. */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} > .lm-rare-rim {
+    display: var(--lm-rare-light, none);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.lm-rare-glow,
+.lm-rare-line,
+.lm-rare-band {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.lm-rare-glow {
+    filter: blur(2px) saturate(1.3);
+    opacity: 0.85;
+}
+
+.lm-rare-line,
+.lm-rare-band {
+    overflow: clip;
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-origin: content-box, border-box;
+    mask-composite: exclude;
+}
+
+.lm-rare-line {
+    padding: 1px;
+}
+
+.lm-rare-band {
+    padding: 3px;
+}
+
+.lm-rare-line::before,
+.lm-rare-band::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1200px;
+    width: calc(100% + 1200px);
+    background: repeating-linear-gradient(17deg,
+        #ffd36b 0,
+        #ff7ad6 58.47px,
+        #a98bff 116.95px,
+        #6be4ff 175.42px,
+        #a98bff 233.9px,
+        #ff7ad6 292.37px,
+        #ffd36b 350.85px) 0 0 / 1200px 100%;
+    animation: lm-rare-flow 22s linear infinite;
+}
+
+/* the same colours; the alpha sets how far the band shows */
+.lm-rare-band::before {
+    background: repeating-linear-gradient(17deg,
+        rgb(255 211 107 / 0.79) 0,
+        rgb(255 189 134 / 0.97) 14.62px,
+        rgb(255 166 160 / 0.45) 29.24px,
+        rgb(255 144 187 / 0.01) 43.86px,
+        rgb(255 122 214 / 0) 58.47px,
+        rgb(234 126 224 / 0) 73.09px,
+        rgb(212 130 234 / 0) 87.71px,
+        rgb(190 135 245 / 0.19) 102.33px,
+        rgb(169 139 255 / 0.55) 116.95px,
+        rgb(154 161 255 / 0.7) 131.57px,
+        rgb(138 184 255 / 0.47) 146.19px,
+        rgb(122 206 255 / 0.11) 160.8px,
+        rgb(107 228 255 / 0) 175.42px,
+        rgb(122 206 255 / 0) 190.04px,
+        rgb(138 184 255 / 0.19) 204.66px,
+        rgb(154 161 255 / 0.87) 219.28px,
+        rgb(169 139 255 / 0.71) 233.9px,
+        rgb(190 135 245 / 0.05) 248.52px,
+        rgb(212 130 234 / 0) 263.13px,
+        rgb(234 126 224 / 0) 277.75px,
+        rgb(255 122 214 / 0.34) 292.37px,
+        rgb(255 144 187 / 0.45) 306.99px,
+        rgb(255 166 160 / 0.04) 321.61px,
+        rgb(255 189 134 / 0.19) 336.23px,
+        rgb(255 211 107 / 0.79) 350.85px) 0 0 / 1200px 100%;
+}
+
+@keyframes lm-rare-flow {
+    to { transform: translateX(1200px); }
+}
+
+/* the title in iridescent letters, slowly drifting */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} h1 {
+    background: var(--lm-rare-title, none);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: var(--lm-rare-title-fill, currentColor);
+    filter: var(--lm-rare-title-glow, none);
+    animation: var(--lm-rare-title-anim, none) 8s linear infinite;
+}
+
+/* "N are rare" in the summary, rare latest achievement title, and rare percentages */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.UnlockedCount}} + span,
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) [style*="--color-amber-10"],
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {{AchievementsTable.GlobalProgressText}} {
+    background: var(--lm-iris);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+    animation: lm-iris-drift 8s linear infinite;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.SummaryHeading}} [style*="--grid-columns"]:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) [style*="--line-clamp: 1"] {
+    width: fit-content;
+    max-width: 100%;
+    background: var(--lm-iris);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 6px rgba(255, 122, 214, 0.35));
+    animation: lm-iris-drift 8s linear infinite;
+}
+
+@keyframes lm-iris-drift {
+    to { background-position: 200% 0; }
+}
+
+/* achievement hover card: the theme's tooltip glass, rare share in iridescent.
+   Steam's drop-shadow filter on the outer box would keep the glass from
+   blurring the page behind; the card's own shadow replaces it. */
+{{AchievementTooltip.AchievementTooltip}} {
+    filter: none !important;
+}
+
+{{AchievementTooltip.AchievementTooltipBody}} {{AchievementTooltip.AchievementIconBackground}} {
+    background: transparent !important;
+}
+
+{{AchievementTooltip.AchievementTooltipBody}} {
+    background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 26%), 100%), transparent) !important;
+    backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid var(--lm-border-strong);
+    border-radius: var(--lm-r-sm);
+    box-shadow: var(--lm-shadow), var(--lm-sheen);
+    overflow: hidden;
+    animation: lm-overlay-in 0.16s ease-out both;
+}
+
+{{AchievementTooltip.AchievementTooltipBody}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}, {{AchievementTooltip.UnlockInfo}} [style*="--color-amber"]) [style*="--text-color: var(--color-text-body-title)"] {
+    width: fit-content;
+    max-width: 100%;
+    background: var(--lm-iris);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 6px rgba(255, 122, 214, 0.35));
+    animation: lm-iris-drift 8s linear infinite;
+}
+
+{{AchievementTooltip.UnlockInfo}} {
+    background: rgba(255, 255, 255, 0.04) !important;
+    background-image: none !important;
+    border-top: 1px solid var(--lm-border);
+}
+
+{{AchievementTooltip.UnlockInfo}} [style*="--color-amber"] {
+    background: var(--lm-iris);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    animation: lm-iris-drift 8s linear infinite;
+}
+
+/* Steam's gold rays and halo around rare achievement icons (achievements page, game page, tooltips) */
+{{RareAchievementIconGlowContainerRoot.RareAchievementIconGlow}} {
+    background-image: repeating-conic-gradient(rgba(255, 122, 214, 0.18) 0%, rgba(107, 228, 255, 0) 6%, rgba(169, 139, 255, 0.2) 10%, #ff7ad6 26%, rgba(107, 228, 255, 0.2) 35%, #6be4ff 40%, rgba(255, 211, 107, 0.2) 60%, #a98bff 82%, rgba(255, 122, 214, 0.18) 100%) !important;
+}
+
+{{RareAchievementIconGlowContainerRoot.IconGlow}} {
+    box-shadow: 0 0 2px 1px rgba(255, 122, 214, 0.55), 0 0 16px 1px rgba(107, 228, 255, 0.4) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lm-rare-line::before,
+    .lm-rare-band::before,
+    :is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementRow}}{{AchievementsTable.GlobalProgressBarRare}} h1,
+    :is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.UnlockedCount}} + span,
+    :is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{SummaryHeading.SummaryHeading}} [style*="--grid-columns"]:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) [style*="--line-clamp: 1"],
+    {{AchievementTooltip.AchievementTooltipBody}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}, {{AchievementTooltip.UnlockInfo}} [style*="--color-amber"]) [style*="--text-color: var(--color-text-body-title)"],
+    :is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) [style*="--color-amber-10"],
+    :is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {{AchievementsTable.GlobalProgressText}} {
+        animation: none;
+    }
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.GlobalProgressSection}}{{AchievementsTable.Rare}} {
+    color: #ff9be4 !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.HiddenRow}},
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.FilteredAchievementsRow}},
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.SectionGap}} > {{AchievementsTable.HiddenContent}} {
+    margin: 5px 0 !important;
+    border-radius: var(--lm-r-sm) !important;
+    background-color: var(--lm-panel-soft) !important;
+    box-shadow: none !important;
+    border: 1px dashed var(--lm-border-strong) !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.HiddenRow}}:hover,
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.FilteredAchievementsRow}}:hover,
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.SectionGap}} > {{AchievementsTable.HiddenContent}}:hover {
+    background-color: var(--lm-hover) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.RevealInstructions}} {
+    background: color-mix(in srgb, var(--lm-t) 82%, transparent) !important;
+    backdrop-filter: blur(14px) saturate(1.3);
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 40%, var(--lm-border-strong)), var(--lm-sheen) !important;
+    color: #fff !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{RareAchievementIconGlowContainerRoot.HiddenLabel}} {
+    background: var(--lm-panel-strong) !important;
+    background-image: none !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong);
+    color: var(--lm-text-dim) !important;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementIconWrapper}},
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{RareAchievementIconGlowContainerRoot.AchievementIconWrapper}} {
+    border-radius: 10px !important;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* rare achievements: the gold ring reaches past the icon, so the wrappers
+   don't clip and only the picture is rounded */
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.AchievementIconWrapper}}:has({{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}),
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{RareAchievementIconGlowContainerRoot.AchievementIconWrapper}}:has(> {{RareAchievementIconGlowContainerRoot.RareAchievementIconGlowContainerRoot}}) {
+    overflow: visible;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{RareAchievementIconGlowContainerRoot.IconGlow}} {
+    border-radius: 10px;
+}
+
+:is({{AchievementList.AchievementsPage}}, {{OverlayPopup.OverlayPopup}}.Achievements) {{AchievementsTable.EmptyTableDivider}} {
+    border-color: var(--lm-border) !important;
+}
+
+/* Overlay achievements window: clear virtualized row backdrop and unify compact header */
+{{OverlayPopup.OverlayPopup}}.Achievements {{AchievementsTable.AchievementsTable}} [data-index] > div {
+    background: transparent !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.Achievements {{OverlayPinned.NoScrollAnchor}} > div > div:first-child {
+    background: var(--lm-panel-soft) !important;
+    border-bottom: 1px solid var(--lm-border);
+}
+
+{{OverlayPopup.OverlayPopup}}.Achievements {{ControlBox.ControlBox}} input {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ---- Desktop Game Overlay ---- */
+
+/* Floating overlay windows: rounded glass shell; background stays at (0,2,0)
+   without !important so Steam's pinned-view (0,3,0) transparent rule wins. */
+{{OverlayPopup.OverlayPopup}}:not(.OverlayTimeline) {
+    border-radius: var(--lm-r) !important;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--lm-t) 86%, #07090f);
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen);
+}
+
+{{OverlayPopup.OverlayPopup}}.Settings {
+    background: transparent !important;
+}
+
+{{OverlayPopup.OverlayPopup}} {{FocusBar.FocusBar}} {
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lm-a) 75%, transparent), transparent) !important;
+}
+
+{{OverlayPopup.OverlayPopup}} {{OverlayPopup.WindowControls}} .title-area-icon {
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+{{OverlayPopup.OverlayPopup}} {{OverlayPopup.WindowControls}} .title-area-icon:not(.closeButton):hover {
+    background: var(--lm-hover) !important;
+}
+
+{{OverlayPopup.OverlayPopup}} {{OverlayPopup.PinWindowButton}}{{OverlayPopup.Pinned}},
+{{OverlayPopup.OverlayPopup}} {{OverlayPopup.FlipWindowButton}}{{OverlayPopup.Pinned}} {
+    color: var(--lm-a) !important;
+}
+
+/* Top bar buttons (Exit game, Back to game) */
+{{OverlayPopup.Wrapper}} {{OverlayPopup.ExitGameBtn}},
+{{OverlayPopup.Wrapper}} {{OverlayPopup.BackToGameBtn}} {
+    background: color-mix(in srgb, var(--lm-t) 80%, transparent) !important;
+    border: none !important;
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    filter: none !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, transform 0.12s ease !important;
+}
+
+{{OverlayPopup.Wrapper}} {{OverlayPopup.ExitGameBtn}} {
+    border-radius: var(--lm-r-sm) !important;
+}
+
+{{OverlayPopup.Wrapper}} {{OverlayPopup.ExitGameBtn}}:hover {
+    background: rgba(229, 72, 77, 0.88) !important;
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px rgba(255, 160, 164, 0.45) !important;
+    color: #fff !important;
+}
+
+{{OverlayPopup.Wrapper}} {{OverlayPopup.BackToGameBtn}} {
+    border-radius: var(--lm-r) !important;
+}
+
+{{OverlayPopup.Wrapper}} {{OverlayPopup.BackToGameBtn}}:hover {
+    background: color-mix(in srgb, var(--lm-t) 72%, #fff 12%) !important;
+    color: #fff !important;
+}
+
+/* Bottom / side overlay toolbar dock */
+{{OverlayPopup.ToolbarContainer}} {{OverlayPopup.Toolbar}} {
+    padding: 6px;
+    border-radius: calc(var(--lm-r) + 4px);
+    background: color-mix(in srgb, var(--lm-t) 76%, transparent);
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen);
+}
+
+{{OverlayPopup.ToolbarContainer}} {{OverlayPopup.Toolbar}} {{OverlayPopup.ToolbarButton}} {
+    border-radius: var(--lm-r-sm) !important;
+    background: var(--lm-panel-soft) !important;
+    border: none !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, transform 0.12s ease !important;
+}
+
+{{OverlayPopup.ToolbarContainer}} {{OverlayPopup.Toolbar}} {{OverlayPopup.ToolbarButton}}:hover {
+    background: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: #fff !important;
+}
+
+{{OverlayPopup.ToolbarContainer}} {{OverlayPopup.Toolbar}} {{OverlayPopup.ToolbarButton}}{{OverlayPopup.Toggled}} {
+    background: color-mix(in srgb, var(--lm-a) 38%, transparent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 68%, transparent), var(--lm-sheen) !important;
+    color: #fff !important;
+}
+
+{{OverlayPopup.ToolbarContainer}} {{OverlayPopup.Toolbar}} {{OverlayPopup.ToolbarButton}}{{OverlayPopup.Toggled}}:hover {
+    background: color-mix(in srgb, var(--lm-a) 50%, transparent) !important;
+}
+
+/* Top-center game recording timeline */
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{Timeline.Timeline}} {
+    background: color-mix(in srgb, var(--lm-t) 84%, transparent) !important;
+    backdrop-filter: blur(20px) saturate(1.35) !important;
+    border-radius: 0 0 var(--lm-r) var(--lm-r) !important;
+    box-shadow: var(--lm-shadow), inset 0 -1px 0 var(--lm-border-strong), inset 1px 0 0 var(--lm-border), inset -1px 0 0 var(--lm-border) !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{CreateClipButton.CreateClipButton}} {
+    border-radius: var(--lm-r-sm) !important;
+    background: var(--lm-panel-strong) !important;
+    border: none !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{CreateClipButton.CreateClipButton}}:hover {
+    background: var(--lm-hover) !important;
+    color: #fff !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{Timeline.MediaButtons}} > div {
+    border-radius: var(--lm-r-sm) !important;
+    background: color-mix(in srgb, var(--lm-t) 82%, transparent) !important;
+    box-shadow: var(--lm-shadow), inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    filter: none !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{Timeline.MediaButtons}} > div:hover {
+    background: color-mix(in srgb, var(--lm-t) 74%, #fff 10%) !important;
+    color: #fff !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{TimelineBacking.TimelineBacking}} {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{GameModeMarker.GameModeMarker}} {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-radius: 999px !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{RecordingDecorator.RecordingDecorator}} {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--lm-a) 78%, #6be4ff 22%) 0%, var(--lm-a) 55%, color-mix(in srgb, var(--lm-a) 88%, #fff 12%) 100%) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--lm-a) 40%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{TimelineBacking.TimeTick}} > div {
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.24) !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{PlayheadInteractionCtn.PlayheadInteractionCtn}} svg {
+    color: #fff;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lm-a) 85%, #fff));
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{GoLiveButton.GoLiveButton}} {
+    border-radius: var(--lm-r-sm);
+    padding: 3px;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{GoLiveButton.GoLiveButton}}:hover {
+    background: var(--lm-hover);
+    color: #fff;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{ScrollBarCtn.ScrollBarCtn}} > div:first-child {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{ScrollBarCtn.ScrollThumb}} {
+    background: color-mix(in srgb, var(--lm-a) 48%, rgba(255, 255, 255, 0.2)) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    transition: background-color 0.14s ease;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{ScrollBarCtn.ScrollThumb}}:hover {
+    background: color-mix(in srgb, var(--lm-a) 68%, rgba(255, 255, 255, 0.24)) !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.OverlayTimeline {{ScrollBarCtn.PlayHeadAnnotation}} svg {
+    color: #fff;
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--lm-a) 80%, #fff));
+}
+
+/* Game Overview window */
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.GameOverviewSection}} {
+    border-radius: var(--lm-r-sm) !important;
+    overflow: hidden;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.GameOverviewSection}}{{OverlayPopup.HasBackground}} {
+    background: var(--lm-panel-soft) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border) !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.GameOverviewSectionHeader}} {
+    background: var(--lm-panel-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.GameOverviewSection}}{{OverlayPopup.HasBackground}} {{OverlayPopup.GameOverviewSectionHeader}} {
+    border-radius: 0 !important;
+    box-shadow: inset 0 -1px 0 var(--lm-border);
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.GuideListItem}},
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.RecentNewsItem}},
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.RecentAchievement}},
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.Friend}},
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.Player}} {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.GuideListItem}}:hover,
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.RecentNewsItem}}:hover,
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.RecentAchievement}}:hover,
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.Friend}}:hover,
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.Player}}:hover {
+    background: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong);
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.Screenshot}} {
+    border-radius: var(--lm-r-sm) !important;
+    overflow: hidden;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.ViewPlayersBtn}} {
+    background: var(--lm-panel-strong) !important;
+    border: none !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameOverview {{OverlayPopup.ViewPlayersBtn}}:hover {
+    background: var(--lm-hover) !important;
+    color: #fff !important;
+}
+
+/* Game Notes window */
+{{OverlayPopup.OverlayPopup}}.GameNotes {{PagedSettingsDialog_PageListColumn.PagedSettingsDialog_PageListColumn}} {
+    background: var(--lm-panel-strong) !important;
+    border-right: 1px solid var(--lm-border);
+}
+
+{{OverlayPopup.OverlayPopup}}.GameNotes {{PagedSettingsDialog_PageListColumn.PagedSettingsDialog_PageListItem}} {
+    margin: 2px 8px;
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.12s ease;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameNotes {{PagedSettingsDialog_PageListColumn.PagedSettingsDialog_PageListItem}}:hover {
+    background: var(--lm-hover) !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameNotes {{PagedSettingsDialog_PageListColumn.PagedSettingsDialog_PageListItem}}{{PagedSettingsDialog_PageListColumn.Active}} {
+    background: var(--lm-selected) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 40%, transparent);
+    color: #fff !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameNotes {{NotePage.NewNoteButton}},
+{{OverlayPopup.OverlayPopup}}.GameNotes {{PagedSettingsDialog_PageListColumn.HidePageListButton}} {
+    background: var(--lm-panel-strong) !important;
+    border: none !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameNotes {{NotePage.NewNoteButton}}:hover,
+{{OverlayPopup.OverlayPopup}}.GameNotes {{PagedSettingsDialog_PageListColumn.HidePageListButton}}:hover {
+    background: var(--lm-hover) !important;
+    color: #fff !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameNotes {{PagedSettingsDialog_PageListColumn.PagedSettingDialog_ContentColumn}},
+{{OverlayPopup.OverlayPopup}}.GameNotes {{NotePage.NotePage}} {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+{{OverlayPopup.OverlayPopup}}.GameNotes {{NotePage.EditorInput}} {
+    background: rgba(0, 0, 0, 0.28) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border) !important;
 }

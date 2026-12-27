@@ -99,7 +99,8 @@
 /* Steam Settings: the page body is replaced on every switch (the header stays).
    It is the scroll container, so its contents move, not its scrollbar. */
 html.MillenniumWindow_Settings .DialogContent_InnerWidth > .DialogBody > *,
-html.MillenniumWindow_GameProperties .DialogContent_InnerWidth > .DialogBody > * {
+html.MillenniumWindow_GameProperties .DialogContent_InnerWidth > .DialogBody > *,
+html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody > * {
     animation: lm-page-in 200ms ease-out backwards;
 }
 
@@ -131,6 +132,7 @@ html.MillenniumWindow_GameProperties .DialogContent_InnerWidth > .DialogBody > *
     {{LeftListSizableContainer.AppDetailsMain}} > {{AppDetailsOverviewPanel.Container}},
     html.MillenniumWindow_Settings .DialogContent_InnerWidth > .DialogBody > *,
     html.MillenniumWindow_GameProperties .DialogContent_InnerWidth > .DialogBody > *,
+    html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody > *,
     .FullModalOverlay .ModalOverlayBackground,
     .FullModalOverlay .ModalPosition_Content,
     .lm-morph.open,

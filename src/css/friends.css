@@ -33,6 +33,20 @@ html.friendsui-container.HoverPopup body::before {
     display: none;
 }
 
+/* in-game overlay friends list and chat: round the offscreen window frame */
+html.friendsui-container.lm-in-overlay:not(.HoverPopup) {
+    background: transparent !important;
+}
+
+html.friendsui-container.lm-in-overlay:not(.HoverPopup) body {
+    clip-path: inset(0 round var(--lm-r));
+}
+
+html.friendsui-container.lm-in-overlay:not(.HoverPopup) .popup_chat_frame {
+    border-radius: var(--lm-r);
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong);
+}
+
 /* Keep in-window menus (e.g. the reaction picker) fixed to the viewport so
    auto-focusing a menu extending past the bottom does not scroll the chat view. */
 html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) {{contextMenu.ContextMenuPosition}} {
@@ -586,6 +600,7 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
     padding: 4px 10px 8px;
     box-sizing: border-box;
     user-select: none;
+    container-type: inline-size;
 }
 
 /* hidden while signed out or offline */
@@ -597,8 +612,7 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
 
 .lm-fl-track {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
     align-items: center;
     height: 28px;
     padding: 2px;
@@ -606,6 +620,7 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid var(--lm-border);
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 .lm-fl-indicator {
@@ -659,14 +674,16 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
     appearance: none;
     border: none;
     background: transparent;
+    flex: 1 1 auto;
     height: 100%;
-    padding: 0 4px;
+    padding: 0 5px;
     margin: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
     min-width: 0;
+    overflow: hidden;
     color: var(--lm-text-dim);
     font-family: inherit;
     font-size: 12px;
@@ -688,11 +705,14 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
 
 .lm-fl-label {
     white-space: nowrap;
-    overflow: visible;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
     padding: 0 1px;
 }
 
 .lm-fl-count {
+    flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -706,6 +726,33 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
     font-variant-numeric: tabular-nums;
     line-height: 1;
     box-sizing: border-box;
+}
+
+@container (max-width: 280px) {
+    .lm-fl-tab {
+        padding: 0 3px;
+        gap: 3px;
+        font-size: 11px;
+    }
+
+    .lm-fl-count {
+        min-width: 14px;
+        height: 14px;
+        padding: 0 3px;
+        font-size: 9.5px;
+    }
+}
+
+@container (max-width: 250px) {
+    .lm-fl-tab {
+        padding: 0 4px;
+        gap: 0;
+        font-size: 11.5px;
+    }
+
+    .lm-fl-count {
+        display: none;
+    }
 }
 
 .lm-fl-count.lm-count-ingame {
