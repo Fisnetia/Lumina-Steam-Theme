@@ -820,6 +820,11 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
     box-sizing: border-box;
 }
 
+/* while searching, Steam empties the group header instead of removing it */
+.friendGroup .groupHeaderContainer:empty {
+    display: none !important;
+}
+
 .friendGroup .groupName {
     position: relative;
     flex: 1 1 auto !important;
@@ -966,8 +971,20 @@ html.friendsui-container:not({{contextMenu.ContextMenuPopup}}):not(.HoverPopup) 
     font-weight: 600 !important;
     font-variant-numeric: tabular-nums;
     line-height: 1 !important;
-    opacity: 1 !important;
+    opacity: 0.72 !important;
+    transform: none !important;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: opacity 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease !important;
     box-sizing: border-box;
+}
+
+.friendGroup .groupName .groupCount.collapsed,
+.friendGroup .groupName:hover .groupCount {
+    opacity: 1 !important;
+}
+
+.friendGroup .groupName .groupCount.collapsed {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
 }
 
 /* the count without parentheses (data-lm-n from js/friends-ui.js) */

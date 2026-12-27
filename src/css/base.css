@@ -96,6 +96,37 @@ html{{contextMenu.ContextMenuPopup}} {{contextMenu.contextMenuItem}} {
     box-shadow: none !important;
 }
 
+{{NotificationsMenu.AllNotificationsButton}} {
+    background: var(--lm-panel-soft) !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: var(--lm-sheen) !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+{{NotificationsMenu.AllNotificationsButton}}:hover {
+    background: var(--lm-hover) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 55%, var(--lm-border-strong)) !important;
+    color: #fff !important;
+}
+
+{{NotificationsMenu.NotificationsMenu}} :is({{PinnedTemplateDesktop.PinnedTemplateDesktop}}, {{PinnedTemplateDesktop.StandardTemplateDesktop}}, {{PinnedTemplateDesktop.PinnedTemplateWeb}}) {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+{{NotificationsMenu.NotificationsMenu}} :is({{PinnedTemplateDesktop.PinnedTemplateDesktop}}, {{PinnedTemplateDesktop.StandardTemplateDesktop}}, {{PinnedTemplateDesktop.PinnedTemplateWeb}}):hover {
+    background: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
+}
+
+{{NotificationsMenu.NotificationsMenu}} :is({{PinnedTemplateDesktop.PinnedTemplateDesktop}}, {{PinnedTemplateDesktop.PinnedTemplateWeb}}) {
+    margin: 0 auto 4px !important;
+}
+
 /* ---- Desktop notifications (friend in game, online, download done...) ----
    Each toast is its own transparent window the size of the card, like the
    popup menus: the card is painted nearly opaque, without Steam's logo. */
@@ -1990,10 +2021,30 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
    dark gradient. Put the client's backdrop behind the entire login window and
    unify the Steam Guard screens as matching glass cards. */
 {{Login.Login}} {
+    box-sizing: border-box !important;
+    height: 100vh !important;
+    overflow: hidden;
     isolation: isolate;
     background: #07090f !important;
-    border: 1px solid var(--lm-border) !important;
+    border: 1px solid var(--lm-border-strong) !important;
     box-shadow: none !important;
+}
+
+{{Login.Login}} {{Login.TitleContainer}} {
+    box-sizing: border-box;
+    flex: 0 0 34px !important;
+    height: 34px !important;
+    padding: 2px 4px 0;
+}
+
+{{Login.Login}} {{Login.TitleContainer}} .windowControlButton {
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+{{Login.Login}} {{Login.TitleContainer}} .closeButton:hover {
+    background: rgba(235, 92, 108, 0.78) !important;
+    color: #fff !important;
 }
 
 {{Login.Login}}::before {
@@ -2017,6 +2068,484 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
     flex: 1 1 auto;
     padding: 8px 40px 28px !important;
     box-sizing: border-box;
+}
+
+/* Main sign-in screen: seamless canvas, compact header, split glass card, clean footer */
+{{Login.Login}} > :has({{LoginForm.EmbeddedRoot}}):has({{SideBySide.SideBySide}}) {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+{{Login.Login}} {{LoginForm.EmbeddedRoot}}:has({{SideBySide.SideBySide}}) {
+    box-sizing: border-box !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    padding: 0 32px 14px !important;
+    gap: 12px !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+
+{{Login.Login}} {{SideBySide.GuestContainer}} {
+    position: relative;
+    height: 36px;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 0 0;
+}
+
+{{Login.Login}} {{SideBySide.GuestContainer}} > button {
+    box-sizing: border-box;
+    width: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--lm-r-sm);
+    background: var(--lm-panel-soft) !important;
+    border: 1px solid var(--lm-border) !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+{{Login.Login}} {{SideBySide.GuestContainer}} > button:hover {
+    background: var(--lm-hover) !important;
+    border-color: var(--lm-border-strong) !important;
+}
+
+{{Login.Login}} {{SideBySide.GuestContainer}} > button svg {
+    width: 11px !important;
+    height: 15px !important;
+    color: var(--lm-text) !important;
+}
+
+{{Login.Login}} {{SideBySide.GuestContainer}} > button:hover svg {
+    color: #fff !important;
+}
+
+{{Login.Login}} {{SideBySide.GuestContainer}} {{LoginForm.HeaderLogo}},
+{{Login.Login}} {{UserChooser.HeaderLogo}} {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: 120px !important;
+    height: 36px !important;
+    margin: -18px 0 0 -18px !important;
+    display: block !important;
+    pointer-events: none;
+}
+
+{{Login.Login}} {{SideBySide.GuestContainer}} {{LoginForm.HeaderLogo}} path:nth-child(n+4),
+{{Login.Login}} {{UserChooser.HeaderLogo}} path:nth-child(n+4) {
+    display: none !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {
+    box-sizing: border-box;
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: var(--lm-panel-strong) !important;
+    backdrop-filter: blur(22px) saturate(1.35);
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: calc(var(--lm-r) * 1.3) !important;
+    box-shadow: var(--lm-sheen), 0 18px 44px rgba(0, 0, 0, 0.34) !important;
+    overflow: hidden;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.LoginForm}} {
+    flex: 1 1 0;
+    align-content: center;
+    gap: 12px !important;
+    padding: 18px 28px !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.FieldLabel}} {
+    margin-bottom: 4px;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lm-text-dim) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.FieldLabel}}{{LoginForm.Highlight}} {
+    color: color-mix(in srgb, var(--lm-a) 84%, #fff) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.TextInput}} {
+    box-sizing: border-box;
+    height: 40px !important;
+    padding: 0 12px !important;
+    background: rgba(255, 255, 255, 0.055) !important;
+    border: none !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.TextInput}}:hover {
+    background: rgba(255, 255, 255, 0.085) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.TextInput}}:focus {
+    outline: none !important;
+    background: color-mix(in srgb, var(--lm-a) 10%, rgba(255, 255, 255, 0.06)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 78%, transparent), 0 0 0 3px color-mix(in srgb, var(--lm-a) 22%, transparent) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.CheckboxField}} {
+    align-items: center;
+    padding: 2px 0;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.Checkbox}} {
+    box-sizing: border-box !important;
+    width: 18px !important;
+    height: 18px !important;
+    padding: 2px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.CheckboxField}}:hover {{SideBySide.Checkbox}} {
+    background: rgba(255, 255, 255, 0.14) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.Checkbox}}:has(svg) {
+    background: var(--lm-selected) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 75%, transparent) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.Checkbox}} svg path,
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.Checkbox}} svg polyline {
+    stroke: #fff !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.CheckboxFieldLabel}} {
+    padding: 0 0 0 8px !important;
+    color: var(--lm-text-dim) !important;
+    font-size: 13px !important;
+    cursor: pointer;
+    transition: color 0.14s ease;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.CheckboxField}}:hover {{LoginForm.CheckboxFieldLabel}} {
+    color: #fff !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.SignInButtonContainer}} {
+    margin-top: 2px;
+    align-items: stretch !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.SubmitButton}} {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: none !important;
+    height: 42px;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--lm-a) 72%, rgba(255, 255, 255, 0.12)), color-mix(in srgb, var(--lm-a) 48%, transparent)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 78%, transparent), var(--lm-sheen), 0 6px 18px color-mix(in srgb, var(--lm-a) 22%, transparent) !important;
+    color: #fff !important;
+    transition: filter 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.SubmitButton}}:not(:disabled):hover {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--lm-a) 84%, rgba(255, 255, 255, 0.16)), color-mix(in srgb, var(--lm-a) 58%, transparent)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 90%, transparent), var(--lm-sheen), 0 8px 22px color-mix(in srgb, var(--lm-a) 30%, transparent) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginForm.SubmitButton}}:not(:disabled):active {
+    transform: scale(0.99);
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.FormError}}:empty {
+    display: none;
+}
+
+/* QR code column separated by a hairline inside the split card */
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.QRSection}} {
+    box-sizing: border-box;
+    flex: 0 0 244px !important;
+    width: 244px;
+    margin: 0 !important;
+    padding: 16px 22px !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0 !important;
+    background: rgba(0, 0, 0, 0.12);
+    border-inline-start: 1px solid var(--lm-border);
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.QRSection}} > div {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.QRSection}} > div > div:has({{LoginQR.LoginQR}}) {
+    width: auto !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.QRSection}} {{LoginForm.FieldLabel}} {
+    text-align: center;
+    margin-bottom: 0;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{LoginQR.LoginQR}} {
+    box-sizing: border-box !important;
+    width: 164px !important;
+    height: 164px !important;
+    border: 10px solid #fff !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), 0 0 0 1px var(--lm-border-strong) !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.UseMobileAppForQR}} {
+    max-width: 196px;
+    margin-top: 0;
+    font-size: 12px !important;
+    line-height: 17px !important;
+    color: var(--lm-text-dim) !important;
+    text-align: center;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.UseMobileAppForQR}} {{SideBySide.TextLink}} {
+    padding: 0 !important;
+    color: color-mix(in srgb, var(--lm-a) 84%, #fff) !important;
+    text-decoration: none !important;
+}
+
+{{Login.Login}} {{SideBySide.SideBySide}}{{SideBySide.Embedded}} {{SideBySide.UseMobileAppForQR}} {{SideBySide.TextLink}}:hover {
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+}
+
+{{Login.Login}} {{SideBySide.EmbeddedRootFooter}} {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 10px 2px 0 !important;
+    border-top: 1px solid var(--lm-border);
+    align-items: center;
+    color: var(--lm-text-dim) !important;
+    font-size: 12px !important;
+}
+
+{{Login.Login}} {{SideBySide.EmbeddedRootFooter}} {{SideBySide.TextLink}} {
+    color: var(--lm-text-dim) !important;
+    text-decoration: none !important;
+    transition: color 0.14s ease;
+}
+
+{{Login.Login}} {{SideBySide.EmbeddedRootFooter}} {{SideBySide.TextLink}}:hover {
+    color: color-mix(in srgb, var(--lm-a) 84%, #fff) !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+}
+
+{{Login.Login}} {{SideBySide.EmbeddedRootFooter}} {{SideBySide.AccountCreation}} {{SideBySide.TextLink}} {
+    color: color-mix(in srgb, var(--lm-a) 82%, #fff) !important;
+}
+
+/* User chooser ("Who's playing?"): matching header and frosted-glass card */
+{{Login.Login}} {{UserChooser.UserChooser}} {
+    box-sizing: border-box;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    gap: 0 !important;
+    padding-inline: 32px !important;
+    background: transparent !important;
+}
+
+{{Login.Login}} {{UserChooser.Content}} {
+    box-sizing: border-box;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    gap: 12px;
+    padding: 0 0 20px !important;
+}
+
+{{Login.Login}} {{UserChooser.Content}} {{SideBySide.GuestContainer}} {
+    position: relative;
+    height: 36px;
+    padding: 2px 0 0;
+}
+
+{{Login.Login}} {{UserChooser.AvatarContainer}} {
+    box-sizing: border-box;
+    flex: 1 1 0 !important;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 28px 22px 22px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--lm-panel-strong) !important;
+    backdrop-filter: blur(22px) saturate(1.35);
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: calc(var(--lm-r) * 1.3) !important;
+    box-shadow: var(--lm-sheen), 0 18px 44px rgba(0, 0, 0, 0.34) !important;
+}
+
+{{Login.Login}} {{UserChooser.WhosPlaying}} {
+    padding: 0 0 22px !important;
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+    color: #fff !important;
+    text-align: center;
+}
+
+{{Login.Login}} {{CachedUsers.CachedUsers}} {
+    width: 100%;
+    gap: 0 !important;
+    overflow: visible !important;
+}
+
+{{Login.Login}} {{CachedUsers.UserList}} {
+    box-sizing: border-box;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    gap: 12px 10px !important;
+    width: 100%;
+    padding: 6px 0 4px !important;
+}
+
+{{Login.Login}} {{CachedUsers.User}} {
+    flex: 0 0 56px !important;
+    padding-top: 0 !important;
+}
+
+{{Login.Login}} {{CachedUsers.Existing}} {{CachedUsers.Icon}} {
+    box-sizing: border-box !important;
+    width: 56px !important;
+    height: 56px !important;
+    opacity: 1 !important;
+    border-radius: var(--lm-r) !important;
+    overflow: hidden !important;
+    background: var(--lm-panel-soft) !important;
+    border: 2px solid var(--lm-border-strong) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34) !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+{{Login.Login}} {{CachedUsers.Existing}} {{CachedUsers.Icon}} img {
+    display: block;
+    border-radius: calc(var(--lm-r) - 2px);
+}
+
+{{Login.Login}} {{CachedUsers.Existing}} {{CachedUsers.Icon}} {{CachedUsers.MoreMenuButton}} {
+    inset: auto 3px 3px auto !important;
+    width: 20px !important;
+    height: 13px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: rgba(10, 14, 22, 0.8) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+{{Login.Login}} {{CachedUsers.Existing}} {{CachedUsers.Icon}} {{CachedUsers.MoreMenuButton}}:hover {
+    background: rgba(22, 28, 42, 0.92) !important;
+}
+
+{{Login.Login}} {{CachedUsers.Existing}} {{CachedUsers.Icon}} {{CachedUsers.MoreMenuButton}} svg {
+    width: 12px !important;
+    height: 12px !important;
+}
+
+{{Login.Login}} {{CachedUsers.Existing}}:is(:hover, :focus-within, {{CachedUsers.Highlight}}) {{CachedUsers.Icon}} {
+    border-color: color-mix(in srgb, var(--lm-a) 85%, #fff) !important;
+    transform: translateY(-5px) !important;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42), 0 0 0 3px color-mix(in srgb, var(--lm-a) 26%, transparent) !important;
+}
+
+{{Login.Login}} {{CachedUsers.New}} {
+    flex: 0 0 56px !important;
+}
+
+{{Login.Login}} {{CachedUsers.New}} {{CachedUsers.Icon}} {
+    box-sizing: border-box !important;
+    width: 56px !important;
+    height: 56px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--lm-r) !important;
+    background: var(--lm-panel-soft) !important;
+    border: 1px dashed var(--lm-border-strong) !important;
+    color: var(--lm-text-dim) !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+{{Login.Login}} {{CachedUsers.New}} {{CachedUsers.Icon}} svg {
+    width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+}
+
+{{Login.Login}} {{CachedUsers.New}}:is(:hover, :focus-within, {{CachedUsers.Highlight}}) {{CachedUsers.Icon}} {
+    background: var(--lm-hover) !important;
+    border: 1px solid color-mix(in srgb, var(--lm-a) 80%, transparent) !important;
+    color: #fff !important;
+    transform: translateY(-5px) !important;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.36), 0 0 0 3px color-mix(in srgb, var(--lm-a) 22%, transparent) !important;
+}
+
+{{Login.Login}} {{CachedUsers.Name}}{{CachedUsers.Persona}} {
+    margin-top: 8px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #fff !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+{{Login.Login}} {{CachedUsers.Name}}{{CachedUsers.Account}} {
+    font-size: 11px !important;
+    color: var(--lm-text-dim) !important;
+}
+
+{{Login.Login}} {{CachedUsers.CachedUsers}} > :not({{CachedUsers.UserList}}) {
+    box-sizing: border-box;
+    min-width: 360px;
+    margin-top: 12px !important;
+    padding: 16px 24px 0 !important;
+    border-top: 1px solid var(--lm-border);
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 16px !important;
+    color: var(--lm-text-dim) !important;
+    font-size: 13px !important;
 }
 
 {{Login.StandardLayout}}{{StandardLayout.Embedded}} {{Login.Label}} {
@@ -2350,7 +2879,7 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
 }
 
 {{EmbeddedRootFooter.EmbeddedRoot}} {
-    background: var(--lm-panel) !important;
+    background: transparent !important;
     background-image: none !important;
 }
 

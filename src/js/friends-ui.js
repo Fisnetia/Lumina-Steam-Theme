@@ -80,6 +80,27 @@
         }
     };
 
+    const setBadgeNum = (badge) => {
+        const m = (badge.textContent || "").match(/\d+/);
+        if (m && badge.getAttribute("data-lm-n") !== m[0]) badge.setAttribute("data-lm-n", m[0]);
+    };
+
+    const syncBadgesFromMutations = (mutations) => {
+        for (const mut of mutations) {
+            if (mut.type === "characterData") {
+                const p = mut.target.parentElement;
+                const badge = p && p.closest(".friendGroup .groupCount");
+                if (badge) setBadgeNum(badge);
+                continue;
+            }
+            for (const node of mut.addedNodes) {
+                if (node.nodeType !== 1) continue;
+                if (node.matches(".friendGroup .groupCount")) setBadgeNum(node);
+                else node.querySelectorAll(".friendGroup .groupCount").forEach(setBadgeNum);
+            }
+        }
+    };
+
     const syncCounts = (list) => {
         const searchBtn = list.querySelector(".searchIconButton");
         if (searchBtn && searchBtn.getAttribute("data-lm-placeholder") !== COPY.search) {
@@ -90,10 +111,7 @@
         else delete list.dataset.lmSearching;
 
         // the bare number, for badges drawn without parentheses
-        list.querySelectorAll(".friendGroup .groupCount").forEach((badge) => {
-            const m = (badge.textContent || "").match(/\d+/);
-            if (m && badge.getAttribute("data-lm-n") !== m[0]) badge.setAttribute("data-lm-n", m[0]);
-        });
+        list.querySelectorAll(".friendGroup .groupCount").forEach(setBadgeNum);
 
         for (const [key, el] of countEls) {
             const n = matchingGroups(list, key).reduce((s, g) => s + groupCount(g), 0);
@@ -209,8 +227,12 @@
         if (observedList !== box) {
             if (listObserver) listObserver.disconnect();
             observedList = box;
-            listObserver = new MutationObserver(() => scheduleSync(list, 180));
-            listObserver.observe(box, { childList: true, subtree: true });
+            // update data-lm-n before the browser paints so "(n)" never flashes
+            listObserver = new MutationObserver((mutations) => {
+                syncBadgesFromMutations(mutations);
+                scheduleSync(list, 180);
+            });
+            listObserver.observe(box, { childList: true, subtree: true, characterData: true });
         }
         syncCounts(list);
         if (wasHidden || !indicatorEl.style.width) requestAnimationFrame(() => updateIndicator(true));
