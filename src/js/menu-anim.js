@@ -39,12 +39,28 @@
         if (document.visibilityState === "visible") requestAnimationFrame(restartStuck);
     });
 
-    const closeDuration = (el) => {
-        const raw = getComputedStyle(el).getPropertyValue("--lm-menu-close").trim();
+    // Cache --lm-menu-close so close paths avoid forced style recalc inside MutationObserver.
+    let closeMs = 0, closeRead = false;
+    const readCloseMs = () => {
+        const raw = getComputedStyle(document.documentElement).getPropertyValue("--lm-menu-close").trim();
         const n = parseFloat(raw);
-        if (!n || n < 0) return 0;
-        return raw.endsWith("ms") ? n : n * 1000;
+        closeMs = !n || n < 0 ? 0 : raw.endsWith("ms") ? n : n * 1000;
+        closeRead = true;
     };
+    const closeDuration = () => {
+        if (!closeRead) readCloseMs();
+        return closeMs;
+    };
+    readCloseMs();
+    setInterval(() => { if (!document.hidden) readCloseMs(); }, 1000);
+    document.addEventListener("load", (e) => { if (e.target.tagName === "LINK") readCloseMs(); }, true);
+    if (document.head) {
+        let closeRaf = 0;
+        new MutationObserver(() => {
+            if (!closeRaf) closeRaf = requestAnimationFrame(() => { closeRaf = 0; readCloseMs(); });
+        }).observe(document.head, { childList: true });
+    }
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", readCloseMs);
 
     /* ---- delay the hide for the close animation (popup windows) ---- */
 
@@ -58,7 +74,7 @@
 
         W.HideWindow = function (...args) {
             const menu = findMenu();
-            const ms = menu && document.visibilityState === "visible" ? closeDuration(menu) : 0;
+            const ms = menu && document.visibilityState === "visible" ? closeDuration() : 0;
             clearTimeout(timer);
             timer = 0;
             if (!ms) return realHide.apply(this, args);
@@ -141,10 +157,16 @@
         }
     };
 
+    const isSubmenu = (menu) => !isPopup() &&
+        [...document.querySelectorAll(`${MENU}:not([data-lm-ghost])`)].some(m => m !== menu && m.classList.contains("ready"));
+
     /* runs before paint, so the values are set when the animation starts */
     const numberItems = (menu) => {
         clampInWindowPicker(menu);
         setDirection(menu);
+        const sub = isSubmenu(menu);
+        menu.classList.toggle("lm-submenu", sub);
+        if (sub) return;
         const items = menu.querySelectorAll(ITEM);
         items.forEach((it, i) => {
             it.style.setProperty("--lm-i", String(i));
@@ -228,19 +250,21 @@
 
     /* ---- close animation for in-window menus ---- */
 
-    /* Steam removes these menus from the DOM. A copy without .ready is put back
-       in place to play .lm-closing, then removed. */
+    /* Steam removes these menus from the DOM. A copy without .ready is appended
+       to play .lm-closing, then removed. Submenu switches skip the closing ghost
+       while the parent menu stays open. */
     if (!isPopup()) {
-        const ghost = (menu, parent, next) => {
+        const ghost = (menu, parent) => {
             if (document.hidden || !parent.isConnected || menu.dataset.lmGhost) return;
-            const ms = closeDuration(parent);
+            if (document.querySelector(`${MENU}:not([data-lm-ghost])`)) return;
+            const ms = closeDuration();
             if (!ms) return;
             const copy = menu.cloneNode(true);
             copy.dataset.lmGhost = "1";
             copy.classList.remove("ready");
             copy.classList.add("lm-closing");
             copy.setAttribute("aria-hidden", "true");
-            parent.insertBefore(copy, next && next.parentNode === parent ? next : null);
+            parent.appendChild(copy);
             const done = () => copy.remove();
             copy.addEventListener("animationend", (e) => { if (e.target === copy) done(); });
             setTimeout(done, ms + 100);   // in case the animation never runs
@@ -250,7 +274,7 @@
             for (const rec of records) {
                 for (const n of rec.removedNodes) {
                     if (n.nodeType === 1 && n.classList.contains("ready") && n.matches(MENU)) {
-                        ghost(n, rec.target, rec.nextSibling);
+                        ghost(n, rec.target);
                     }
                 }
             }

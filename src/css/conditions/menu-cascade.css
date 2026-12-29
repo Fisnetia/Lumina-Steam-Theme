@@ -8,7 +8,7 @@
     --lm-item-start: 60ms;     /* first item starts this long after the box */
     --lm-item-step: 23ms;      /* gap between items when there are few */
     --lm-item-spread: 240ms;   /* longest the cascade may take, first to last item */
-    --lm-menu-close: 180ms;    /* roll-up on close (read by js/menu-anim.js) */
+    --lm-menu-close: 200ms;    /* roll-up on close (read by js/menu-anim.js) */
 }
 
 /* close: js/menu-anim.js adds .lm-closing before hiding the menu */
@@ -74,6 +74,62 @@
 
 {{contextMenu.contextMenu}}.lm-up.lm-closing {
     animation-name: lm-menu-rolldown !important;
+}
+
+/* In-window menus (main window, friends/chat) are not constrained by
+   PositionPopupWindow clipping, so they animate on the compositor with
+   opacity + transform instead of main-thread clip-path + backdrop-filter.
+   Submenus (.lm-submenu from js/menu-anim.js) skip per-item stagger. */
+@keyframes lm-inpage-open {
+    from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.96); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes lm-inpage-open-up {
+    from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.96); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes lm-submenu-open {
+    from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.97); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes lm-inpage-close {
+    from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    to   { opacity: 0; transform: translate3d(0, -5px, 0) scale(0.97); }
+}
+
+@keyframes lm-inpage-close-up {
+    from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    to   { opacity: 0; transform: translate3d(0, 5px, 0) scale(0.97); }
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.friendsui-container) {{contextMenu.contextMenu}}.ready {
+    animation: lm-inpage-open 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    transform-origin: top center;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.friendsui-container) {{contextMenu.contextMenu}}.ready.lm-up {
+    animation-name: lm-inpage-open-up;
+    transform-origin: bottom center;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.friendsui-container) {{contextMenu.contextMenu}}.ready.lm-submenu {
+    animation: lm-submenu-open 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    transform-origin: top center;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.friendsui-container) {{contextMenu.contextMenu}}.ready.lm-submenu {{contextMenu.contextMenuItem}} {
+    animation: none;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.friendsui-container) {{contextMenu.contextMenu}}.lm-closing {
+    animation: lm-inpage-close var(--lm-menu-close) cubic-bezier(0.4, 0, 0.6, 1) forwards !important;
+}
+
+:is(html.MillenniumWindow_MainSteamWindow, html.friendsui-container) {{contextMenu.contextMenu}}.lm-up.lm-closing {
+    animation-name: lm-inpage-close-up !important;
 }
 
 /* Morphing nav menu (js/morph-nav.js): same unroll and cascade on first open. */

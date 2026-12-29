@@ -219,6 +219,7 @@ html.friendsui-container {{contextMenu.contextMenu}} {
     border: 1px solid var(--lm-border-strong) !important;
     border-radius: var(--lm-r) !important;
     box-shadow: var(--lm-shadow), var(--lm-sheen) !important;
+    contain: layout style;
 }
 
 {{contextMenu.contextMenuContents}} {
@@ -239,6 +240,83 @@ html.friendsui-container {{contextMenu.contextMenu}} {
 {{contextMenu.contextMenuItem}}:hover,
 {{contextMenu.contextMenuItem}}{{contextMenu.active}} {
     background: var(--lm-selected) !important;
+    color: #fff !important;
+}
+
+/* Primary action item in game context menus (Play / Install / Update / Stop):
+   tinted glass matching the library Play button instead of Steam's opaque fill. */
+.DesktopUI {{contextMenu.contextMenuItem}}{{LeftListSizableContainer.ContextMenuAction}} {
+    margin-bottom: 3px;
+    background: linear-gradient(
+        180deg,
+        rgba(118, 200, 255, 0.22) 0%,
+        rgba(90, 172, 244, 0.28) 100%
+    ) !important;
+    box-shadow:
+        inset 0 0 0 1px rgba(164, 220, 255, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: #f0f9ff !important;
+    font-weight: 600;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease !important;
+}
+
+.DesktopUI {{contextMenu.contextMenuItem}}{{LeftListSizableContainer.ContextMenuAction}}:is(:hover, :focus, {{contextMenu.active}}) {
+    background: linear-gradient(
+        180deg,
+        rgba(118, 200, 255, 0.34) 0%,
+        rgba(90, 172, 244, 0.42) 100%
+    ) !important;
+    box-shadow:
+        inset 0 0 0 1px rgba(186, 230, 255, 0.44),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+    color: #fff !important;
+}
+
+.DesktopUI {{contextMenu.contextMenuItem}}{{LeftListSizableContainer.ContextMenuAction}}:is(.Play, .Launch, .Stream, .Connect, .PlayMusic) {
+    background: linear-gradient(
+        180deg,
+        rgba(116, 232, 168, 0.22) 0%,
+        rgba(84, 206, 144, 0.28) 100%
+    ) !important;
+    box-shadow:
+        inset 0 0 0 1px rgba(154, 240, 194, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: #ecfdf5 !important;
+}
+
+.DesktopUI {{contextMenu.contextMenuItem}}{{LeftListSizableContainer.ContextMenuAction}}:is(.Play, .Launch, .Stream, .Connect, .PlayMusic):is(:hover, :focus, {{contextMenu.active}}) {
+    background: linear-gradient(
+        180deg,
+        rgba(116, 232, 168, 0.34) 0%,
+        rgba(84, 206, 144, 0.42) 100%
+    ) !important;
+    box-shadow:
+        inset 0 0 0 1px rgba(176, 248, 210, 0.44),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+    color: #fff !important;
+}
+
+.DesktopUI {{contextMenu.contextMenuItem}}{{LeftListSizableContainer.ContextMenuAction}}:is(.Stop, .Cancel) {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 136, 152, 0.22) 0%,
+        rgba(234, 98, 120, 0.28) 100%
+    ) !important;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 182, 194, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: #fff1f2 !important;
+}
+
+.DesktopUI {{contextMenu.contextMenuItem}}{{LeftListSizableContainer.ContextMenuAction}}:is(.Stop, .Cancel):is(:hover, :focus, {{contextMenu.active}}) {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 136, 152, 0.36) 0%,
+        rgba(234, 98, 120, 0.44) 100%
+    ) !important;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 198, 208, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
     color: #fff !important;
 }
 
@@ -739,22 +817,23 @@ html{{OverlayPopup.SettingsModalRoot}} body {
 
 /* other dialog windows (system info, product code, About, add a non-Steam
    game...) take the same backdrop; they aren't made transparent for desktop
-   acrylic, so their base stays dark. Game-overlay popups (OverlayTimeline and
-   pinnable overlay windows) manage their own background and transparency. */
-html.ModalDialogPopup:not(.MillenniumWindow_Settings):not({{OverlayPopup.SettingsModalRoot}}):not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})),
-html.ModalDialogPopup:not(.MillenniumWindow_Settings):not({{OverlayPopup.SettingsModalRoot}}):not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) body {
+   acrylic, so their base stays dark. Game-overlay popups (marked with
+   .lm-in-overlay / .lm-overlay-transparent by js/backdrop-gl.js) manage their
+   own background and transparency. */
+html.ModalDialogPopup:not(.MillenniumWindow_Settings):not({{OverlayPopup.SettingsModalRoot}}):not(.lm-in-overlay):not(.lm-overlay-transparent),
+html.ModalDialogPopup:not(.MillenniumWindow_Settings):not({{OverlayPopup.SettingsModalRoot}}):not(.lm-in-overlay):not(.lm-overlay-transparent) body {
     background: #07090f !important;
 }
 
 html.MillenniumWindow_Settings body,
 html{{OverlayPopup.SettingsModalRoot}} body,
-html.ModalDialogPopup:not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) body {
+html.ModalDialogPopup:not(.lm-in-overlay):not(.lm-overlay-transparent) body {
     isolation: isolate;
 }
 
 html.MillenniumWindow_Settings body::before,
 html{{OverlayPopup.SettingsModalRoot}} body::before,
-html.ModalDialogPopup:not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) body::before {
+html.ModalDialogPopup:not(.lm-in-overlay):not(.lm-overlay-transparent) body::before {
     content: "";
     position: fixed;
     inset: calc(var(--lm-blur-px) * -2);
@@ -764,7 +843,7 @@ html.ModalDialogPopup:not(.lm-overlay-transparent):not(:has(.OverlayTimeline, {{
     filter: blur(var(--lm-blur-px)) saturate(1.15);
 }
 
-html.ModalDialogPopup:not({{OverlayPopup.SettingsModalRoot}}):is(.lm-overlay-transparent, :has(.OverlayTimeline, {{OverlayPopup.OverlayPopup}})) > body > .lm-aurora-layer {
+html.ModalDialogPopup:not({{OverlayPopup.SettingsModalRoot}}):is(.lm-in-overlay, .lm-overlay-transparent) > body > .lm-aurora-layer {
     display: none !important;
 }
 
@@ -1524,9 +1603,9 @@ html.MillenniumWindow_GameProperties {{AppProperties.WorkshopItemAuthorSnapshot}
 
 /* ---- Dialogs ----
    Steam's dialog layout: a glass panel over the window's backdrop in dialog
-   windows, and over the library, blurring it, for modals in the main window
-   (account switcher). Buttons, inputs and lists inside follow the theme. */
-html.ModalDialogPopup:not(.MillenniumWindow_Settings):not(.MillenniumWindow_GameProperties):not({{OverlayPopup.SettingsModalRoot}}) .DialogContent._DialogLayout,
+   windows, and blurred floating glass for in-window modals (account switcher,
+   confirmation dialogs in Settings / Game Properties / Overlay). */
+html.ModalDialogPopup:not(.MillenniumWindow_Settings):not(.MillenniumWindow_GameProperties):not({{OverlayPopup.SettingsModalRoot}}) .DialogContent._DialogLayout:not(.FullModalOverlay *),
 html.ModalDialogPopup {{NewUpdates.WhatsNewSettingsContainer}} {
     background: var(--lm-panel) !important;
     background-image: none !important;
@@ -1541,12 +1620,22 @@ html.ModalDialogPopup {{NewUpdates.WhatsNewSettingsContainer}} {
     border-radius: var(--lm-r);
 }
 
-html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout {
+html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout,
+.FullModalOverlay .DialogContent._DialogLayout {
     background: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 24%), 100%), transparent) !important;
     background-image: none !important;
     backdrop-filter: blur(22px) saturate(1.4);
     border-radius: var(--lm-r);
     box-shadow: var(--lm-shadow), inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
+}
+
+.FullModalOverlay .ModalPosition_Dismiss .closeButton {
+    border-radius: var(--lm-r-sm);
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.FullModalOverlay .ModalPosition_Dismiss .closeButton:hover {
+    background: var(--lm-hover) !important;
 }
 
 .DialogContent .DialogButton,

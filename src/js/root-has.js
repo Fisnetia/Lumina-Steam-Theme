@@ -1,13 +1,14 @@
 /*
- * Steam's stylesheet sets its color scales on :root through rules like
- * :root:has(<root container> > div[data-accent-color="blue"]). The condition
- * depends on the root container's children, so each popup, tooltip or modal
- * added there re-evaluates it and restyles the whole page.
- *
- * Here those selectors lose their :root:has() part (the [data-...] part for
- * the elements themselves stays), and the declarations whose condition holds
- * now go into one :root rule of the same specificity. It is rebuilt when the
- * container's children change their data-* attributes or new stylesheets load.
+ * Mitigates main-window Steam stylesheet rules that trigger full-page style
+ * recalculations whenever a popup, menu, tooltip or modal is inserted into
+ * the root container:
+ * - :root:has(<root container> > div[data-accent-color=...]) rules are stripped
+ *   of their :root:has() part and moved to a dedicated :root rule updated only
+ *   when the root container's children change data-* attributes.
+ * - Desktop-unused rules (QuickAccessNotifications bare-div adjacent sibling
+ *   dividers and ContextMenuPopupBody:has(.ready)) are neutralized so menu
+ *   insertions and .ready toggles do not invalidate the whole UI or walk :has()
+ *   up to <html>.
  * Main window only: the other windows share its renderer, and each rewrite
  * rebuilds the stylesheet's rule set.
  */
@@ -17,6 +18,8 @@
     if (!document.documentElement.classList.contains("MillenniumWindow_MainSteamWindow")) return;
 
     const PREFIX = ":root:has(";
+    const SIBLING_DIV_RULE = />\s*div:not\(:(?:focus|hover)\)\s*\+\s*div:not\(:(?:focus|hover)\)::before/;
+    const POPUP_READY_HAS = /ContextMenuPopupBody:has\(\.ready\)/;
     const rules = [];   // { test: selector inside :has(), css: declarations }
     const seen = new WeakSet();
 
@@ -34,6 +37,30 @@
         return out;
     };
 
+    const walk = (list) => {
+        let found = false;
+        for (const rule of list) {
+            if (rule.cssRules) {
+                if (walk(rule.cssRules)) found = true;
+            }
+            const sel = rule.selectorText;
+            if (!sel) continue;
+            if (SIBLING_DIV_RULE.test(sel) || POPUP_READY_HAS.test(sel)) {
+                rule.selectorText = ".lm-unused";
+                continue;
+            }
+            if (!sel.startsWith(PREFIX)) continue;
+            const parts = split(sel);
+            const has = parts.filter(p => p.startsWith(PREFIX) && p.endsWith(")"));
+            const rest = parts.filter(p => !has.includes(p));
+            if (!has.length || !rest.length) continue;   // keep rules that only exist for :root
+            for (const p of has) rules.push({ test: p.slice(PREFIX.length, -1), css: rule.style.cssText });
+            rule.selectorText = rest.join(", ");
+            found = true;
+        }
+        return found;
+    };
+
     const scan = () => {
         let found = false;
         for (const sheet of document.styleSheets) {
@@ -41,17 +68,7 @@
             let list;
             try { list = sheet.cssRules; } catch { continue; }   // cross-origin
             seen.add(sheet);
-            for (const rule of list) {
-                const sel = rule.selectorText;
-                if (!sel || !sel.startsWith(PREFIX)) continue;
-                const parts = split(sel);
-                const has = parts.filter(p => p.startsWith(PREFIX) && p.endsWith(")"));
-                const rest = parts.filter(p => !has.includes(p));
-                if (!has.length || !rest.length) continue;   // keep rules that only exist for :root
-                for (const p of has) rules.push({ test: p.slice(PREFIX.length, -1), css: rule.style.cssText });
-                rule.selectorText = rest.join(", ");
-                found = true;
-            }
+            if (walk(list)) found = true;
         }
         return found;
     };

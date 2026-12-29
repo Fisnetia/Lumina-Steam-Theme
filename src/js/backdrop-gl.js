@@ -32,7 +32,10 @@
     const isOverlayWindow = /_uid[1-9]\d*$/.test(window.name);
     if (isOverlayWindow) html.classList.add("lm-in-overlay");
     const isOverlaySettings = html.matches("{{OverlayPopup.SettingsModalRoot}}");
-    if (isOverlayWindow && !html.classList.contains("friendsui-container") && !isOverlaySettings) return;
+    if (isOverlayWindow && !html.classList.contains("friendsui-container") && !isOverlaySettings) {
+        html.classList.add("lm-overlay-transparent");
+        return;
+    }
     const isMain = html.classList.contains("MillenniumWindow_MainSteamWindow");
     if (html.matches("{{contextMenu.ContextMenuPopup}}, .HoverPopup")) return;
     const inBody = html.classList.contains("friendsui-container") || html.classList.contains("ModalDialogPopup");
@@ -47,8 +50,17 @@
     const INGAME_SEL = "{{TitleBarControls.AccountMenu}}.ingame, {{TitleBarControls.AccountMenu}} .avatarHolder.ingame";
     const shouldPause = () => document.hidden || (isMain && !document.hasFocus() && !!document.querySelector(INGAME_SEL));
     // the login window is told apart by its content, which renders late
-    const host = () => isMain ? document.querySelector(FRAME)
-        : document.querySelector(LOGIN) || (inBody && (isOverlaySettings || !document.querySelector(OVERLAY_POPUP)) ? document.body : null);
+    const host = () => {
+        if (isMain) return document.querySelector(FRAME);
+        const login = document.querySelector(LOGIN);
+        if (login) return login;
+        if (!inBody) return null;
+        if (!isOverlaySettings && document.querySelector(OVERLAY_POPUP)) {
+            html.classList.add("lm-overlay-transparent");
+            return null;
+        }
+        return document.body;
+    };
     const SCALE = 0.25, FPS = 30, REACH = 0.92;
 
     const VERT = "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }";
