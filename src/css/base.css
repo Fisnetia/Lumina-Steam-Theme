@@ -766,7 +766,9 @@ html.MillenniumWindow_MainSteamWindow {{HoverPosition.HoverPosition}}:has(
     {{RoutingToolTip.RoutingToolTip}},
     {{RoutingToolTip.PingOrQualityToolTip}},
     {{RoutingToolTip.CloseReasonToolTip}},
-    {{AppPortraitHover.AppPortraitHover}}
+    {{AppPortraitHover.AppPortraitHover}},
+    {{AppDetailsHover.AppDetailsHover}},
+    {{StoreHover.StoreHover}}
 ) {
     transition: none !important;
 }
@@ -802,20 +804,36 @@ html.MillenniumWindow_MainSteamWindow {{RoutingToolTip.CloseReasonToolTip}} {
 {{AppPortraitHover.AppPortraitHover}},
 {{AppDetailsHover.AppDetailsHover}},
 {{StoreHover.StoreHover}} {
+    position: relative !important;
+    isolation: isolate;
     border-radius: var(--lm-r) !important;
     overflow: hidden !important;
     border: 1px solid var(--lm-border-strong) !important;
     box-shadow: var(--lm-shadow), var(--lm-sheen) !important;
 }
 
-{{AppPortraitHover.AppPortraitHover}} {
+{{AppPortraitHover.AppPortraitHover}},
+{{AppDetailsHover.AppDetailsHover}} {
     background-color: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 32%), 96%), transparent) !important;
     backdrop-filter: blur(20px) saturate(1.35);
     animation: lm-overlay-in 0.16s ease-out both;
 }
 
-{{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.CapsuleBackgroundContainer}} {
-    border-radius: inherit;
+{{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.CapsuleBackgroundContainer}},
+{{AppDetailsHover.AppDetailsHover}} > div:first-child {
+    border-radius: inherit !important;
+    overflow: hidden !important;
+}
+
+{{AppDetailsHover.AppDetailsHover}} > div:first-child {
+    background: transparent !important;
+}
+
+{{DLCSection.Hover}} {{DLCSection.Purchased}},
+{{RightAchievementSection.Hover}} {{RightAchievementSection.Unlocked}} {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-top: 1px solid var(--lm-border);
+    color: var(--lm-text-dim) !important;
 }
 
 {{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.FriendsContainer}} {
