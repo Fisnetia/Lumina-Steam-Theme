@@ -7,7 +7,7 @@
     --lm-a: var(--lm-accent, #7cc4ff);
     --lm-t: var(--lm-tint, #121722);
     --lm-r: var(--lm-radius, 10px);
-    --lm-r-sm: calc(var(--lm-r) * 0.6);   /* menu items, list rows */
+    --lm-r-sm: round(calc(var(--lm-r) * 0.6), 1px);   /* menu items, list rows */
 
     /* strong panels (title bar, headers) sit 17% above the opacity slider */
     --lm-panel: color-mix(in srgb, var(--lm-t) var(--lm-alpha, 38%), transparent);
@@ -1462,7 +1462,24 @@ html.MillenniumWindow_Settings {{FamilyMemberRow.RoleAndIcon}} {{FamilyMemberRow
 }
 
 /* Settings, Game Properties, and modal dropdowns; Game Properties checkboxes and tab tables */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown,
+/* Use a real border on dropdowns so Chromium/Skia inset box-shadow does not bleed corner tangent pixels */
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown {
+    background: var(--lm-panel-soft) !important;
+    background-image: none !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: none !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.12s ease, border-color 0.12s ease !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown:not(.Disabled):hover {
+    background: var(--lm-hover) !important;
+    border-color: var(--lm-border-strong) !important;
+    box-shadow: none !important;
+}
+
 html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}} {
     background: var(--lm-panel-soft) !important;
     background-image: none !important;
@@ -1473,7 +1490,6 @@ html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}} {
     transition: background-color 0.12s ease, box-shadow 0.12s ease !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown:not(.Disabled):hover,
 html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}}:hover {
     background: var(--lm-hover) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
