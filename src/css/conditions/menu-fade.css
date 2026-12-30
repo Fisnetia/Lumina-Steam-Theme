@@ -110,7 +110,9 @@ html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody >
 
 /* In-window modal dialogs (Install, Uninstall, Account Switcher, confirmations) */
 .FullModalOverlay .ModalOverlayBackground,
-.FullModalOverlay .ModalPosition_Content {
+.FullModalOverlay .ModalPosition_Content > .DialogContent._DialogLayout,
+.FullModalOverlay .ModalPosition_Dismiss,
+.FullModalOverlay .ModalPosition_Content:not(:has(> .DialogContent._DialogLayout)) {
     animation: lm-page-in 180ms ease-out backwards;
 }
 
@@ -138,7 +140,9 @@ html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody >
     html.MillenniumWindow_GameProperties .DialogContent_InnerWidth > .DialogBody > *,
     html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody > *,
     .FullModalOverlay .ModalOverlayBackground,
-    .FullModalOverlay .ModalPosition_Content,
+    .FullModalOverlay .ModalPosition_Content > .DialogContent._DialogLayout,
+    .FullModalOverlay .ModalPosition_Dismiss,
+    .FullModalOverlay .ModalPosition_Content:not(:has(> .DialogContent._DialogLayout)),
     .lm-morph.open,
     .lm-morph.open .lm-first .lm-morph-item,
     {{contextMenu.contextMenu}}.ready,

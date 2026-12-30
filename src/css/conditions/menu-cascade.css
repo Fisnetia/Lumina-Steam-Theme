@@ -246,7 +246,9 @@ html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody >
     animation: lm-page-in 180ms ease-out backwards;
 }
 
-.FullModalOverlay .ModalPosition_Content {
+.FullModalOverlay .ModalPosition_Content > .DialogContent._DialogLayout,
+.FullModalOverlay .ModalPosition_Dismiss,
+.FullModalOverlay .ModalPosition_Content:not(:has(> .DialogContent._DialogLayout)) {
     animation: lm-modal-in 220ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
 }
 
@@ -287,7 +289,9 @@ html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody >
     html.MillenniumWindow_GameProperties .DialogContent_InnerWidth > .DialogBody > *,
     html{{OverlayPopup.SettingsModalRoot}} .DialogContent_InnerWidth > .DialogBody > *,
     .FullModalOverlay .ModalOverlayBackground,
-    .FullModalOverlay .ModalPosition_Content,
+    .FullModalOverlay .ModalPosition_Content > .DialogContent._DialogLayout,
+    .FullModalOverlay .ModalPosition_Dismiss,
+    .FullModalOverlay .ModalPosition_Content:not(:has(> .DialogContent._DialogLayout)),
     .lm-morph.open,
     .lm-morph.open .lm-first .lm-morph-item,
     {{contextMenu.contextMenu}}.ready,
