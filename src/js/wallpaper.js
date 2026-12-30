@@ -347,7 +347,7 @@
         try {
             inst = await W.mount(el, {
                 source: makeSource(W), fit: "cover", fps: readFps(), renderDpr: sceneDpr(),
-                volume: 0, autoplay: !shouldPause(),
+                volume: 0, autoplay: !shouldPause(), scriptTrust: "isolated",
             });
         } catch (err) {
             if (err && err.instance) {

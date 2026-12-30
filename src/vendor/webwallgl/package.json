@@ -1,7 +1,7 @@
 {
   "name": "webwallgl",
   "description": "Wallpaper Engine scene wallpaper renderer for the browser (npm / CDN)",
-  "version": "3.1.0",
+  "version": "3.6.0",
   "license": "MIT",
   "author": "oneincase <462534624@qq.com>",
   "repository": {
@@ -25,6 +25,7 @@
   ],
   "files": [
     "webwallgl.mjs",
+    "chunks",
     "webwallgl.global.min.js",
     "webwallgl.d.ts",
     "types.d.ts",

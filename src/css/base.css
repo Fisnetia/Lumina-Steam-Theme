@@ -765,7 +765,8 @@ html.MillenniumWindow_MainSteamWindow {{HoverPosition.HoverPosition}}:has(
     {{DateToolTip}},
     {{RoutingToolTip.RoutingToolTip}},
     {{RoutingToolTip.PingOrQualityToolTip}},
-    {{RoutingToolTip.CloseReasonToolTip}}
+    {{RoutingToolTip.CloseReasonToolTip}},
+    {{AppPortraitHover.AppPortraitHover}}
 ) {
     transition: none !important;
 }
@@ -795,6 +796,48 @@ html.MillenniumWindow_MainSteamWindow {{RoutingToolTip.CloseReasonToolTip}} {
 
 {{TextToolTip.ToolTipCustom}} {{TextToolTip.ToolTipInsetContent}} {
     color: var(--lm-text-dim) !important;
+}
+
+/* Library game hover cards */
+{{AppPortraitHover.AppPortraitHover}},
+{{AppDetailsHover.AppDetailsHover}},
+{{StoreHover.StoreHover}} {
+    border-radius: var(--lm-r) !important;
+    overflow: hidden !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    box-shadow: var(--lm-shadow), var(--lm-sheen) !important;
+}
+
+{{AppPortraitHover.AppPortraitHover}} {
+    background-color: color-mix(in srgb, var(--lm-t) min(calc(var(--lm-alpha, 38%) + 32%), 96%), transparent) !important;
+    backdrop-filter: blur(20px) saturate(1.35);
+    animation: lm-overlay-in 0.16s ease-out both;
+}
+
+{{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.CapsuleBackgroundContainer}} {
+    border-radius: inherit;
+}
+
+{{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.FriendsContainer}} {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-top: 1px solid var(--lm-border);
+}
+
+{{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.DownloadStatus}} {
+    background: rgba(0, 0, 0, 0.28) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+{{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.DownloadPauseButton}} {
+    background: var(--lm-panel-soft) !important;
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+{{AppPortraitHover.AppPortraitHover}} {{AppPortraitHover.DownloadPauseButton}}:hover {
+    background: var(--lm-hover) !important;
+    color: #fff !important;
 }
 
 /* ---- Steam Settings window ----
@@ -836,11 +879,11 @@ html{{OverlayPopup.SettingsModalRoot}} body::before,
 html.ModalDialogPopup:not(.lm-in-overlay):not(.lm-overlay-transparent) body::before {
     content: "";
     position: fixed;
-    inset: calc(var(--lm-blur-px) * -2);
+    inset: calc(max(var(--lm-blur-px), 10px) * -2);
     z-index: -1;
     pointer-events: none;
     background: var(--lm-backdrop, linear-gradient(160deg, #0e1424, #06080e));
-    filter: blur(var(--lm-blur-px)) saturate(1.15);
+    filter: blur(max(var(--lm-blur-px), 10px)) saturate(1.15) brightness(0.82);
 }
 
 html.ModalDialogPopup:not({{OverlayPopup.SettingsModalRoot}}):is(.lm-in-overlay, .lm-overlay-transparent) > body > .lm-aurora-layer {
@@ -848,17 +891,39 @@ html.ModalDialogPopup:not({{OverlayPopup.SettingsModalRoot}}):is(.lm-in-overlay,
 }
 
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog {
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
 }
 
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListColumn {
-    background: var(--lm-panel-strong) !important;
+    background: color-mix(in srgb, var(--lm-t) min(max(calc(var(--lm-alpha, 38%) + 24%), 54%), 96%), transparent) !important;
     border-right: 1px solid var(--lm-border);
     box-shadow: var(--lm-sheen);
 }
 
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumSettings) {{PagedSettingsDialog_PageListColumn.PagedSettingsDialog_Title}} {
+    color: color-mix(in srgb, var(--lm-a) 82%, #fff) !important;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 6px color-mix(in srgb, var(--lm-a) 28%, rgba(0, 0, 0, 0.5));
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem {{PagedSettingsDialog_PageListColumn.PageListItem_Title}} {
+    color: rgba(235, 240, 248, 0.88);
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem:is(:hover, .Active) {{PagedSettingsDialog_PageListColumn.PageListItem_Title}} {
+    color: #fff;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .FieldLabel {
+    color: #f2f5fa !important;
+}
+
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{GamepadDialogContent.FieldDescription}},
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .DialogBodyText,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .DialogToggle_Description,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{SettingsDialogFatButton.EntryValue}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{AccountPanelPage.Details}},
 html.MillenniumWindow_GameProperties {{AppProperties.AppProperties}} .DialogBody,
 html.MillenniumWindow_GameProperties {{AppProperties.DefaultOptionText}},
 html.MillenniumWindow_GameProperties {{AppProperties.SecondaryText}},
@@ -867,25 +932,50 @@ html.MillenniumWindow_GameProperties {{AppProperties.Detail}},
 html.MillenniumWindow_GameProperties {{AppProperties.LoadOrderDesc}},
 html.MillenniumWindow_GameProperties {{AppProperties.PrivacyDLCDescription}},
 html.MillenniumWindow_GameProperties {{AppProperties.SubscriptionTime}} {
-    color: rgba(235, 240, 248, 0.84) !important;
+    color: rgba(235, 240, 248, 0.86) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem {
-    border-radius: var(--lm-r-sm);
+html.MillenniumWindow_Settings {{SettingsDialogFatButton.LabelHolder}}.online {{richPresenceLabel.richPresenceLabel}} {
+    color: #9ed8ff !important;
+}
+
+html.MillenniumWindow_Settings {{SettingsDialogFatButton.LabelHolder}}.ingame {{richPresenceLabel.richPresenceLabel}} {
+    color: #86efac !important;
+}
+
+html.MillenniumWindow_Settings {{SettingsDialogFatButton.LabelHolder}}.offline {{richPresenceLabel.richPresenceLabel}} {
+    color: rgba(233, 237, 243, 0.78) !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumSettings) .PagedSettingsDialog_PageListItem {
+    border-radius: var(--lm-r-sm) !important;
     transition: background-color 0.12s ease;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem:hover {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumSettings) .PagedSettingsDialog_PageListItem:hover {
     background: var(--lm-hover) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageListItem.Active {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumSettings) .PagedSettingsDialog_PageListItem.Active {
     background: var(--lm-selected) !important;
+}
+
+{{PagedSettingsDialog_PageListColumn.HidePageListButton}},
+{{PagedSettingsDialog_PageListColumn.ReturnToPageListButton}} {
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+{{PagedSettingsDialog_PageListColumn.HidePageListButton}}:hover,
+{{PagedSettingsDialog_PageListColumn.ReturnToPageListButton}}:hover {
+    background: var(--lm-hover) !important;
+    border-radius: var(--lm-r-sm) !important;
+    color: #fff !important;
 }
 
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingDialog_ContentColumn,
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .PagedSettingsDialog_PageContent {
-    background: var(--lm-panel) !important;
+    background: color-mix(in srgb, var(--lm-t) min(max(calc(var(--lm-alpha, 38%) + 12%), 42%), 92%), transparent) !important;
     background-image: none !important;
 }
 
@@ -896,18 +986,25 @@ html.MillenniumWindow_GameProperties {{AppProperties.SubscriptionTime}} {
 /* setting rows and the big buttons on the Account page */
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .Field.Background,
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .SettingsDialogFatButton {
-    background: var(--lm-panel-soft) !important;
+    background: color-mix(in srgb, var(--lm-t) 44%, rgba(255, 255, 255, 0.045)) !important;
     border-radius: var(--lm-r-sm) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border), var(--lm-sheen) !important;
+}
+
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .SettingsDialogFatButton {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important;
 }
 
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .SettingsDialogFatButton:hover {
-    background: var(--lm-hover) !important;
+    background: color-mix(in srgb, var(--lm-t) 34%, rgba(255, 255, 255, 0.11)) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
 }
 
 /* a row Steam builds without Field (Downloads: game update timing) */
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{FakeContainer}} {
-    background: var(--lm-panel-soft) !important;
+    background: color-mix(in srgb, var(--lm-t) 44%, rgba(255, 255, 255, 0.045)) !important;
     border-radius: var(--lm-r-sm);
+    box-shadow: inset 0 0 0 1px var(--lm-border), var(--lm-sheen);
 }
 
 /* Family settings: group header, member cards, role and self pills */
@@ -1299,9 +1396,9 @@ html.MillenniumWindow_Settings {{FamilyMemberRow.RoleAndIcon}} {{FamilyMemberRow
     background-image: none;
 }
 
-/* segmented choices (Library: UI element size; Game Properties toggles) */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{CenteredPill.Group}},
-html.MillenniumWindow_GameProperties .DialogToggleField_Control {
+/* segmented choices (Library: UI element size; Settings & dialog toggles) */
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}) {{CenteredPill.Group}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumDesktopSidebar, .MillenniumSettings) .DialogToggleField_Control {
     gap: 3px;
     padding: 3px;
     background: var(--lm-panel-soft) !important;
@@ -1309,8 +1406,8 @@ html.MillenniumWindow_GameProperties .DialogToggleField_Control {
     box-shadow: inset 0 0 0 1px var(--lm-border);
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{CenteredPill.Group}} {{CenteredPill.Button}},
-html.MillenniumWindow_GameProperties .DialogToggleField_Option {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}) {{CenteredPill.Group}} {{CenteredPill.Button}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumDesktopSidebar, .MillenniumSettings) .DialogToggleField_Option {
     margin-inline-end: 0 !important;
     background: transparent !important;
     background-image: none !important;
@@ -1321,25 +1418,26 @@ html.MillenniumWindow_GameProperties .DialogToggleField_Option {
     transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{CenteredPill.Group}} {{CenteredPill.Button}}::before {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}) {{CenteredPill.Group}} {{CenteredPill.Button}}::before {
     display: none !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{CenteredPill.Group}} {{CenteredPill.Button}}:not({{CenteredPill.Disabled}}):not({{CenteredPill.Active}}):hover,
-html.MillenniumWindow_GameProperties .DialogToggleField_Option:hover:not(.Active) {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}) {{CenteredPill.Group}} {{CenteredPill.Button}}:not({{CenteredPill.Disabled}}):not({{CenteredPill.Active}}):hover,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumDesktopSidebar, .MillenniumSettings) .DialogToggleField_Option:hover:not(.Active) {
     background: var(--lm-hover) !important;
     color: var(--lm-text) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{CenteredPill.Group}} {{CenteredPill.Button}}{{CenteredPill.Active}},
-html.MillenniumWindow_GameProperties .DialogToggleField_Option.Active {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}) {{CenteredPill.Group}} {{CenteredPill.Button}}{{CenteredPill.Active}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumDesktopSidebar, .MillenniumSettings) .DialogToggleField_Option.Active {
     background: var(--lm-selected) !important;
     background-image: none !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 36%, transparent) !important;
     color: #fff !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) {{CenteredPill.Group}} {{CenteredPill.Button}}{{CenteredPill.Active}}{{CenteredPill.Disabled}} {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}) {{CenteredPill.Group}} {{CenteredPill.Button}}{{CenteredPill.Active}}{{CenteredPill.Disabled}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, .MillenniumDesktopSidebar, .MillenniumSettings) .Disabled .DialogToggleField_Option.Active {
     background: rgba(255, 255, 255, 0.12) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border) !important;
     color: var(--lm-text-dim) !important;
@@ -1638,6 +1736,26 @@ html.MillenniumWindow_MainSteamWindow .DialogContent._DialogLayout,
     background: var(--lm-hover) !important;
 }
 
+/* Steam's button hover shadow pseudo-element defaults to 0px radius */
+button.DialogButton::before {
+    border-radius: inherit !important;
+}
+
+{{ActionAlert.AlertButton}} {
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.12s ease;
+}
+
+{{MainBrowserContainer.URLBar}} {{MainBrowserContainer.NavigationButton}},
+{{BrowserTabs.URLBar}} {{BrowserTabs.NavigationButton}} {
+    border-radius: var(--lm-r-sm) !important;
+}
+
+{{MainBrowserContainer.URLBar}} {{MainBrowserContainer.NavigationButton}}:is(:hover, .gpfocus, {{MainBrowserContainer.Toggled}}),
+{{BrowserTabs.URLBar}} {{BrowserTabs.NavigationButton}}:is(:hover, .gpfocus, {{BrowserTabs.Toggled}}) {
+    border-radius: var(--lm-r-sm) !important;
+}
+
 .DialogContent .DialogButton,
 :is(.chatUploadContainer, .RoomEffectContainer) .DialogButton,
 {{AdvancedSearchPane}} .DialogButton,
@@ -1838,6 +1956,11 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
 
 .Picker .Tab.Active {
     border-bottom-color: var(--lm-a);
+}
+
+.Picker .Tab .TabContent {
+    border-radius: var(--lm-r-sm) var(--lm-r-sm) 0 0;
+    transition: background-color 0.12s ease;
 }
 
 .Picker .Tab .TabContent:hover:not(.Active) {

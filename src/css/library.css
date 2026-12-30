@@ -906,11 +906,28 @@ html {{TitleBarControls.AccountMenu}} .avatarHolder .avatarStatus.avatarStatus {
 /* collection headers */
 {{SectionHeaderContent.Container}} {
     background: transparent !important;
+    border-radius: var(--lm-r-sm) !important;
+    margin-inline: 4px;
+    transition: background-color 0.12s ease;
 }
 
 {{SectionHeaderContent.Container}}:hover,
 {{SectionHeaderContent.Container}}{{SectionHeaderContent.HoverOverlay}} {
     background: var(--lm-hover) !important;
+}
+
+{{SectionHeaderContent.Container}}{{SectionHeaderContent.Selected}} {
+    background: var(--lm-selected) !important;
+    box-shadow: inset 2px 0 0 var(--lm-a) !important;
+}
+
+{{SectionHeaderContent.Container}}{{SectionHeaderContent.Selected}}:hover {
+    background: var(--lm-selected-hover) !important;
+}
+
+{{SectionHeaderContent.Container}}{{SectionHeaderContent.HasContextMenuOpen}} {
+    background: var(--lm-selected) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 45%, transparent) !important;
 }
 
 {{SectionHeaderContent.SectionName}} {
@@ -938,6 +955,15 @@ html {{TitleBarControls.AccountMenu}} .avatarHolder .avatarStatus.avatarStatus {
 
 {{GameListEntryContainer.Selected}} {{GameListEntryContainer.Container}}:hover,
 {{GameListEntryContainer.Container}}{{GameListEntryContainer.Selected}}:hover {
+    background-color: var(--lm-selected-hover) !important;
+}
+
+{{GameListEntryContainer.Container}}{{GameListEntryContainer.HasContextMenuOpen}} {
+    background-color: var(--lm-selected) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 45%, transparent) !important;
+}
+
+{{GameListEntryContainer.Container}}{{GameListEntryContainer.HasContextMenuOpen}}:hover {
     background-color: var(--lm-selected-hover) !important;
 }
 
@@ -1922,6 +1948,22 @@ html.lm-web-bar {{ScrollToTopButton.ScrollToTopButtonPosition}} {
 
 {{ContainerScroll.OuterContainer}} {
     background: transparent !important;
+}
+
+{{ContainerScroll.Container}} {{ContainerScroll.Header}} {{ContainerScroll.DynamicCollectionLabelAndButton}} {
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.12s ease;
+}
+
+{{ContainerScroll.Container}} {{ContainerScroll.Header}} {{ContainerScroll.DynamicCollectionLabelAndButton}}:hover {
+    background-color: var(--lm-hover) !important;
+    border-radius: var(--lm-r-sm) !important;
+}
+
+{{ContainerScroll.Container}} {{ContainerScroll.Header}} {{ContainerScroll.DynamicCollectionLabelAndButton}}.Focusable:focus {
+    background-color: var(--lm-selected) !important;
+    color: #fff !important;
+    border-radius: var(--lm-r-sm) !important;
 }
 
 {{FeaturedCapsule.LibraryItemBox}} {
