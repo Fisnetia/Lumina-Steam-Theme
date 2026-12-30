@@ -933,11 +933,11 @@ html.ModalDialogPopup:not({{OverlayPopup.SettingsModalRoot}}):is(.lm-in-overlay,
     color: #fff;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .FieldLabel {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, html.MillenniumWindow_MainSteamWindow .DialogContent) .FieldLabel {
     color: #f2f5fa !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{GamepadDialogContent.FieldDescription}},
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, html.MillenniumWindow_MainSteamWindow .DialogContent) {{GamepadDialogContent.FieldDescription}},
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .DialogBodyText,
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .DialogToggle_Description,
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) {{SettingsDialogFatButton.EntryValue}},
@@ -1002,7 +1002,7 @@ html.MillenniumWindow_Settings {{SettingsDialogFatButton.LabelHolder}}.offline {
 }
 
 /* setting rows and the big buttons on the Account page */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .Field.Background,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html{{OverlayPopup.SettingsModalRoot}}, html.MillenniumWindow_MainSteamWindow .DialogContent) .Field.Background,
 :is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html{{OverlayPopup.SettingsModalRoot}}) .SettingsDialogFatButton {
     background: color-mix(in srgb, var(--lm-t) 44%, rgba(255, 255, 255, 0.045)) !important;
     border-radius: var(--lm-r-sm) !important;
@@ -1462,7 +1462,7 @@ html.MillenniumWindow_Settings {{FamilyMemberRow.RoleAndIcon}} {{FamilyMemberRow
 }
 
 /* Settings, Game Properties, and modal dropdowns; Game Properties checkboxes and tab tables */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogDropDown,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown,
 html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}} {
     background: var(--lm-panel-soft) !important;
     background-image: none !important;
@@ -1473,19 +1473,19 @@ html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}} {
     transition: background-color 0.12s ease, box-shadow 0.12s ease !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogDropDown:not(.Disabled):hover,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown:not(.Disabled):hover,
 html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}}:hover {
     background: var(--lm-hover) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogDropDown_Arrow svg {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown_Arrow svg {
     fill: var(--lm-text-dim) !important;
     color: var(--lm-text-dim) !important;
     transition: fill 0.12s ease, color 0.12s ease;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogDropDown:not(.Disabled):hover .DialogDropDown_Arrow svg {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogDropDown:not(.Disabled):hover .DialogDropDown_Arrow svg {
     fill: var(--lm-text) !important;
     color: var(--lm-text) !important;
 }
@@ -1533,31 +1533,31 @@ html.MillenniumWindow_GameProperties {{AppProperties.Checkbox}}:hover {
 }
 
 /* Checkboxes in Settings, Game Properties, and modal dialogs */
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogCheckbox {
     border-radius: 5px !important;
     background: rgba(255, 255, 255, 0.08) !important;
     box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
     transition: background-color 0.12s ease, box-shadow 0.12s ease !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox_Container:hover .DialogCheckbox:not(.Disabled),
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox:hover:not(.Disabled),
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogCheckbox_Container:hover .DialogCheckbox:not(.Disabled),
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogCheckbox:hover:not(.Disabled),
 html.MillenniumWindow_Settings {{DriveSettingsButton.AppBody}}:hover {{DriveSettingsButton.AppSelected}} .DialogCheckbox:not(.Active):not(.Disabled) {
     background: rgba(255, 255, 255, 0.14) !important;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox.Active,
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogCheckbox.Active,
 html.MillenniumWindow_Settings {{DriveSettingsButton.AppBody}}:hover {{DriveSettingsButton.AppSelected}} .DialogCheckbox.Active:not(.Disabled) {
     background: var(--lm-selected) !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 72%, transparent) !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox.Active .SVGIcon_DialogCheck path {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogCheckbox.Active .SVGIcon_DialogCheck path {
     stroke: #fff !important;
 }
 
-:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup) .DialogCheckbox.Active .SVGIcon_DialogCheck path[filter] {
+:is(html.MillenniumWindow_Settings, html.MillenniumWindow_GameProperties, html.ModalDialogPopup, html.MillenniumWindow_MainSteamWindow .DialogContent) .DialogCheckbox.Active .SVGIcon_DialogCheck path[filter] {
     opacity: 0 !important;
 }
 
@@ -1775,7 +1775,7 @@ button.DialogButton::before {
 }
 
 .DialogContent .DialogButton,
-:is(.chatUploadContainer, .RoomEffectContainer) .DialogButton,
+:is(.chatUploadContainer, .RoomEffectContainer, {{VoteContainer.VoteContainer}}, {{VoteContainer.DiscussContainer}}, {{VoteContainer.ShareContainer}}) .DialogButton,
 {{AdvancedSearchPane}} .DialogButton,
 {{ArtworkModal.ModalArtCloseButton}},
 {{LoginForm.SubmitButton}} {
@@ -1789,11 +1789,31 @@ button.DialogButton::before {
 }
 
 .DialogContent .DialogButton:not(:disabled):hover,
-:is(.chatUploadContainer, .RoomEffectContainer) .DialogButton:not(:disabled):hover,
+:is(.chatUploadContainer, .RoomEffectContainer, {{VoteContainer.VoteContainer}}, {{VoteContainer.DiscussContainer}}, {{VoteContainer.ShareContainer}}) .DialogButton:not(:disabled):hover,
 {{AdvancedSearchPane}} .DialogButton:not(:disabled):hover,
 {{ArtworkModal.ModalArtCloseButton}}:hover,
 {{LoginForm.SubmitButton}}:not(:disabled):hover {
     background: var(--lm-hover) !important;
+}
+
+{{VoteContainer.VoteContainer}},
+{{VoteContainer.DiscussContainer}},
+{{VoteContainer.ShareContainer}} {
+    align-items: center;
+    background: var(--lm-panel-soft) !important;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: var(--lm-r) !important;
+    box-shadow: var(--lm-sheen) !important;
+}
+
+:is({{VoteContainer.VoteContainer}}, {{VoteContainer.DiscussContainer}}, {{VoteContainer.ShareContainer}}) .DialogButton:has({{VoteContainer.VoteUpSelectedIcon}}, {{VoteContainer.VoteDownSelectedIcon}}) {
+    background: var(--lm-selected) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 55%, transparent), var(--lm-sheen) !important;
+    color: #fff !important;
+}
+
+:is({{VoteContainer.VoteContainer}}, {{VoteContainer.DiscussContainer}}, {{VoteContainer.ShareContainer}}) .DialogButton:has({{VoteContainer.VoteUpSelectedIcon}}, {{VoteContainer.VoteDownSelectedIcon}}):hover {
+    background: var(--lm-selected-hover) !important;
 }
 
 .DialogContent .DialogButton.Primary,
@@ -1821,12 +1841,26 @@ button.DialogButton::before {
 
 html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input),
 .DialogContent input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input),
+html.ModalDialogPopup textarea:not({{ControlBox.ControlBox}} textarea),
+.DialogContent textarea:not({{ControlBox.ControlBox}} textarea),
+{{VoteContainer.LinkInput}},
+{{WriteReviewContainer.ReviewTextArea}},
 {{LoginForm.TextInput}} {
     background: var(--lm-panel-soft) !important;
     border: none !important;
     border-radius: var(--lm-r-sm) !important;
-    box-shadow: inset 0 0 0 1px var(--lm-border) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong) !important;
     color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+html.ModalDialogPopup textarea:not({{ControlBox.ControlBox}} textarea):focus,
+.DialogContent textarea:not({{ControlBox.ControlBox}} textarea):focus,
+{{VoteContainer.LinkInput}}:focus,
+{{WriteReviewContainer.ReviewTextArea}}:focus {
+    background: var(--lm-panel-strong) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-a) 72%, transparent) !important;
+    outline: none !important;
 }
 
 /* player hover card */
@@ -2245,7 +2279,32 @@ html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"]
 {{HardwareSurveyDialog.HardwareSurveySections}},
 {{AddNonSteamGameDialog.GameList}} {
     background: var(--lm-panel-soft) !important;
-    border-radius: var(--lm-r-sm);
+    border: 1px solid var(--lm-border) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: var(--lm-sheen) !important;
+}
+
+{{HardwareSurveyDialog.HardwareSurveySections}} {{HardwareSurveyDialog.HardwareSurveySection}} {
+    color: var(--lm-text) !important;
+}
+
+{{HardwareSurveyDialog.SavedHardwareList}} {
+    gap: 6px;
+}
+
+{{HardwareSurveyDialog.SavedHardwareList}} {{HardwareSurveyDialog.SavedHardware}} {
+    padding: 10px 14px;
+    border-radius: var(--lm-r-sm) !important;
+    background: var(--lm-panel-soft) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border), var(--lm-sheen);
+    color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+}
+
+{{HardwareSurveyDialog.SavedHardwareList}} {{HardwareSurveyDialog.SavedHardware}}:hover {
+    background: var(--lm-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border-strong), var(--lm-sheen);
+    color: #fff !important;
 }
 
 /* Install game dialog: drive selector rows and game icon */

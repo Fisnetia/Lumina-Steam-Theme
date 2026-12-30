@@ -486,4 +486,94 @@
         if (cl.contains("lm-row-up") && e.animationName === "lm-row-up") cl.remove("lm-row-up");
         if (cl.contains("lm-cap-in") && e.animationName === "lm-cap-in") cl.remove("lm-cap-in");
     }, true);
+
+    // Review dialog: move the game title beside "Review" with its app icon
+    const REVIEW_SEL = "{{WriteReviewContainer.WriteReviewContainer}}";
+    const REVIEW_CLS = REVIEW_SEL.slice(1);
+    const REVIEW_HEADER_SEL = "{{WriteReviewContainer.Header}}";
+    const SEL_GAME_ICON = "{{GameListEntryContainer.Selected}} img{{GameListEntryContainer.GameIcon}}";
+
+    const reviewIconUrl = (wrap, title) => {
+        const store = window.opener && window.opener.appStore;
+        let app = null;
+        const key = Object.keys(wrap).find(k => k.startsWith("__reactFiber"));
+        for (let f = key && wrap[key], i = 0; f && i < 20; f = f.return, i++) {
+            const info = f.stateNode && f.stateNode.m_appinfo;
+            const id = (info && info.appid) || (f.memoizedProps && f.memoizedProps.appid);
+            if (id && store && typeof store.GetAppOverviewByAppID === "function") {
+                app = store.GetAppOverviewByAppID(id);
+                if (app) break;
+            }
+        }
+        if (!app && store && store.m_mapApps && title) {
+            for (const a of store.m_mapApps.values()) {
+                if (a && a.display_name === title) { app = a; break; }
+            }
+        }
+        if (app) {
+            if (app.icon_hash) return `https://steamloopback.host/assets/${app.appid}/${app.icon_hash}.jpg`;
+            if (typeof store.GetIconURLForApp === "function") return store.GetIconURLForApp(app) || "";
+        }
+        const img = document.querySelector(SEL_GAME_ICON);
+        return (img && img.src) || "";
+    };
+
+    const decorateReview = (wrap) => {
+        if (!wrap || wrap.dataset.lmReviewDone) return;
+        const dlg = wrap.closest(".DialogContent");
+        const header = dlg && dlg.querySelector(".DialogHeader");
+        const gameEl = wrap.querySelector(REVIEW_HEADER_SEL);
+        if (!dlg || !header || !gameEl) return;
+        const title = (gameEl.textContent || "").trim();
+        if (!title) return;
+        wrap.dataset.lmReviewDone = "1";
+        dlg.classList.add("lm-review-decorated");
+        if (header.querySelector(".lm-review-game")) return;
+
+        const chip = document.createElement("span");
+        chip.className = "lm-review-game";
+        const src = reviewIconUrl(wrap, title);
+        if (src) {
+            const img = document.createElement("img");
+            img.className = "lm-review-game-icon";
+            img.alt = "";
+            img.src = src;
+            img.addEventListener("error", () => img.remove(), { once: true });
+            chip.appendChild(img);
+        }
+        const span = document.createElement("span");
+        span.className = "lm-review-game-name";
+        span.textContent = title;
+        chip.appendChild(span);
+        header.appendChild(chip);
+    };
+
+    const isModalNode = (el) =>
+        el.classList.contains(REVIEW_CLS) ||
+        el.classList.contains("FullModalOverlay") ||
+        el.classList.contains("ModalOverlayContent") ||
+        el.classList.contains("ModalPosition") ||
+        el.classList.contains("DialogContent");
+
+    const scanReviews = (root) => {
+        if (!root || root.nodeType !== 1) return;
+        if (root.classList.contains(REVIEW_CLS)) decorateReview(root);
+        else {
+            const w = root.querySelector(REVIEW_SEL);
+            if (w) decorateReview(w);
+        }
+    };
+
+    if (document.body && !window.__lmReviewHeader) {
+        window.__lmReviewHeader = true;
+        scanReviews(document.body);
+        new MutationObserver((list) => {
+            for (const m of list) {
+                const inModal = m.target && m.target.nodeType === 1 && m.target.closest(".FullModalOverlay");
+                for (const n of m.addedNodes) {
+                    if (n.nodeType === 1 && (inModal || isModalNode(n))) scanReviews(n);
+                }
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+    }
 })();
