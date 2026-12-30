@@ -1839,8 +1839,8 @@ button.DialogButton::before {
     opacity: 0.45;
 }
 
-html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input),
-.DialogContent input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input),
+html.ModalDialogPopup input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input):not({{PhaseListContainer.InputFilter}} input):not({{TopList.SearchBar}} input),
+.DialogContent input:is([type="text"], [type="password"], [type="search"], :not([type])):not({{ControlBox.ControlBox}} input):not({{PhaseListContainer.InputFilter}} input):not({{TopList.SearchBar}} input),
 html.ModalDialogPopup textarea:not({{ControlBox.ControlBox}} textarea),
 .DialogContent textarea:not({{ControlBox.ControlBox}} textarea),
 {{VoteContainer.LinkInput}},
@@ -2337,6 +2337,292 @@ html.ModalDialogPopup textarea:not({{ControlBox.ControlBox}} textarea):focus,
 
 {{AddNonSteamGameDialog.Header}} {
     background: var(--lm-panel-strong) !important;
+}
+
+/* Recordings & Screenshots (Media Manager) header, controls, dropdowns, and Share dialog */
+{{TopList.TopList}} {{TopList.StickyHeader}} {
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--lm-t) min(max(calc(var(--lm-alpha, 38%) + 26%), 58%), 96%), transparent) 0%,
+        color-mix(in srgb, var(--lm-t) min(max(calc(var(--lm-alpha, 38%) + 12%), 36%), 88%), transparent) 78%,
+        transparent 100%
+    ) !important;
+    backdrop-filter: blur(14px) saturate(1.3);
+    border: none !important;
+    border-image: none !important;
+    box-shadow: none !important;
+}
+
+{{TopList.TopList}} {{TopList.StickyHeader}} > div:first-child {
+    color: color-mix(in srgb, var(--lm-a) 82%, #fff) !important;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 6px color-mix(in srgb, var(--lm-a) 28%, rgba(0, 0, 0, 0.5));
+}
+
+{{TopList.ButtonBox}},
+{{TopList.ButtonBox}}{{TopList.Secondary}} {
+    padding: 5px 11px !important;
+    background: var(--lm-panel-soft) !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: none !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+{{TopList.ButtonBox}}{{TopList.Square}} {
+    padding: 5px 3px !important;
+}
+
+{{TopList.ButtonBox}} {{TopList.Text}},
+{{TopList.ButtonBox}}{{TopList.Secondary}} {{TopList.Text}} {
+    color: inherit !important;
+}
+
+{{TopList.ButtonBox}} svg {
+    fill: currentColor !important;
+    color: inherit !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Interactable}}:not({{TopList.Disabled}}):not({{TopList.Active}}):not({{TopList.Primary}}):is(:hover, .gpfocus),
+{{TopList.ButtonBox}}{{TopList.Interactable}}{{TopList.Secondary}}:not({{TopList.Disabled}}):not({{TopList.Active}}):is(:hover, .gpfocus) {
+    background: var(--lm-hover) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Interactable}}:not({{TopList.Disabled}}):is(:hover, .gpfocus) :is({{TopList.Text}}, svg) {
+    color: #fff !important;
+    fill: #fff !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Interactable}}:not({{TopList.Disabled}}):not({{TopList.Active}}):not({{TopList.Primary}}):active,
+{{TopList.ButtonBox}}{{TopList.Interactable}}{{TopList.Secondary}}:not({{TopList.Disabled}}):not({{TopList.Active}}):active {
+    background: var(--lm-pressed) !important;
+    border-radius: var(--lm-r-sm) !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Disabled}},
+{{TopList.ButtonBox}}{{TopList.Secondary}}{{TopList.Disabled}} {
+    opacity: 0.42 !important;
+    background: var(--lm-panel-soft) !important;
+    border-color: var(--lm-border) !important;
+    box-shadow: none !important;
+    color: var(--lm-text-dim) !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Disabled}} svg,
+{{TopList.ButtonBox}}{{TopList.Secondary}}{{TopList.Disabled}} svg {
+    fill: var(--lm-text-dim) !important;
+    color: var(--lm-text-dim) !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Primary}} {
+    background: color-mix(in srgb, var(--lm-a) 48%, transparent) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 68%, transparent) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Interactable}}{{TopList.Primary}}:not({{TopList.Disabled}}):is(:hover, .gpfocus, :active) {
+    background: color-mix(in srgb, var(--lm-a) 62%, transparent) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 84%, transparent) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Active}},
+{{TopList.ButtonBox}}{{TopList.Active}}:is(:hover, :active, .gpfocus) {
+    background: var(--lm-selected) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 55%, transparent) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+}
+
+{{TopList.ButtonBox}}{{TopList.Active}}:hover {
+    background: var(--lm-selected-hover) !important;
+}
+
+{{TopList.ComboboxSelectorContextMenu}} {
+    padding: 0 !important;
+    background: var(--lm-menu-bg) !important;
+    background-clip: padding-box !important;
+    backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r) !important;
+    box-shadow: var(--lm-shadow) !important;
+    overflow: hidden !important;
+}
+
+{{TopList.ComboboxSelector}} {
+    box-sizing: border-box;
+    padding: 4px !important;
+}
+
+{{TopList.ComboboxSelector}} {{TopList.Option}} {
+    border-radius: var(--lm-r-sm) !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+{{TopList.ComboboxSelector}} {{TopList.Option}}:is(:hover, :focus, .gpfocus) {
+    background: var(--lm-selected) !important;
+    color: #fff !important;
+}
+
+{{TopList.ComboboxSelectorContextMenu}} {{TopList.SearchBar}} {
+    margin: 2px 2px 6px !important;
+}
+
+.DesktopUI {{TopList.SearchBar}},
+{{TopList.ComboboxSelectorContextMenu}} {{TopList.SearchBar}} {
+    opacity: 1 !important;
+    background: var(--lm-panel-soft) !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: none !important;
+}
+
+{{TopList.SearchBar}} {{TopList.Input}} {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--lm-text) !important;
+}
+
+{{TopList.CaptionField}},
+{{ShareScreenshotDialog.CaptionTextArea}} {
+    box-sizing: border-box;
+    background: var(--lm-panel-soft) !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: none !important;
+    color: var(--lm-text) !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+{{TopList.CaptionField}}:focus,
+{{ShareScreenshotDialog.CaptionTextArea}}:focus {
+    background: var(--lm-panel-strong) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 72%, transparent) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+{{TopList.ExplainerBox}} {
+    box-sizing: border-box;
+    background: var(--lm-panel-soft) !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: var(--lm-r) !important;
+    box-shadow: none;
+}
+
+{{TopList.NewCallout}} {
+    color: color-mix(in srgb, var(--lm-a) 85%, #fff) !important;
+}
+
+{{TopList.Divider}} {
+    background: var(--lm-border) !important;
+}
+
+{{TopList.ProgressContainer}} {{TopList.ProgressTrack}} {
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+
+{{TopList.ProgressContainer}} {{TopList.Progress}} {
+    border-radius: 999px !important;
+    background: var(--lm-a) !important;
+}
+
+.DesktopUI {{TopList.TopList}} > div:last-child:empty {
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        color-mix(in srgb, var(--lm-t) min(max(calc(var(--lm-alpha, 38%) + 12%), 36%), 88%), transparent) 100%
+    ) !important;
+    backdrop-filter: blur(14px) saturate(1.3);
+    border: none !important;
+    border-image: none !important;
+    box-shadow: none !important;
+}
+
+/* Recordings & Screenshots session/list view (PhaseList) */
+{{PhaseListContainer.PhaseListContainer}} {
+    background: transparent !important;
+}
+
+{{PhaseListContainer.InputFilter}} {
+    background: var(--lm-panel-soft) !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    box-shadow: none !important;
+    color: var(--lm-text-dim) !important;
+    --phaselist-filter-placeholder-color: var(--lm-text-dim);
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+{{PhaseListContainer.InputFilter}}:hover {
+    background: var(--lm-hover) !important;
+    color: var(--lm-text) !important;
+    --phaselist-filter-placeholder-color: var(--lm-text);
+}
+
+{{PhaseListContainer.InputFilter}}:focus-within {
+    background: var(--lm-panel-strong) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 72%, transparent) !important;
+    color: #fff !important;
+}
+
+html.ModalDialogPopup {{PhaseListContainer.InputFilter}} input,
+{{PhaseListContainer.InputFilter}} input {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--lm-text) !important;
+    outline: none !important;
+}
+
+{{PhaseListContainer.NoContent}} {
+    color: var(--lm-text-dim) !important;
+}
+
+{{PhaseListContainer.PhaseGridItem}} {
+    background: var(--lm-panel-soft) !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: var(--lm-r) !important;
+}
+
+{{PhaseListContainer.OverflowItem}} {
+    background: var(--lm-panel-strong) !important;
+    border-radius: var(--lm-r-sm) !important;
+    color: var(--lm-text) !important;
+}
+
+{{PhaseListContainer.FilterOptionButton}} {
+    background: var(--lm-panel-soft) !important;
+    background-clip: padding-box !important;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: var(--lm-r-sm) !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+{{PhaseListContainer.FilterOptionButton}}:hover,
+{{PhaseListContainer.FilterOptionButton}}{{PhaseListContainer.Selected}} {
+    background: var(--lm-selected) !important;
+    border-color: color-mix(in srgb, var(--lm-a) 68%, transparent) !important;
 }
 
 /* What's New settings dialog */
