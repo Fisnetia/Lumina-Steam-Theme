@@ -6,6 +6,8 @@
 
 ## 安装
 
+**Millennium 主题库（推荐）：** 直接在 Millennium 主题库中安装 Lumina，然后在 Millennium 设置的“主题”中选择它，后续更新由 Millennium 推送。
+
 **一键安装 / 更新（Windows）：**
 
 - 在 PowerShell 中执行一行命令：
@@ -14,11 +16,11 @@
 irm https://raw.githubusercontent.com/Fisnetia/Lumina-Steam-Theme/main/install.ps1 | iex
 ```
 
-- 或直接从 [Releases](../../releases) 下载压缩包解压后双击 **`install.bat`**（无需手动打开或右键 PowerShell，目录权限不足时会自动请求 UAC 提权）。
+- 或直接从 [最新脚本 Release](https://github.com/Fisnetia/Lumina-Steam-Theme/releases/latest) 下载 **`install.bat`** 双击运行（目录权限不足时会自动请求 UAC 提权）。
 
-脚本会自动定位 Steam 目录、比对本机 Millennium 与 Lumina 版本（已是最新则跳过下载；GitHub 无法直连时自动探测本机代理或加速镜像，使用第三方镜像前会先征得确认），先预下载并校验通过后再关闭 Steam、备份 `config.json`、启用主题与 `lumina-extended` 插件并重启 Steam。
+脚本会自动定位 Steam 目录，从 [Fisnetia/lumina](https://github.com/Fisnetia/lumina) 按需安装或更新 Millennium、Lumina 主题与 `Lumina Extended` 插件（支持自动探测本机代理与镜像源，使用第三方镜像前会先征得确认），备份 `config.json` 并启用主题与插件后重启 Steam。
 
-**手动安装：** 安装 Millennium 后，从 [Releases](../../releases) 下载，把 `lumina` 放进 `Steam\millennium\themes`；插件 `lumina-extended` 可选，放进 `Steam\millennium\plugins`。
+**手动安装：** 安装 Millennium 后，从 [Fisnetia/lumina Releases](https://github.com/Fisnetia/lumina/releases) 获取主题放到 `Steam\millennium\themes\lumina`；可选插件 `lumina-extended` 在同仓库的 `plugin-v*` Release 独立下载，解压到 `Steam\millennium\plugins`。
 
 ## 设置项
 

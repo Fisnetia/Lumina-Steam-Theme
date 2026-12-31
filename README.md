@@ -6,6 +6,8 @@ A theme for the Steam desktop client, built on [Millennium](https://steambrew.ap
 
 ## Installation
 
+**Millennium Theme Library (recommended):** install Lumina directly from the Millennium theme library, then select it under Themes in Millennium's settings. Updates arrive through Millennium.
+
 **One-click install / update (Windows):**
 
 - Run in PowerShell:
@@ -14,11 +16,11 @@ A theme for the Steam desktop client, built on [Millennium](https://steambrew.ap
 irm https://raw.githubusercontent.com/Fisnetia/Lumina-Steam-Theme/main/install.ps1 | iex
 ```
 
-- Or download a [release](../../releases) zip, extract it, and double-click **`install.bat`** (no PowerShell needed; requests UAC elevation automatically only if the Steam folder requires admin permission).
+- Or download **`install.bat`** from the [latest installer release](https://github.com/Fisnetia/Lumina-Steam-Theme/releases/latest) and double-click it (requests UAC elevation automatically only if the Steam folder requires admin permission).
 
-The script auto-detects Steam, checks installed Millennium and Lumina versions (skipping downloads if already up to date, and auto-probing local proxies or GitHub mirrors if GitHub is unreachable, asking before it uses a third-party mirror), downloads and verifies updates before closing Steam, backs up `config.json`, enables the theme and plugin, and restarts Steam.
+The script detects Steam, installs or updates Millennium, Lumina, and the optional `Lumina Extended` plugin from [Fisnetia/lumina](https://github.com/Fisnetia/lumina) (auto-probing local proxies or GitHub mirrors if needed), backs up `config.json`, enables the theme and plugin, and restarts Steam.
 
-**Manual installation:** install Millennium, then put `lumina` from a [release](../../releases) in `Steam\millennium\themes`; the optional `lumina-extended` plugin goes in `Steam\millennium\plugins`.
+**Manual installation:** download the theme from [Fisnetia/lumina](https://github.com/Fisnetia/lumina/releases) into `Steam\millennium\themes\lumina`; the optional `lumina-extended` plugin is released separately under `plugin-v*` and goes in `Steam\millennium\plugins`.
 
 ## Settings
 
