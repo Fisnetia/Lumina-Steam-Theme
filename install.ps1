@@ -32,7 +32,8 @@ param(
     [switch]$Force,
     [switch]$Yes,
     [switch]$AllowUnverified,
-    [switch]$Pause
+    [switch]$Pause,
+    [string]$CleanupScript = ""
 )
 
 Set-StrictMode -Version Latest
@@ -50,6 +51,10 @@ $IsZh = [System.Globalization.CultureInfo]::CurrentUICulture.Name -like "zh*"
 $script:ActiveProxy = ""
 $script:ActiveMirror = ""
 $script:UnverifiedAccepted = $false
+
+$THEME_REPO = "Fisnetia/lumina"
+$MILLENNIUM_REPO = "SteamClientHomebrew/Millennium"
+$INSTALLER_RAW_URL = "https://raw.githubusercontent.com/Fisnetia/Lumina-Steam-Theme/main/install.ps1"
 
 $DEFAULT_MIRRORS = @(
     "https://gh-proxy.org/",
@@ -228,24 +233,44 @@ function Invoke-SelfElevate([string]$resolvedSteamDir) {
         return '"' + ($s -replace '"', '\"') + '"'
     }
 
+    $scriptFile = ""
+    $tempScript = ""
     if (-not [string]::IsNullOrWhiteSpace($PSCommandPath) -and (Test-Path -LiteralPath $PSCommandPath)) {
+        $scriptFile = $PSCommandPath
+    } elseif ($MyInvocation.MyCommand -and $MyInvocation.MyCommand.ScriptBlock) {
+        try {
+            $tempScript = Join-Path ([System.IO.Path]::GetTempPath()) ("lumina-install-elevate-" + [Guid]::NewGuid().ToString("N") + ".ps1")
+            # Write with UTF-8 BOM so Windows PowerShell 5.1 decodes non-ASCII messages cleanly
+            [System.IO.File]::WriteAllText($tempScript, $MyInvocation.MyCommand.ScriptBlock.ToString(), (New-Object System.Text.UTF8Encoding($true)))
+            $scriptFile = $tempScript
+        } catch {
+            $tempScript = ""
+        }
+    }
+
+    if ($scriptFile) {
         $argList.Add("-File")
-        $argList.Add((& $quote $PSCommandPath))
+        $argList.Add((& $quote $scriptFile))
         if ($resolvedSteamDir) { $argList.Add("-SteamPath"); $argList.Add((& $quote $resolvedSteamDir)) }
         if ($LocalZip)         { $argList.Add("-LocalZip");  $argList.Add((& $quote $LocalZip)) }
         if ($LocalDir)         { $argList.Add("-LocalDir");  $argList.Add((& $quote $LocalDir)) }
         if ($Proxy)            { $argList.Add("-Proxy");     $argList.Add((& $quote $Proxy)) }
         if ($Mirror)           { $argList.Add("-Mirror");    $argList.Add((& $quote $Mirror)) }
+        if ($SteamArgs.Count -gt 0) {
+            $argList.Add("-SteamArgs")
+            $argList.Add((& $quote ($SteamArgs -join " ")))
+        }
         if ($SkipMillennium)   { $argList.Add("-SkipMillennium") }
         if ($NoPlugin)         { $argList.Add("-NoPlugin") }
         if ($NoRestart)        { $argList.Add("-NoRestart") }
         if ($Force)            { $argList.Add("-Force") }
         if ($Yes)              { $argList.Add("-Yes") }
         if ($AllowUnverified)  { $argList.Add("-AllowUnverified") }
+        $cleanupTarget = if ($tempScript) { $tempScript } else { $CleanupScript }
+        if ($cleanupTarget)    { $argList.Add("-CleanupScript"); $argList.Add((& $quote $cleanupTarget)) }
         $argList.Add("-Pause")
     } else {
-        # Invoked via `irm ... | iex` without a script file on disk
-        $cmd = '$env:LUMINA_PAUSE = "1"; irm https://raw.githubusercontent.com/Fisnetia/Lumina-Steam-Theme/main/install.ps1 | iex'
+        $cmd = '$env:LUMINA_PAUSE = "1"; irm ' + $INSTALLER_RAW_URL + ' | iex'
         $argList.Add("-Command")
         $argList.Add((& $quote $cmd))
     }
@@ -255,6 +280,9 @@ function Invoke-SelfElevate([string]$resolvedSteamDir) {
         Start-Process -FilePath $hostExe -ArgumentList ($argList -join " ") -Verb RunAs | Out-Null
         return $true
     } catch {
+        if ($tempScript -and (Test-Path -LiteralPath $tempScript)) {
+            Remove-Item -LiteralPath $tempScript -Force -ErrorAction SilentlyContinue
+        }
         return $false
     }
 }
@@ -304,13 +332,28 @@ function Get-InstalledState([string]$steamDir) {
         }
     }
 
-    # Lumina theme version
+    # Lumina theme version & source repo detection
     $lumVer = ""
-    $skinJson = Join-Path $steamDir "millennium\themes\lumina\skin.json"
+    $lumFromStore = $false
+    $themeDir = Join-Path $steamDir "millennium\themes\lumina"
+    $skinJson = Join-Path $themeDir "skin.json"
     if (Test-Path -LiteralPath $skinJson) {
         try {
             $skin = ([System.IO.File]::ReadAllText($skinJson, [System.Text.Encoding]::UTF8)) | ConvertFrom-Json
-            if ($skin.version) { $lumVer = [string]$skin.version }
+            if ($skin.PSObject.Properties["version"] -and $skin.version) { $lumVer = [string]$skin.version }
+            if ($skin.PSObject.Properties["github"] -and $skin.github -and
+                $skin.github.PSObject.Properties["repo_name"] -and [string]$skin.github.repo_name -eq "lumina") {
+                $lumFromStore = $true
+            }
+        } catch {}
+    }
+    $metaJson = Join-Path $themeDir "metadata.json"
+    if (-not $lumFromStore -and (Test-Path -LiteralPath $metaJson)) {
+        try {
+            $meta = ([System.IO.File]::ReadAllText($metaJson, [System.Text.Encoding]::UTF8)) | ConvertFrom-Json
+            if ($meta.PSObject.Properties["repo"] -and [string]$meta.repo -eq "lumina") {
+                $lumFromStore = $true
+            }
         } catch {}
     }
 
@@ -321,7 +364,7 @@ function Get-InstalledState([string]$steamDir) {
     if ($pluginInstalled) {
         try {
             $pj = ([System.IO.File]::ReadAllText($pluginJson, [System.Text.Encoding]::UTF8)) | ConvertFrom-Json
-            if ($pj.version) { $pluginVer = [string]$pj.version }
+            if ($pj.PSObject.Properties["version"] -and $pj.version) { $pluginVer = [string]$pj.version }
         } catch {}
     }
 
@@ -333,27 +376,30 @@ function Get-InstalledState([string]$steamDir) {
     if (Test-Path -LiteralPath $cfgPath) {
         try {
             $cfg = ([System.IO.File]::ReadAllText($cfgPath, [System.Text.Encoding]::UTF8)) | ConvertFrom-Json
-            if ($cfg.themes -and $cfg.themes.activeTheme -eq "lumina" -and
+            if ($cfg.PSObject.Properties["themes"] -and $cfg.themes -and $cfg.themes.activeTheme -eq "lumina" -and
                 $cfg.themes.allowedStyles -eq $true -and $cfg.themes.allowedScripts -eq $true -and
-                $cfg.general -and $cfg.general.injectCSS -eq $true -and $cfg.general.injectJavascript -eq $true) {
+                $cfg.PSObject.Properties["general"] -and $cfg.general -and
+                $cfg.general.injectCSS -eq $true -and $cfg.general.injectJavascript -eq $true) {
                 $themeActive = $true
             }
-            if ($cfg.plugins -and $cfg.plugins.enabledPlugins) {
+            if ($cfg.PSObject.Properties["plugins"] -and $cfg.plugins -and $cfg.plugins.PSObject.Properties["enabledPlugins"] -and $cfg.plugins.enabledPlugins) {
                 if (@($cfg.plugins.enabledPlugins) -contains "lumina-extended") {
                     $pluginEnabled = $true
                 }
             }
-            if ($cfg.network -and $cfg.network.proxy) {
+            if ($cfg.PSObject.Properties["network"] -and $cfg.network -and $cfg.network.PSObject.Properties["proxy"] -and $cfg.network.proxy) {
                 $milProxy = [string]$cfg.network.proxy
             }
         } catch {}
     }
 
+    $lumInstalled = Test-Path -LiteralPath $skinJson
     return [pscustomobject]@{
         MillenniumInstalled = $milInstalled
         MillenniumVersion   = $milVer
-        LuminaInstalled     = (Test-Path -LiteralPath $skinJson)
+        LuminaInstalled     = $lumInstalled
         LuminaVersion       = $lumVer
+        LuminaIsLegacy      = ($lumInstalled -and -not $lumFromStore)
         PluginInstalled     = $pluginInstalled
         PluginVersion       = $pluginVer
         ThemeActive         = $themeActive
@@ -433,7 +479,7 @@ function Test-UrlReachable([string]$url, [string]$proxyUrl = "", [int]$timeoutSe
 }
 
 function Test-MirrorReachable([string]$mirrorPrefix, [int]$timeoutSec = 7) {
-    $url = $mirrorPrefix.TrimEnd("/") + "/https://github.com/Fisnetia/Lumina-Steam-Theme/releases.atom"
+    $url = $mirrorPrefix.TrimEnd("/") + "/https://github.com/$THEME_REPO/releases.atom"
     $prev = $ProgressPreference
     $ProgressPreference = "SilentlyContinue"
     try {
@@ -485,7 +531,7 @@ function Get-CandidateProxies([string]$millenniumProxy) {
 }
 
 function Initialize-Network([string]$millenniumProxy) {
-    $probeUrl = "https://github.com/Fisnetia/Lumina-Steam-Theme/releases/latest"
+    $probeUrl = "https://github.com/$THEME_REPO/releases/latest"
 
     # Explicit user mirror
     if (-not [string]::IsNullOrWhiteSpace($Mirror)) {
@@ -559,7 +605,7 @@ function Apply-Mirror([string]$url) {
     return $script:ActiveMirror + $url
 }
 
-function Get-LatestTagFromAtom([string]$repo) {
+function Get-LatestTagFromAtom([string]$repo, [string]$tagPattern = "^v?\d+\.\d+") {
     $url = Apply-Mirror "https://github.com/$repo/releases.atom"
     $prev = $ProgressPreference
     $ProgressPreference = "SilentlyContinue"
@@ -569,20 +615,21 @@ function Get-LatestTagFromAtom([string]$repo) {
         $r = Invoke-WebRequest @params
         $xml = [string]$r.Content
         $tagHits = [regex]::Matches($xml, "/releases/tag/([^/?#`"'\s<>]+)")
-        $firstAny = ""
+        $firstMatch = ""
         foreach ($m in $tagHits) {
             $t = [Uri]::UnescapeDataString($m.Groups[1].Value)
-            if ([string]::IsNullOrEmpty($firstAny)) { $firstAny = $t }
+            if ($tagPattern -and ($t -notmatch $tagPattern)) { continue }
+            if ([string]::IsNullOrEmpty($firstMatch)) { $firstMatch = $t }
             # Prefer latest stable release (skip -beta / -alpha / -rc / -dev)
             if ($t -notmatch "-(alpha|beta|rc|dev|pre)") {
                 return $t
             }
         }
-        if (-not [string]::IsNullOrEmpty($firstAny)) { return $firstAny }
+        if (-not [string]::IsNullOrEmpty($firstMatch)) { return $firstMatch }
     } finally {
         $ProgressPreference = $prev
     }
-    throw "Atom feed did not contain a release tag for $repo"
+    throw "Atom feed did not contain a matching release tag for $repo"
 }
 
 function Get-LatestTagByRedirect([string]$repo) {
@@ -624,7 +671,111 @@ function Get-LatestTagByRedirect([string]$repo) {
     throw "Unable to resolve latest release tag for $repo"
 }
 
-function Get-GitHubRelease([string]$repo, [string]$assetPattern, [string]$fallbackAssetBuilder) {
+function Get-TagCommitSha([string]$repo, [string]$tag) {
+    $headers = @{ "User-Agent" = "Lumina-Installer"; "Accept" = "application/vnd.github+json" }
+    $apiUrl = Apply-Mirror "https://api.github.com/repos/$repo/commits/$tag"
+    try {
+        $params = @{ Uri = $apiUrl; Headers = $headers; UseBasicParsing = $true; TimeoutSec = 12 }
+        if (-not [string]::IsNullOrWhiteSpace($script:ActiveProxy)) { $params.Proxy = $script:ActiveProxy }
+        $c = Invoke-RestMethod @params
+        if ($c -and $c.PSObject.Properties["sha"] -and ([string]$c.sha) -match "^[0-9a-fA-F]{40}$") {
+            return ([string]$c.sha).ToLowerInvariant()
+        }
+    } catch {}
+    return ""
+}
+
+function Get-ThemeRelease([string]$repo) {
+    $headers = @{ "User-Agent" = "Lumina-Installer"; "Accept" = "application/vnd.github+json" }
+    $tag = ""
+    try {
+        $apiUrl = Apply-Mirror "https://api.github.com/repos/$repo/releases/latest"
+        $params = @{ Uri = $apiUrl; Headers = $headers; UseBasicParsing = $true; TimeoutSec = 15 }
+        if (-not [string]::IsNullOrWhiteSpace($script:ActiveProxy)) { $params.Proxy = $script:ActiveProxy }
+        $rel = Invoke-RestMethod @params
+        if ($rel -and $rel.PSObject.Properties["tag_name"] -and ([string]$rel.tag_name) -match "^v\d+\.\d+") {
+            $tag = [string]$rel.tag_name
+        }
+    } catch {}
+
+    if ([string]::IsNullOrWhiteSpace($tag)) {
+        try {
+            $tag = Get-LatestTagFromAtom $repo "^v\d+\.\d+"
+        } catch {
+            $tag = Get-LatestTagByRedirect $repo
+        }
+    }
+
+    $ver = $tag.TrimStart("v", "V")
+    $commitSha = Get-TagCommitSha $repo $tag
+    return [pscustomobject]@{
+        Tag       = $tag
+        Version   = $ver
+        AssetName = "lumina-$tag.zip"
+        Url       = "https://github.com/$repo/archive/refs/tags/$tag.zip"
+        CommitSha = $commitSha
+        Sha256    = ""
+        ShaUrl    = ""
+        IsArchive = $true
+    }
+}
+
+function Get-PluginRelease([string]$repo) {
+    $headers = @{ "User-Agent" = "Lumina-Installer"; "Accept" = "application/vnd.github+json" }
+    try {
+        $apiUrl = Apply-Mirror "https://api.github.com/repos/$repo/releases?per_page=30"
+        $params = @{ Uri = $apiUrl; Headers = $headers; UseBasicParsing = $true; TimeoutSec = 15 }
+        if (-not [string]::IsNullOrWhiteSpace($script:ActiveProxy)) { $params.Proxy = $script:ActiveProxy }
+        $rawRels = Invoke-RestMethod @params
+        $rels = if ($rawRels -is [System.Array]) { $rawRels } else { @($rawRels) }
+        $best = $null
+        $bestVer = ""
+        foreach ($rel in $rels) {
+            if ($rel.draft -or $rel.prerelease) { continue }
+            $t = [string]$rel.tag_name
+            if ($t -notmatch "^plugin-v(\d+\.\d+.*)$") { continue }
+            $v = $Matches[1]
+            $asset = $rel.assets | Where-Object { $_.name -like "lumina-extended-*.zip" } | Select-Object -First 1
+            if (-not $asset) { continue }
+            if ($null -eq $best -or (Compare-SemVer $v $bestVer) -gt 0) {
+                $best = $rel
+                $bestVer = $v
+            }
+        }
+        if ($best) {
+            $asset = $best.assets | Where-Object { $_.name -like "lumina-extended-*.zip" } | Select-Object -First 1
+            $sha256 = ""
+            if ($asset.PSObject.Properties.Name -contains "digest" -and $asset.digest -and $asset.digest -like "sha256:*") {
+                $sha256 = $asset.digest.Substring(7).Trim().ToLowerInvariant()
+            }
+            $shaAsset = $best.assets | Where-Object { $_.name -eq ($asset.name -replace "\.zip$", ".sha256") } | Select-Object -First 1
+            return [pscustomobject]@{
+                Tag       = [string]$best.tag_name
+                Version   = $bestVer
+                AssetName = [string]$asset.name
+                Url       = [string]$asset.browser_download_url
+                Sha256    = $sha256
+                ShaUrl    = if ($shaAsset) { [string]$shaAsset.browser_download_url } else { "" }
+            }
+        }
+    } catch {}
+
+    # Fallback: Atom feed filtered to plugin-v* tags
+    $tag = Get-LatestTagFromAtom $repo "^plugin-v\d+\.\d+"
+    $ver = $tag -replace "^plugin-v", ""
+    $name = "lumina-extended-$ver.zip"
+    $base = "https://github.com/$repo/releases/download/$tag/$name"
+    return [pscustomobject]@{
+        Tag       = $tag
+        Version   = $ver
+        AssetName = $name
+        Url       = $base
+        Sha256    = ""
+        ShaUrl    = ($base -replace "\.zip$", ".sha256")
+    }
+}
+
+function Get-GitHubRelease([string]$repo, [string]$assetPattern, [string]$fallbackAssetBuilder, [string]$tagPattern = "^v?\d+\.\d+") {
     $headers = @{ "User-Agent" = "Lumina-Installer"; "Accept" = "application/vnd.github+json" }
     $apiUrl = Apply-Mirror "https://api.github.com/repos/$repo/releases/latest"
     try {
@@ -655,7 +806,7 @@ function Get-GitHubRelease([string]$repo, [string]$assetPattern, [string]$fallba
 
     $tag = ""
     try {
-        $tag = Get-LatestTagFromAtom $repo
+        $tag = Get-LatestTagFromAtom $repo $tagPattern
     } catch {
         $tag = Get-LatestTagByRedirect $repo
     }
@@ -930,12 +1081,76 @@ function Update-MillenniumConfig([string]$steamDir, [bool]$enablePlugin) {
     Write-Ok (Msg $zhDone $enDone)
 }
 
-function Copy-CleanDir([string]$src, [string]$dst) {
+function Copy-CleanDir([string]$src, [string]$dst, [string[]]$excludeNames = @()) {
     if (Test-Path -LiteralPath $dst) {
         Remove-Item -LiteralPath $dst -Recurse -Force
     }
-    [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($dst)) | Out-Null
-    Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+    [System.IO.Directory]::CreateDirectory($dst) | Out-Null
+    $skip = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($n in $excludeNames) { [void]$skip.Add($n) }
+    foreach ($item in (Get-ChildItem -LiteralPath $src -Force)) {
+        if ($skip.Contains($item.Name)) { continue }
+        Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $dst $item.Name) -Recurse -Force
+    }
+}
+
+function Resolve-ThemeSourceDir([string]$root) {
+    if (Test-Path -LiteralPath (Join-Path $root "skin.json")) {
+        return $root
+    }
+    $nested = Join-Path $root "lumina"
+    if (Test-Path -LiteralPath (Join-Path $nested "skin.json")) {
+        return $nested
+    }
+    $dirs = @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)
+    if ($dirs.Count -eq 1 -and (Test-Path -LiteralPath (Join-Path $dirs[0].FullName "skin.json"))) {
+        return $dirs[0].FullName
+    }
+    return ""
+}
+
+function Resolve-PluginSourceDir([string]$root) {
+    if (Test-Path -LiteralPath (Join-Path $root "plugin.json")) {
+        return $root
+    }
+    $nested = Join-Path $root "lumina-extended"
+    if (Test-Path -LiteralPath (Join-Path $nested "plugin.json")) {
+        return $nested
+    }
+    $dirs = @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)
+    if ($dirs.Count -eq 1 -and (Test-Path -LiteralPath (Join-Path $dirs[0].FullName "plugin.json"))) {
+        return $dirs[0].FullName
+    }
+    return ""
+}
+
+function Write-ThemeMetadata([string]$themeDst, [string]$commitSha) {
+    if ([string]::IsNullOrWhiteSpace($commitSha)) { return }
+    $parts = $THEME_REPO.Split("/")
+    if ($parts.Count -ne 2) { return }
+    $meta = [pscustomobject]@{
+        commit = $commitSha
+        owner  = $parts[0]
+        repo   = $parts[1]
+    }
+    $metaPath = Join-Path $themeDst "metadata.json"
+    $json = $meta | ConvertTo-Json -Depth 5
+    [System.IO.File]::WriteAllText($metaPath, $json + "`n", (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Start-SteamNonElevated([string]$steamDir, [string[]]$argsList) {
+    $steamExe = Join-Path $steamDir "steam.exe"
+    if ((Test-IsAdmin) -and ($argsList.Count -eq 0)) {
+        try {
+            Start-Process -FilePath "explorer.exe" -ArgumentList ('"' + $steamExe + '"')
+            return
+        } catch {}
+    }
+    if ($argsList.Count -gt 0) {
+        Start-Process -FilePath $steamExe -ArgumentList $argsList -WorkingDirectory $steamDir
+    } else {
+        Start-Process -FilePath $steamExe -WorkingDirectory $steamDir
+    }
 }
 
 # ---- Main ----
@@ -950,10 +1165,10 @@ $script:ShouldPause = $Pause.IsPresent -or ($env:LUMINA_PAUSE -eq "1")
 $exitCode = 0
 $elevatedChildStarted = $false
 
-# Auto-detect sibling lumina/ folder when launched from an extracted release archive
+# Auto-detect sibling theme folder when launched from an extracted archive
 if ([string]::IsNullOrWhiteSpace($LocalDir) -and [string]::IsNullOrWhiteSpace($LocalZip) -and -not [string]::IsNullOrWhiteSpace($PSCommandPath)) {
     $here = [System.IO.Path]::GetDirectoryName($PSCommandPath)
-    if ($here -and (Test-Path -LiteralPath (Join-Path $here "lumina\skin.json"))) {
+    if ($here -and ((Test-Path -LiteralPath (Join-Path $here "lumina\skin.json")) -or (Test-Path -LiteralPath (Join-Path $here "skin.json")))) {
         $LocalDir = $here
     }
 }
@@ -981,16 +1196,28 @@ try {
         Write-Info (Msg "未检测到 Millennium" "Millennium not installed")
     }
     if ($installed.LuminaInstalled) {
-        $lvText = if ($installed.LuminaVersion) { $installed.LuminaVersion } else { Msg "未知版本" "unknown version" }
-        $plText = if ($installed.PluginInstalled) { Msg "已装配套插件" "plugin installed" } else { Msg "未装配套插件" "plugin not installed" }
-        Write-Info (Msg "已安装 Lumina：$lvText（$plText）" "Installed Lumina: $lvText ($plText)")
+        $lvText = if ($installed.LuminaVersion) { "v$($installed.LuminaVersion)" } else { Msg "未知版本" "unknown version" }
+        $legacyTag = if ($installed.LuminaIsLegacy) { Msg "，旧版仓库来源" ", legacy repo" } else { "" }
+        Write-Info (Msg "已安装 Lumina：$lvText$legacyTag" "Installed Lumina: $lvText$legacyTag")
     } else {
         Write-Info (Msg "未检测到 Lumina 主题" "Lumina theme not installed")
     }
+    if ($installed.PluginInstalled) {
+        $pvText = if ($installed.PluginVersion) { "v$($installed.PluginVersion)" } else { Msg "未知版本" "unknown version" }
+        Write-Info (Msg "已安装插件 Lumina Extended：$pvText" "Installed plugin Lumina Extended: $pvText")
+    } else {
+        Write-Info (Msg "未检测到插件 Lumina Extended" "Plugin Lumina Extended not installed")
+    }
 
     # Step 2: Check GitHub connectivity (direct, local proxy, mirror) before touching Steam
-    $hasLocalLumina = (-not [string]::IsNullOrWhiteSpace($LocalZip)) -or (-not [string]::IsNullOrWhiteSpace($LocalDir))
-    $needOnline = (-not $SkipMillennium) -or (-not $hasLocalLumina)
+    $wantPlugin = -not $NoPlugin
+    $hasLocalDir = -not [string]::IsNullOrWhiteSpace($LocalDir)
+    $hasLocalZip = -not [string]::IsNullOrWhiteSpace($LocalZip)
+    $hasLocalLumina = $hasLocalDir -or $hasLocalZip
+    $localPluginDir = if ($hasLocalDir) { Resolve-PluginSourceDir $LocalDir } else { "" }
+    $needOnlinePlugin = $wantPlugin -and (-not $hasLocalZip) -and ([string]::IsNullOrWhiteSpace($localPluginDir)) -and (-not $hasLocalDir)
+    $needOnline = (-not $SkipMillennium) -or (-not $hasLocalLumina) -or $needOnlinePlugin
+
     Write-Step 2 $totalSteps (Msg "检测网络连接与版本更新..." "Checking network connectivity and latest versions...")
     if ($needOnline) {
         Initialize-Network $installed.MillenniumProxy
@@ -1007,7 +1234,7 @@ try {
     if ($SkipMillennium) {
         Write-Warn (Msg "已跳过 Millennium 检查（-SkipMillennium）" "Skipped Millennium check (-SkipMillennium)")
     } else {
-        $milRel = Get-GitHubRelease "SteamClientHomebrew/Millennium" "millennium-*-windows-x86_64.zip" "millennium-{tag}-windows-x86_64.zip"
+        $milRel = Get-GitHubRelease $MILLENNIUM_REPO "millennium-*-windows-x86_64.zip" "millennium-{tag}-windows-x86_64.zip" "^v?\d+\.\d+"
         if ($Force -or -not $installed.MillenniumInstalled) {
             $needMillennium = $true
             Write-Info (Msg "将安装 Millennium $($milRel.Tag)" "Will install Millennium $($milRel.Tag)")
@@ -1025,50 +1252,49 @@ try {
         }
     }
 
-    # Decide Lumina + plugin action
-    $wantPlugin = -not $NoPlugin
+    # Decide Lumina theme action
     $needLumina = $false
     $lumRel = $null
-    if (-not [string]::IsNullOrWhiteSpace($LocalDir)) {
-        $localSkin = Join-Path $LocalDir "lumina\skin.json"
-        if (-not (Test-Path -LiteralPath $localSkin)) {
-            throw (Msg "本地目录缺少 lumina\skin.json：$LocalDir" "Local directory missing lumina\skin.json: $LocalDir")
+    $localThemeDir = ""
+    if ($hasLocalDir) {
+        $localThemeDir = Resolve-ThemeSourceDir $LocalDir
+        if ([string]::IsNullOrWhiteSpace($localThemeDir)) {
+            throw (Msg "本地目录缺少 skin.json：$LocalDir" "Local directory missing skin.json: $LocalDir")
         }
         $localVer = ""
         try {
-            $localVer = [string](([System.IO.File]::ReadAllText($localSkin, [System.Text.Encoding]::UTF8) | ConvertFrom-Json).version)
+            $localVer = [string](([System.IO.File]::ReadAllText((Join-Path $localThemeDir "skin.json"), [System.Text.Encoding]::UTF8) | ConvertFrom-Json).version)
         } catch {}
-        $missingPlugin = $wantPlugin -and (-not $installed.PluginInstalled) -and (Test-Path -LiteralPath (Join-Path $LocalDir "lumina-extended"))
-        if ($Force -or -not $installed.LuminaInstalled -or $missingPlugin -or [string]::IsNullOrWhiteSpace($localVer) -or (Compare-SemVer $installed.LuminaVersion $localVer) -lt 0) {
+        if ($Force -or -not $installed.LuminaInstalled -or $installed.LuminaIsLegacy -or [string]::IsNullOrWhiteSpace($localVer) -or (Compare-SemVer $installed.LuminaVersion $localVer) -lt 0) {
             $needLumina = $true
             Write-Info (Msg "将从本地目录安装 Lumina v$localVer" "Will install Lumina v$localVer from local directory")
         } else {
             Write-Ok (Msg "Lumina 已安装（本地 v$($installed.LuminaVersion) >= 包内 v$localVer），跳过覆盖" "Lumina already installed (v$($installed.LuminaVersion) >= v$localVer); skipping")
         }
-    } elseif (-not [string]::IsNullOrWhiteSpace($LocalZip)) {
+    } elseif ($hasLocalZip) {
         if (-not (Test-Path -LiteralPath $LocalZip)) {
             throw (Msg "指定的本地压缩包不存在：$LocalZip" "Local zip not found: $LocalZip")
         }
         $needLumina = $true
         Write-Info (Msg "将使用本地安装包：$LocalZip" "Will install from local package: $LocalZip")
     } else {
-        $lumRel = Get-GitHubRelease "Fisnetia/Lumina-Steam-Theme" "Lumina-*.zip" "Lumina-{ver}.zip"
-        $missingPlugin = $wantPlugin -and (-not $installed.PluginInstalled)
-        if ($Force -or -not $installed.LuminaInstalled -or $missingPlugin) {
+        $lumRel = Get-ThemeRelease $THEME_REPO
+        if ($Force -or -not $installed.LuminaInstalled) {
             $needLumina = $true
             $reason = if (-not $installed.LuminaInstalled) {
                 Msg "将安装 Lumina $($lumRel.Tag)" "Will install Lumina $($lumRel.Tag)"
-            } elseif ($missingPlugin) {
-                Msg "缺少配套插件 lumina-extended，将补装 Lumina $($lumRel.Tag)" "Missing lumina-extended plugin; will install Lumina $($lumRel.Tag)"
             } else {
                 Msg "将强制重装 Lumina $($lumRel.Tag)" "Force reinstalling Lumina $($lumRel.Tag)"
             }
             Write-Info $reason
+        } elseif ($installed.LuminaIsLegacy) {
+            $needLumina = $true
+            Write-Info (Msg "检测到旧版来源（v$($installed.LuminaVersion)），将迁移至新仓库 $($lumRel.Tag)" "Legacy theme source detected (v$($installed.LuminaVersion)); migrating to $($lumRel.Tag)")
         } elseif ([string]::IsNullOrWhiteSpace($installed.LuminaVersion)) {
             $needLumina = $true
             Write-Info (Msg "无法识别本地 Lumina 版本，将更新至 $($lumRel.Tag)" "Local Lumina version unknown; will update to $($lumRel.Tag)")
         } else {
-            $cmpLum = Compare-SemVer $installed.LuminaVersion $lumRel.Tag
+            $cmpLum = Compare-SemVer $installed.LuminaVersion $lumRel.Version
             if ($cmpLum -lt 0) {
                 $needLumina = $true
                 Write-Info (Msg "发现 Lumina 更新：v$($installed.LuminaVersion) -> $($lumRel.Tag)" "Lumina update available: v$($installed.LuminaVersion) -> $($lumRel.Tag)")
@@ -1078,11 +1304,54 @@ try {
         }
     }
 
-    $needConfigUpdate = (-not $installed.ThemeActive) -or ($wantPlugin -and (-not $installed.PluginEnabled))
+    # Decide Lumina Extended plugin action independently
+    $needPlugin = $false
+    $pluginRel = $null
+    if (-not $wantPlugin) {
+        Write-Warn (Msg "已跳过 Lumina Extended 插件检查（-NoPlugin）" "Skipped Lumina Extended plugin check (-NoPlugin)")
+    } elseif ($hasLocalDir) {
+        if (-not [string]::IsNullOrWhiteSpace($localPluginDir)) {
+            $localPluginVer = ""
+            try {
+                $localPluginVer = [string](([System.IO.File]::ReadAllText((Join-Path $localPluginDir "plugin.json"), [System.Text.Encoding]::UTF8) | ConvertFrom-Json).version)
+            } catch {}
+            if ($Force -or -not $installed.PluginInstalled -or [string]::IsNullOrWhiteSpace($localPluginVer) -or (Compare-SemVer $installed.PluginVersion $localPluginVer) -lt 0) {
+                $needPlugin = $true
+                Write-Info (Msg "将从本地目录安装插件 Lumina Extended v$localPluginVer" "Will install plugin Lumina Extended v$localPluginVer from local directory")
+            } else {
+                Write-Ok (Msg "插件 Lumina Extended 已安装（本地 v$($installed.PluginVersion) >= 包内 v$localPluginVer），跳过覆盖" "Plugin Lumina Extended already installed (v$($installed.PluginVersion) >= v$localPluginVer); skipping")
+            }
+        }
+    } elseif (-not $hasLocalZip) {
+        $pluginRel = Get-PluginRelease $THEME_REPO
+        if ($Force -or -not $installed.PluginInstalled) {
+            $needPlugin = $true
+            $pReason = if (-not $installed.PluginInstalled) {
+                Msg "将安装插件 Lumina Extended v$($pluginRel.Version)" "Will install plugin Lumina Extended v$($pluginRel.Version)"
+            } else {
+                Msg "将强制重装插件 Lumina Extended v$($pluginRel.Version)" "Force reinstalling plugin Lumina Extended v$($pluginRel.Version)"
+            }
+            Write-Info $pReason
+        } elseif ([string]::IsNullOrWhiteSpace($installed.PluginVersion)) {
+            $needPlugin = $true
+            Write-Info (Msg "无法识别本地插件版本，将更新至 v$($pluginRel.Version)" "Local plugin version unknown; will update to v$($pluginRel.Version)")
+        } else {
+            $cmpPlugin = Compare-SemVer $installed.PluginVersion $pluginRel.Version
+            if ($cmpPlugin -lt 0) {
+                $needPlugin = $true
+                Write-Info (Msg "发现插件更新：v$($installed.PluginVersion) -> v$($pluginRel.Version)" "Plugin update available: v$($installed.PluginVersion) -> v$($pluginRel.Version)")
+            } else {
+                Write-Ok (Msg "插件 Lumina Extended 已是最新（本地 v$($installed.PluginVersion)，线上 v$($pluginRel.Version)），跳过下载" "Plugin Lumina Extended is up to date (local v$($installed.PluginVersion), latest v$($pluginRel.Version)); skipping")
+            }
+        }
+    }
 
-    if (-not $needMillennium -and -not $needLumina -and -not $needConfigUpdate) {
+    $willHavePlugin = $wantPlugin -and ($installed.PluginInstalled -or $needPlugin -or $hasLocalZip)
+    $needConfigUpdate = (-not $installed.ThemeActive) -or ($willHavePlugin -and (-not $installed.PluginEnabled))
+
+    if (-not $needMillennium -and -not $needLumina -and -not $needPlugin -and -not $needConfigUpdate) {
         Write-Host ""
-        Write-Ok (Msg "Millennium、Lumina 及配置均已是最新状态，无需关闭或重启 Steam！（如需强制重装可加 -Force）" "Millennium, Lumina, and configuration are already up to date. No Steam restart needed! (Use -Force to reinstall)")
+        Write-Ok (Msg "Millennium、Lumina、插件及配置均已是最新状态，无需关闭或重启 Steam！（如需强制重装可加 -Force）" "Millennium, Lumina, plugin, and configuration are already up to date. No Steam restart needed! (Use -Force to reinstall)")
         return
     }
 
@@ -1097,12 +1366,19 @@ try {
             }
         }
         if ($needLumina) {
-            $lumTarget = if ($lumRel) { $lumRel.Tag } elseif (-not [string]::IsNullOrWhiteSpace($LocalDir)) { Msg "本地目录" "local folder" } else { [System.IO.Path]::GetFileName($LocalZip) }
-            $plNote = if ($wantPlugin) { Msg "（含插件）" " (+ plugin)" } else { "" }
+            $lumTarget = if ($lumRel) { $lumRel.Tag } elseif ($hasLocalDir) { Msg "本地目录" "local folder" } else { [System.IO.Path]::GetFileName($LocalZip) }
             if ($installed.LuminaInstalled -and $installed.LuminaVersion) {
-                $plan.Add((Msg "更新 Lumina：v$($installed.LuminaVersion) -> $lumTarget$plNote" "Update Lumina: v$($installed.LuminaVersion) -> $lumTarget$plNote"))
+                $plan.Add((Msg "更新 Lumina 主题：v$($installed.LuminaVersion) -> $lumTarget" "Update Lumina theme: v$($installed.LuminaVersion) -> $lumTarget"))
             } else {
-                $plan.Add((Msg "安装 Lumina：$lumTarget$plNote" "Install Lumina: $lumTarget$plNote"))
+                $plan.Add((Msg "安装 Lumina 主题：$lumTarget" "Install Lumina theme: $lumTarget"))
+            }
+        }
+        if ($needPlugin) {
+            $plTarget = if ($pluginRel) { "v$($pluginRel.Version)" } else { Msg "本地目录" "local folder" }
+            if ($installed.PluginInstalled -and $installed.PluginVersion) {
+                $plan.Add((Msg "更新插件 Lumina Extended：v$($installed.PluginVersion) -> $plTarget" "Update plugin Lumina Extended: v$($installed.PluginVersion) -> $plTarget"))
+            } else {
+                $plan.Add((Msg "安装插件 Lumina Extended：$plTarget" "Install plugin Lumina Extended: $plTarget"))
             }
         }
         if ($needConfigUpdate) {
@@ -1142,24 +1418,38 @@ try {
     $luminaZip = ""
     $luminaLabel = ""
     if ($needLumina) {
-        if (-not [string]::IsNullOrWhiteSpace($LocalDir)) {
+        if ($hasLocalDir) {
             $luminaLabel = Msg "本地包" "local"
-            Write-Ok (Msg "就绪：$LocalDir" "Ready: $LocalDir")
-        } elseif (-not [string]::IsNullOrWhiteSpace($LocalZip)) {
+            Write-Ok (Msg "就绪：$localThemeDir" "Ready: $localThemeDir")
+        } elseif ($hasLocalZip) {
             $luminaZip = (Resolve-Path -LiteralPath $LocalZip).Path
             $luminaLabel = [System.IO.Path]::GetFileName($luminaZip)
             Write-Ok (Msg "就绪：$luminaZip" "Ready: $luminaZip")
         } else {
             $luminaLabel = $lumRel.Tag
-            Write-Info (Msg "正在下载 Lumina $luminaLabel..." "Downloading Lumina $luminaLabel...")
+            Write-Info (Msg "正在下载 Lumina 主题 $luminaLabel..." "Downloading Lumina theme $luminaLabel...")
             $luminaZip = Join-Path $tmpRoot $lumRel.AssetName
             Download-File $lumRel.Url $luminaZip
-            Write-Ok (Msg "Lumina $luminaLabel 下载完成" "Lumina $luminaLabel downloaded")
-            Assert-PackageHash "Lumina" $luminaZip $lumRel $tmpRoot
+            Write-Ok (Msg "Lumina 主题 $luminaLabel 下载完成" "Lumina theme $luminaLabel downloaded")
+            if (-not $lumRel.IsArchive) {
+                Assert-PackageHash "Lumina" $luminaZip $lumRel $tmpRoot
+            }
         }
     }
 
-    if (-not $needMillennium -and -not $needLumina) {
+    $pluginZip = ""
+    if ($needPlugin) {
+        if ($hasLocalDir -and -not [string]::IsNullOrWhiteSpace($localPluginDir)) {
+            Write-Ok (Msg "就绪：$localPluginDir" "Ready: $localPluginDir")
+        } else {
+            Write-Info (Msg "正在下载插件 Lumina Extended v$($pluginRel.Version)..." "Downloading plugin Lumina Extended v$($pluginRel.Version)...")
+            $pluginZip = Join-Path $tmpRoot $pluginRel.AssetName
+            Download-File $pluginRel.Url $pluginZip
+            Assert-PackageHash "Lumina Extended" $pluginZip $pluginRel $tmpRoot
+        }
+    }
+
+    if (-not $needMillennium -and -not $needLumina -and -not $needPlugin) {
         Write-Info (Msg "无需下载安装包，仅需更新配置" "No downloads needed; updating config only")
     }
 
@@ -1174,41 +1464,59 @@ try {
         Write-Ok (Msg "Millennium $($milRel.Tag) 已安装" "Millennium $($milRel.Tag) installed")
     }
 
-    $installPlugin = $wantPlugin
     if ($needLumina) {
         $pkgRoot = ""
-        if (-not [string]::IsNullOrWhiteSpace($LocalDir)) {
+        if ($hasLocalDir) {
             $pkgRoot = (Resolve-Path -LiteralPath $LocalDir).Path
+            $themeSrc = $localThemeDir
         } else {
             $pkgRoot = Join-Path $tmpRoot "lumina-pkg"
             Extract-ZipSafe $luminaZip $pkgRoot
+            $themeSrc = Resolve-ThemeSourceDir $pkgRoot
         }
-
-        $themeSrc = Join-Path $pkgRoot "lumina"
-        if (-not (Test-Path -LiteralPath (Join-Path $themeSrc "skin.json"))) {
-            throw (Msg "安装包内缺少 lumina/skin.json" "Package is missing lumina/skin.json")
+        if ([string]::IsNullOrWhiteSpace($themeSrc)) {
+            throw (Msg "安装包内缺少 skin.json" "Package is missing skin.json")
         }
         $themeDst = Join-Path $steamDir "millennium\themes\lumina"
-        Copy-CleanDir $themeSrc $themeDst
+        Copy-CleanDir $themeSrc $themeDst @(".git", ".github", ".gitignore")
+        if ($lumRel -and $lumRel.CommitSha) {
+            Write-ThemeMetadata $themeDst $lumRel.CommitSha
+        }
         Write-Ok (Msg "Lumina $luminaLabel 主题已安装" "Lumina $luminaLabel theme installed")
 
-        if ($wantPlugin) {
-            $pluginSrc = Join-Path $pkgRoot "lumina-extended"
-            if (Test-Path -LiteralPath $pluginSrc) {
+        # Support legacy all-in-one local zip containing lumina-extended/
+        if ($hasLocalZip -and $wantPlugin -and -not $needPlugin) {
+            $bundledPlugin = Resolve-PluginSourceDir $pkgRoot
+            if (-not [string]::IsNullOrWhiteSpace($bundledPlugin)) {
                 $pluginDst = Join-Path $steamDir "millennium\plugins\lumina-extended"
-                Copy-CleanDir $pluginSrc $pluginDst
-                Write-Ok (Msg "配套插件 lumina-extended 已安装" "Companion plugin lumina-extended installed")
-            } else {
-                Write-Warn (Msg "安装包内未包含 lumina-extended，已跳过插件安装" "lumina-extended not found in package; skipping plugin")
-                $installPlugin = $false
+                Copy-CleanDir $bundledPlugin $pluginDst
+                Write-Ok (Msg "配套插件 Lumina Extended 已安装" "Companion plugin Lumina Extended installed")
             }
-        } else {
-            Write-Warn (Msg "已跳过 lumina-extended 插件安装（-NoPlugin）" "Skipped lumina-extended plugin (-NoPlugin)")
         }
     }
 
-    if ($needConfigUpdate -or $needMillennium -or $needLumina) {
-        Update-MillenniumConfig $steamDir $installPlugin
+    if ($needPlugin) {
+        $pluginSrc = ""
+        if ($hasLocalDir -and -not [string]::IsNullOrWhiteSpace($localPluginDir)) {
+            $pluginSrc = $localPluginDir
+        } else {
+            $pluginPkgRoot = Join-Path $tmpRoot "plugin-pkg"
+            Extract-ZipSafe $pluginZip $pluginPkgRoot
+            $pluginSrc = Resolve-PluginSourceDir $pluginPkgRoot
+        }
+        if ([string]::IsNullOrWhiteSpace($pluginSrc)) {
+            throw (Msg "插件安装包内缺少 plugin.json" "Plugin package is missing plugin.json")
+        }
+        $pluginDst = Join-Path $steamDir "millennium\plugins\lumina-extended"
+        Copy-CleanDir $pluginSrc $pluginDst
+        $plLabel = if ($pluginRel) { "v$($pluginRel.Version)" } else { Msg "本地包" "local" }
+        Write-Ok (Msg "配套插件 Lumina Extended $plLabel 已安装" "Companion plugin Lumina Extended $plLabel installed")
+    }
+
+    $pluginPresent = Test-Path -LiteralPath (Join-Path $steamDir "millennium\plugins\lumina-extended\plugin.json")
+    $enablePlugin = $wantPlugin -and $pluginPresent
+    if ($needConfigUpdate -or $needMillennium -or $needLumina -or $needPlugin) {
+        Update-MillenniumConfig $steamDir $enablePlugin
     }
 
     # Step 6: Restart Steam
@@ -1216,12 +1524,7 @@ try {
     if ($NoRestart) {
         Write-Warn (Msg "已跳过重启 Steam（-NoRestart），请手动启动 Steam。" "Skipped Steam restart (-NoRestart). Please launch Steam manually.")
     } else {
-        $steamExe = Join-Path $steamDir "steam.exe"
-        if ($SteamArgs.Count -gt 0) {
-            Start-Process -FilePath $steamExe -ArgumentList $SteamArgs -WorkingDirectory $steamDir
-        } else {
-            Start-Process -FilePath $steamExe -WorkingDirectory $steamDir
-        }
+        Start-SteamNonElevated $steamDir $SteamArgs
         Write-Ok (Msg "Steam 已启动，全部完成！" "Steam launched. All done!")
     }
 } catch {
@@ -1231,6 +1534,9 @@ try {
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if (-not $elevatedChildStarted -and -not [string]::IsNullOrWhiteSpace($CleanupScript) -and (Test-Path -LiteralPath $CleanupScript)) {
+        Remove-Item -LiteralPath $CleanupScript -Force -ErrorAction SilentlyContinue
     }
     if (-not $elevatedChildStarted -and $script:ShouldPause) {
         Wait-BeforeExit
