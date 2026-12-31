@@ -552,8 +552,8 @@
     /* ---- web pages (Store, Community) ----
      * Other sites, without access to this database: the main window hands the
      * plugin a still of its backdrop, and web pages show it behind their
-     * content (css/conditions/backdrop-wallpaper.css). Without the plugin they
-     * use the default wallpaper. */
+     * content (css/conditions/backdrop-wallpaper.css). Without the plugin web
+     * pages keep Steam's own background instead of showing the default still. */
 
     const isWeb = /(^|\.)(steampowered|steamcommunity)\.com$/.test(location.hostname);
     let shared = null;
@@ -608,13 +608,14 @@
     }
 
     if (isWeb) {
-        html.classList.add("lm-web");
         // the still comes over IPC, sent again only when it changed; plugins
         // before Still serve it from their file server (Status().still)
-        let version = null, url = DEFAULT_URL;
+        let version = null, url = null, waitTries = 0;
         const refresh = async () => {
+            let ok = false;
             try {
                 const s = await callPlugin("Still", { have: version });
+                ok = true;
                 if (s && s.version && s.version !== version && s.data) {
                     version = s.version;
                     url = `data:image/jpeg;base64,${s.data}`;
@@ -626,10 +627,25 @@
                     html.style.removeProperty("--lm-web-dim");
                 }
             } catch {
-                try { const s = await callPlugin("Status"); if (s && s.still) url = s.still; } catch {}
+                try {
+                    const s = await callPlugin("Status");
+                    if (s && s.still) { ok = true; url = s.still; }
+                } catch {}
             }
-            const value = `url("${url}")`;
-            if (html.style.getPropertyValue("--lm-web-wallpaper") !== value) html.style.setProperty("--lm-web-wallpaper", value);
+            if (ok && url) {
+                waitTries = 0;
+                const value = `url("${url}")`;
+                if (html.style.getPropertyValue("--lm-web-wallpaper") !== value) html.style.setProperty("--lm-web-wallpaper", value);
+                html.classList.add("lm-web");
+            } else {
+                html.classList.remove("lm-web");
+                html.style.removeProperty("--lm-web-wallpaper");
+                html.style.removeProperty("--lm-web-dim");
+                if (ok && waitTries < 4) {
+                    waitTries++;
+                    setTimeout(() => { if (document.visibilityState === "visible") refresh(); }, 1500);
+                }
+            }
         };
         refresh();
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });

@@ -60,7 +60,7 @@ html.lm-web body::before {
             color-mix(in srgb, var(--lm-t) max(var(--lm-web-dim, 55%), var(--lm-wall-dim, 18%)), transparent),
             color-mix(in srgb, var(--lm-t) max(var(--lm-web-dim, 55%), var(--lm-wall-dim, 18%)), transparent)
         ),
-        var(--lm-web-wallpaper, url("../../images/wallpaper.jpg")) center / cover;
+        var(--lm-web-wallpaper) center / cover;
     filter: blur(max(var(--lm-blur-px), 12px)) saturate(1.15);
 }
 
