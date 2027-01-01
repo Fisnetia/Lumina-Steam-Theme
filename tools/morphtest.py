@@ -8,7 +8,6 @@ and report the surface used, pages at once, native popups, and whether
 Steam's own menu showed while the host hid. Then clicks the first Library
 item from the in-page panel. Navigation uses the nav labels.
 """
-import base64
 import json
 import os
 import sys
