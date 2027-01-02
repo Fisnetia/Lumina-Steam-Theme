@@ -12,6 +12,7 @@ param(
     [string]$PortFile
 )
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Web.Extensions
 
 # port files of earlier servers: skip files written within 10s to avoid racing another startup
 try {
@@ -22,6 +23,7 @@ try {
 } catch { }
 
 $rootList = @($Roots -split '\|' | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFullPath($_).TrimEnd('\') + '\' })
+$listCache = [System.Collections.Concurrent.ConcurrentDictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
 
 $mime = @{
     '.html' = 'text/html; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'
@@ -49,7 +51,7 @@ if (-not $listener) { exit 1 }
 Set-Content -LiteralPath $PortFile -Value $p -Encoding ascii
 
 $handler = {
-    param($ctx, $token, $rootList, $mime)
+    param($ctx, $token, $rootList, $mime, $listCache)
     $req = $ctx.Request
     $res = $ctx.Response
     $CHUNK = 32MB
@@ -60,9 +62,104 @@ $handler = {
         if ($req.HttpMethod -eq 'OPTIONS') { $res.StatusCode = 204; return }
         if ($req.HttpMethod -ne 'GET' -and $req.HttpMethod -ne 'HEAD') { $res.StatusCode = 405; return }
 
-        # /<token>/<root>/<path...>
+        # /<token>/_list[?refresh=1] or /<token>/<root>/<path...>
         $parts = $req.Url.AbsolutePath.TrimStart('/').Split('/')
-        if ($parts.Length -lt 3 -or $parts[0] -ne $token) { $res.StatusCode = 404; return }
+        if ($parts.Length -lt 2 -or $parts[0] -ne $token) { $res.StatusCode = 404; return }
+
+        if ($parts.Length -eq 2 -and $parts[1] -eq '_list') {
+            if ($req.QueryString['refresh'] -eq '1') { $listCache.Clear() }
+            $utf8Strict = [System.Text.UTF8Encoding]::new($false, $true)
+            $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+            $ser.MaxJsonLength = [int]::MaxValue
+            $items = New-Object System.Collections.Generic.List[object]
+            $alive = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+            for ($ri = 0; $ri -lt $rootList.Count; $ri++) {
+                $root = $rootList[$ri]
+                if (-not [IO.Directory]::Exists($root)) { continue }
+                $dirs = $null
+                try { $dirs = [IO.Directory]::EnumerateDirectories($root) } catch { continue }
+                foreach ($dir in $dirs) {
+                    [void]$alive.Add($dir)
+                    $name = [IO.Path]::GetFileName($dir)
+                    $cached = $null
+                    if (-not $listCache.TryGetValue($dir, [ref]$cached)) {
+                        $pj = [IO.Path]::Combine($dir, 'project.json')
+                        if (-not [IO.File]::Exists($pj)) { continue }
+                        try {
+                            $rawBytes = [IO.File]::ReadAllBytes($pj)
+                            if ($rawBytes.Length -eq 0) { continue }
+                            $text = $null
+                            try {
+                                $text = $utf8Strict.GetString($rawBytes)
+                            } catch {
+                                $text = [System.Text.Encoding]::Default.GetString($rawBytes)
+                            }
+                            if ($text.Length -gt 0 -and $text[0] -eq [char]0xFEFF) { $text = $text.Substring(1) }
+                            $text = [regex]::Replace($text, '[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]', '')
+                            $p = $ser.DeserializeObject($text)
+                            if (-not ($p -is [System.Collections.Generic.IDictionary[string, object]])) { continue }
+                            $tags = New-Object System.Collections.Generic.List[string]
+                            $seenTags = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+                            if ($p.ContainsKey('tags') -and $null -ne $p['tags']) {
+                                foreach ($tv in @($p['tags'])) {
+                                    if ($tv -is [string]) {
+                                        $t = $tv.Trim()
+                                        if ($t.Length -gt 0 -and $seenTags.Add($t)) {
+                                            $tags.Add($t)
+                                            if ($tags.Count -ge 12) { break }
+                                        }
+                                    }
+                                }
+                            }
+                            $wid = ''
+                            if ($p.ContainsKey('workshopid') -and $null -ne $p['workshopid'] -and ($p['workshopid'] -is [string] -or $p['workshopid'] -is [ValueType])) {
+                                $wid = [string]$p['workshopid']
+                            } elseif ($name -match '^\d+$') {
+                                $wid = $name
+                            }
+                            $rawTitle = if ($p.ContainsKey('title')) { $p['title'] } else { $null }
+                            $rawType = if ($p.ContainsKey('type')) { $p['type'] } else { $null }
+                            $rawFile = if ($p.ContainsKey('file')) { $p['file'] } else { $null }
+                            $rawPrev = if ($p.ContainsKey('preview')) { $p['preview'] } else { $null }
+                            $rawRating = if ($p.ContainsKey('contentrating')) { $p['contentrating'] } else { $null }
+                            $cached = @{
+                                title         = if ($rawTitle -is [string] -and $rawTitle.Length -gt 0) { $rawTitle } else { $null }
+                                type          = if ($rawType -is [string]) { $rawType.ToLowerInvariant() } else { '' }
+                                file          = if ($rawFile -is [string]) { $rawFile } else { '' }
+                                preview       = if ($rawPrev -is [string]) { $rawPrev } else { '' }
+                                tags          = $tags.ToArray()
+                                contentrating = if ($rawRating -is [string]) { $rawRating } else { '' }
+                                workshopid    = $wid
+                            }
+                            $listCache[$dir] = $cached
+                        } catch { continue }
+                    }
+                    $items.Add(@{
+                        id            = "$ri/$name"
+                        title         = if ($cached.title) { $cached.title } else { $name }
+                        type          = $cached.type
+                        file          = $cached.file
+                        preview       = $cached.preview
+                        tags          = $cached.tags
+                        contentrating = $cached.contentrating
+                        workshopid    = $cached.workshopid
+                    })
+                }
+            }
+            $dummy = $null
+            foreach ($k in $listCache.Keys) {
+                if (-not $alive.Contains($k)) { [void]$listCache.TryRemove($k, [ref]$dummy) }
+            }
+            $json = $ser.Serialize($items)
+            $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+            $res.ContentType = 'application/json; charset=utf-8'
+            $res.AddHeader('Cache-Control', 'no-store')
+            $res.ContentLength64 = $bytes.Length
+            if ($req.HttpMethod -ne 'HEAD') { $res.OutputStream.Write($bytes, 0, $bytes.Length) }
+            return
+        }
+
+        if ($parts.Length -lt 3) { $res.StatusCode = 404; return }
         $ri = 0
         if (-not [int]::TryParse($parts[1], [ref]$ri) -or $ri -lt 0 -or $ri -ge $rootList.Count) { $res.StatusCode = 404; return }
         $root = $rootList[$ri]
@@ -166,7 +263,7 @@ try {
         $ctx = $listener.EndGetContext($async)
         $ps = [PowerShell]::Create()
         $ps.RunspacePool = $pool
-        [void]$ps.AddScript($handler).AddArgument($ctx).AddArgument($Token).AddArgument($rootList).AddArgument($mime)
+        [void]$ps.AddScript($handler).AddArgument($ctx).AddArgument($Token).AddArgument($rootList).AddArgument($mime).AddArgument($listCache)
         [void]$jobs.Add(@{ ps = $ps; handle = $ps.BeginInvoke() })
         & $tidyJobs
     }

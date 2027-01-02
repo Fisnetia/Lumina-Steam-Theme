@@ -10,15 +10,18 @@ const TRANSPARENT_FLAG = "274";
 
 // whether the backdrop is Acrylic, as the backend last heard; window.open
 // needs it synchronously
-let acrylicOn = false;
-window.__lmExtendedSetAcrylic = (on) => { acrylicOn = !!on; };
+let acrylicOn = false, stateKnown = false;
+window.__lmExtendedSetAcrylic = (on) => { acrylicOn = !!on; stateKnown = true; };
 
 const call = (method, args) => {
     try {
         if (typeof Millennium === "undefined" || typeof Millennium.callServerMethod !== "function") return;
         Promise.resolve(Millennium.callServerMethod(pluginName, method, args)).then((res) => {
             const r = typeof res === "string" ? JSON.parse(res) : res;
-            if (r && typeof r.enabled === "boolean") acrylicOn = r.enabled;
+            if (r && typeof r.enabled === "boolean") {
+                acrylicOn = r.enabled;
+                stateKnown = true;
+            }
         }).catch(() => {});
     } catch {}
 };
@@ -30,7 +33,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 const patchSoon = (delays) => {
-    for (const ms of delays) setTimeout(patchAcrylic, ms);
+    for (const ms of delays) setTimeout(() => { if (!stateKnown || acrylicOn) patchAcrylic(); }, ms);
 };
 
 // windows opened in a burst share one patch, plus one more once they have

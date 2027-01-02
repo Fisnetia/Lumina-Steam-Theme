@@ -67,6 +67,8 @@ int TerminateProcess(void *h, uint32_t code);
 int GetExitCodeProcess(void *h, uint32_t *code);
 int CloseHandle(void *h);
 int RemoveDirectoryW(const uint16_t *path);
+int DeleteFileW(const uint16_t *path);
+uint32_t GetFileAttributesW(const uint16_t *path);
 uint32_t GetCurrentProcessId(void);
 void *CreateToolhelp32Snapshot(uint32_t flags, uint32_t pid);
 int Process32FirstW(void *snap, LMWE_PROCESSENTRY32W *entry);
@@ -138,6 +140,7 @@ local function random_hex(bytes)
 end
 
 local function read_file(path)
+    if type(path) ~= "string" or #path == 0 then return nil end
     local f = io.open(path, "rb")
     if not f then return nil end
     local data = f:read("*a")
@@ -146,19 +149,91 @@ local function read_file(path)
 end
 
 local function is_dir(path)
-    local ok, entries = pcall(function() return require("fs").list(path) end)
-    return ok and entries ~= nil
+    if type(path) ~= "string" or #path == 0 then return false end
+    local attr = kernel32.GetFileAttributesW(wide(path))
+    return attr ~= 0xFFFFFFFF and bit.band(attr, 0x10) ~= 0
+end
+
+local function is_valid_utf8(s)
+    local i, len = 1, #s
+    while i <= len do
+        local b1 = s:byte(i)
+        if b1 < 0x80 then
+            i = i + 1
+        elseif b1 >= 0xC2 and b1 <= 0xDF then
+            local b2 = s:byte(i + 1)
+            if not b2 or b2 < 0x80 or b2 > 0xBF then return false end
+            i = i + 2
+        elseif b1 >= 0xE0 and b1 <= 0xEF then
+            local b2, b3 = s:byte(i + 1, i + 2)
+            if not b2 or not b3 or b2 < 0x80 or b2 > 0xBF or b3 < 0x80 or b3 > 0xBF then return false end
+            if b1 == 0xE0 and b2 < 0xA0 then return false end
+            if b1 == 0xED and b2 >= 0xA0 then return false end   -- UTF-16 surrogates
+            i = i + 3
+        elseif b1 >= 0xF0 and b1 <= 0xF4 then
+            local b2, b3, b4 = s:byte(i + 1, i + 3)
+            if not b2 or not b3 or not b4 or b2 < 0x80 or b2 > 0xBF or b3 < 0x80 or b3 > 0xBF or b4 < 0x80 or b4 > 0xBF then return false end
+            if b1 == 0xF0 and b2 < 0x90 then return false end
+            if b1 == 0xF4 and b2 > 0x8F then return false end
+            i = i + 4
+        else
+            return false
+        end
+    end
+    return true
+end
+
+local function to_valid_utf8(s)
+    if type(s) ~= "string" or #s == 0 then return "" end
+    if is_valid_utf8(s) then return s end
+    -- Windows ANSI (CP_ACP = 0) -> UTF-16 -> UTF-8
+    local wn = kernel32.MultiByteToWideChar(0, 0, s, #s, nil, 0)
+    if wn > 0 then
+        local wbuf = ffi.new("uint16_t[?]", wn)
+        if kernel32.MultiByteToWideChar(0, 0, s, #s, wbuf, wn) > 0 then
+            local un = kernel32.WideCharToMultiByte(65001, 0, wbuf, wn, nil, 0, nil, nil)
+            if un > 0 then
+                local ubuf = ffi.new("char[?]", un)
+                if kernel32.WideCharToMultiByte(65001, 0, wbuf, wn, ubuf, un, nil, nil) > 0 then
+                    local out = ffi.string(ubuf, un)
+                    if is_valid_utf8(out) then return out end
+                end
+            end
+        end
+    end
+    return (s:gsub("[\128-\255]", "?"))
+end
+
+local function utf8_to_ansi(s)
+    if type(s) ~= "string" or #s == 0 then return "" end
+    local wn = kernel32.MultiByteToWideChar(65001, 0, s, #s, nil, 0)
+    if wn <= 0 then return s end
+    local wbuf = ffi.new("uint16_t[?]", wn)
+    if kernel32.MultiByteToWideChar(65001, 0, s, #s, wbuf, wn) <= 0 then return s end
+    local an = kernel32.WideCharToMultiByte(0, 0, wbuf, wn, nil, 0, nil, nil)
+    if an <= 0 then return s end
+    local abuf = ffi.new("char[?]", an)
+    if kernel32.WideCharToMultiByte(0, 0, wbuf, wn, abuf, an, nil, nil) <= 0 then return s end
+    return ffi.string(abuf, an)
+end
+
+local function read_file_u8(path)
+    return read_file(path) or read_file(utf8_to_ansi(path))
+end
+
+local function temp_dir()
+    return to_valid_utf8(os.getenv("TEMP") or "C:\\Windows\\Temp")
 end
 
 local function plugin_dir()
     local src = debug.getinfo(1, "S").source:gsub("^@", "")
-    return (src:gsub("[/\\][^/\\]+$", ""))   -- .../lumina-extended/backend
+    return to_valid_utf8((src:gsub("[/\\][^/\\]+$", "")))   -- .../lumina-extended/backend
 end
 
 local cached_version = nil
 local function plugin_version()
     if cached_version then return cached_version end
-    local raw = read_file(plugin_dir() .. "\\..\\plugin.json")
+    local raw = read_file_u8(plugin_dir() .. "\\..\\plugin.json")
     if raw then
         local ok, meta = pcall(json.decode, raw)
         if ok and type(meta) == "table" and type(meta.version) == "string" then
@@ -182,9 +257,9 @@ local roots = {}
 
 local function find_roots()
     roots = {}
-    local steam = millennium.steam_path()
+    local steam = to_valid_utf8(millennium.steam_path())
     local libraries = { steam }
-    local vdf = read_file(steam .. "\\steamapps\\libraryfolders.vdf") or ""
+    local vdf = read_file_u8(steam .. "\\steamapps\\libraryfolders.vdf") or ""
     for path in vdf:gmatch('"path"%s+"([^"]+)"') do
         libraries[#libraries + 1] = (path:gsub("\\\\", "\\"))
     end
@@ -232,7 +307,7 @@ local function stop_server()
         kernel32.CloseHandle(server.process)
         server.process = nil
     end
-    if server.port_file then os.remove(server.port_file) end
+    if server.port_file then kernel32.DeleteFileW(wide(server.port_file)) end
     server.base = nil
     server.port_file = nil
     server.token = nil
@@ -245,7 +320,7 @@ local function start_server()
     server.base = nil
     server.roots_key = table.concat(roots, "|")
     server.token = random_hex(16)
-    server.port_file = (os.getenv("TEMP") or "C:\\Windows\\Temp") .. "\\lumina-extended-" .. server.token .. ".port"
+    server.port_file = temp_dir() .. "\\lumina-extended-" .. server.token .. ".port"
     local script = plugin_dir() .. "\\server.ps1"
     local port = 47000 + (tonumber(server.token:sub(1, 4), 16) % 2000)
     local cmd = string.format(
@@ -268,8 +343,9 @@ end
 
 function Status(args)
     local retry = parse_flag(args, "retry")
+    local refresh = parse_flag(args, "refresh")
     local alive = server_alive()
-    if retry or #roots == 0 then
+    if retry or refresh or #roots == 0 then
         pcall(find_roots)
     end
     if #roots == 0 then
@@ -285,6 +361,9 @@ function Status(args)
     if retry then
         stop_server()
         server.auto_retried = false
+    elseif refresh and server.tried and table.concat(roots, "|") ~= server.roots_key then
+        stop_server()
+        server.auto_retried = false
     elseif server.tried and not alive and not server.auto_retried then
         stop_server()
         server.auto_retried = true
@@ -295,7 +374,7 @@ function Status(args)
         alive = server_alive()
     end
     if not server.base and server.port_file then
-        local port = read_file(server.port_file)
+        local port = read_file_u8(server.port_file)
         port = port and tonumber(port:match("%d+"))
         if port then server.base = string.format("http://localhost:%d/%s/", port, server.token) end
     end
@@ -368,7 +447,7 @@ local function normalize_tags(raw)
     local out, seen = {}, {}
     for _, v in ipairs(raw) do
         if type(v) == "string" then
-            local t = v:match("^%s*(.-)%s*$")
+            local t = to_valid_utf8(v):match("^%s*(.-)%s*$")
             local key = t:lower()
             if #t > 0 and not seen[key] then
                 seen[key] = true
@@ -385,21 +464,23 @@ local function read_project(dir, folder_name)
     if cached ~= nil then return cached end
     local raw = read_file(dir .. "\\project.json")
     if not raw or #raw == 0 then return nil end
+    if raw:sub(1, 3) == "\239\187\191" then raw = raw:sub(4) end
+    raw = to_valid_utf8(raw)
     local ok, p = pcall(json.decode, raw)
     if not ok or type(p) ~= "table" then return nil end
     local wid = nil
     if type(p.workshopid) == "string" or type(p.workshopid) == "number" then
-        wid = tostring(p.workshopid)
+        wid = to_valid_utf8(tostring(p.workshopid))
     elseif folder_name and folder_name:match("^%d+$") then
         wid = folder_name
     end
     local item = {
-        title = type(p.title) == "string" and p.title or nil,
-        type = type(p.type) == "string" and p.type:lower() or "",
-        file = type(p.file) == "string" and p.file or "",
-        preview = type(p.preview) == "string" and p.preview or "",
+        title = type(p.title) == "string" and to_valid_utf8(p.title) or nil,
+        type = type(p.type) == "string" and to_valid_utf8(p.type):lower() or "",
+        file = type(p.file) == "string" and to_valid_utf8(p.file) or "",
+        preview = type(p.preview) == "string" and to_valid_utf8(p.preview) or "",
         tags = normalize_tags(p.tags),
-        contentrating = type(p.contentrating) == "string" and p.contentrating or "",
+        contentrating = type(p.contentrating) == "string" and to_valid_utf8(p.contentrating) or "",
         workshopid = wid or "",
     }
     projects[dir] = item
@@ -419,22 +500,25 @@ function List(args)
     local fs = require("fs")
     local items, alive_dirs = {}, {}
     for ri, root in ipairs(roots) do
-        local entries = fs.list(root) or {}
-        for _, e in ipairs(entries) do
-            if e.is_directory then
-                alive_dirs[e.path] = true
-                local p = read_project(e.path, e.name)
-                if p then
-                    items[#items + 1] = {
-                        id = tostring(ri - 1) .. "/" .. e.name,
-                        title = p.title or e.name,
-                        type = p.type,
-                        file = p.file,
-                        preview = p.preview,
-                        tags = p.tags,
-                        contentrating = p.contentrating,
-                        workshopid = p.workshopid,
-                    }
+        local ok, entries = pcall(fs.list, utf8_to_ansi(root))
+        if ok and type(entries) == "table" then
+            for _, e in ipairs(entries) do
+                if e.is_directory then
+                    alive_dirs[e.path] = true
+                    local uname = to_valid_utf8(e.name)
+                    local p = read_project(e.path, uname)
+                    if p then
+                        items[#items + 1] = {
+                            id = tostring(ri - 1) .. "/" .. uname,
+                            title = (p.title and #p.title > 0) and p.title or uname,
+                            type = p.type,
+                            file = p.file,
+                            preview = p.preview,
+                            tags = p.tags,
+                            contentrating = p.contentrating,
+                            workshopid = p.workshopid,
+                        }
+                    end
                 end
             end
         end
@@ -495,7 +579,7 @@ local function narrow(wstr)
 end
 
 local function read_acrylic_config()
-    local raw = read_file(millennium.steam_path() .. "\\millennium\\config\\config.json")
+    local raw = read_file_u8(to_valid_utf8(millennium.steam_path()) .. "\\millennium\\config\\config.json")
     if not raw then return false, "blur", nil end
     local ok, cfg = pcall(json.decode, raw)
     if not ok or type(cfg) ~= "table" then return false, "blur", nil end
@@ -615,12 +699,14 @@ local function apply_acrylic(enabled, opts)
     local inspect = opts and opts.inspect or false
     local info = inspect and {} or nil
     local patched = 0
+    local seen_hwnds = {}
     local hwnd = user32.FindWindowExW(nil, nil, SDL_CLASS, nil)
     local guard = 0
     while hwnd ~= nil and guard < 4096 do
         guard = guard + 1
         user32.GetWindowThreadProcessId(hwnd, pid_buf)
         if is_webhelper(tonumber(pid_buf[0]), walk) and (not enabled or is_app_window(hwnd)) then
+            seen_hwnds[tostring(hwnd)] = true
             local ok, hr = patch_hwnd(hwnd, enabled, mode, color, flags)
             if ok then patched = patched + 1 end
             if inspect and user32.IsWindowVisible(hwnd) ~= 0 then
@@ -643,7 +729,13 @@ local function apply_acrylic(enabled, opts)
     end
     local prev = acrylic_active
     local prev_mode = acrylic_mode
-    if not enabled then patched_hwnds = {} end
+    if not enabled then
+        patched_hwnds = {}
+    else
+        for hkey in pairs(patched_hwnds) do
+            if not seen_hwnds[hkey] then patched_hwnds[hkey] = nil end
+        end
+    end
     acrylic_active = enabled and patched > 0
     acrylic_mode = acrylic_active and mode or ""
     if acrylic_active ~= prev or acrylic_mode ~= prev_mode then
@@ -706,9 +798,9 @@ end
 
 -- the folder that held the backdrop still before 1.2.0
 local function remove_old_share()
-    local dir = (os.getenv("TEMP") or "C:\\Windows\\Temp") .. "\\lumina-extended-share"
-    os.remove(dir .. "\\still.jpg")
-    os.remove(dir .. "\\still.tmp")
+    local dir = temp_dir() .. "\\lumina-extended-share"
+    kernel32.DeleteFileW(wide(dir .. "\\still.jpg"))
+    kernel32.DeleteFileW(wide(dir .. "\\still.tmp"))
     kernel32.RemoveDirectoryW(wide(dir))   -- only when empty
 end
 
