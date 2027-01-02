@@ -83,6 +83,7 @@
             previewOnly: "Only the preview is supported for this type.",
             badFile: "Unsupported file.",
             readingLibrary: "Reading library…", emptyLibrary: "Library is empty.",
+            listFailed: "Failed to read the Wallpaper Engine library.",
             appUnsupported: "Application wallpapers are not supported.",
             readingFolder: "Reading folder…", noItems: "No Wallpaper Engine wallpapers in this folder.",
         },
@@ -116,6 +117,7 @@
             previewOnly: "此类壁纸仅支持预览图",
             badFile: "无法使用此文件",
             readingLibrary: "正在读取壁纸库…", emptyLibrary: "壁纸库为空",
+            listFailed: "读取壁纸库失败，请重试",
             appUnsupported: "不支持应用程序类壁纸",
             readingFolder: "正在读取文件夹…", noItems: "此文件夹中没有 Wallpaper Engine 壁纸",
         },
@@ -214,12 +216,13 @@
     };
 
     // Retries while the server is still starting.
-    const findPlugin = async (retry = false) => {
+    const findPlugin = async (retry = false, refresh = false) => {
         plugin = null;
         pluginIssue = "";
         for (let i = 0; i < 12; i++) {
             let s;
-            try { s = await callPlugin("Status", i === 0 && retry ? { retry: true } : {}); } catch { return null; }   // not enabled
+            const args = i === 0 ? (retry ? { retry: true } : refresh ? { refresh: true } : {}) : {};
+            try { s = await callPlugin("Status", args); } catch { return null; }   // not enabled
             if (s && s.base) return (plugin = s);
             if (!s || !s.starting) {
                 pluginIssue = s && /library/i.test(s.error || "") ? T.noLibrary : T.serverDown;
@@ -1340,28 +1343,70 @@
         },
     }));
 
-    const pickEngine = async (retry = false) => {
-        const p = await findPlugin(retry === true);
-        if (p && p.hasLibrary !== false) {
-            note(T.readingLibrary);
+    const LIST_TIMEOUT_MS = 15000;
+    const fetchPluginList = async (p, refresh = false) => {
+        if (p && p.base) {
+            const ac = new AbortController();
+            const timer = setTimeout(() => ac.abort(), LIST_TIMEOUT_MS);
             try {
-                const got = await callPlugin("List");
-                const list = Array.isArray(got) ? got : [];
-                note("");
-                if (!list.length) throw new UserError(T.emptyLibrary);
-                gallery(mapPluginItems(list), T.libraryTitle, {
-                    onRefresh: async () => {
-                        const refreshed = await callPlugin("List", { refresh: true });
-                        await findPlugin(false);
-                        if (!plugin) return [];
-                        return Array.isArray(refreshed) ? mapPluginItems(refreshed) : [];
-                    },
-                    onOpenFolder: (id) => {
-                        callPlugin("OpenFolder", { id }).catch(err => console.warn("[Lumina] open folder:", err));
-                    },
-                });
-            } catch (err) { report(err); }
-            return;
+                const res = await fetch(`${p.base}_list${refresh ? "?refresh=1" : ""}`, { signal: ac.signal, cache: "no-store" });
+                if (res.ok) {
+                    const data = await res.json();
+                    return Array.isArray(data) ? data : [];
+                }
+                if (res.status !== 404) throw new Error(`HTTP ${res.status}`);
+            } catch (err) {
+                if (ac.signal.aborted) throw new UserError(T.listFailed);
+                // Older plugin versions without /_list return 404 or reject; fall back to IPC
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+        let timer = 0;
+        try {
+            const got = await Promise.race([
+                callPlugin("List", refresh ? { refresh: true } : {}),
+                new Promise((_, reject) => { timer = setTimeout(() => reject(new UserError(T.listFailed)), LIST_TIMEOUT_MS); }),
+            ]);
+            return Array.isArray(got) ? got : [];
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+
+    let pickingEngine = false;
+    const pickEngine = async (retry = false) => {
+        if (pickingEngine) return;
+        pickingEngine = true;
+        let p = null;
+        try {
+            p = await findPlugin(retry === true);
+            if (p && p.hasLibrary !== false) {
+                note(T.readingLibrary);
+                try {
+                    const list = await fetchPluginList(p, false);
+                    note("");
+                    if (!list.length) throw new UserError(T.emptyLibrary);
+                    gallery(mapPluginItems(list), T.libraryTitle, {
+                        onRefresh: async () => {
+                            const cur = await findPlugin(false, true);
+                            if (!cur) return [];
+                            const refreshed = await fetchPluginList(cur, true);
+                            return mapPluginItems(refreshed);
+                        },
+                        onOpenFolder: (id) => {
+                            callPlugin("OpenFolder", { id }).catch(err => console.warn("[Lumina] open folder:", err));
+                        },
+                    });
+                } catch (err) {
+                    console.warn("[Lumina] wallpaper:", err);
+                    const isEmpty = err instanceof UserError && err.message === T.emptyLibrary;
+                    note(err instanceof UserError ? err.message : T.listFailed, !isEmpty);
+                }
+                return;
+            }
+        } finally {
+            pickingEngine = false;
         }
         if (p && p.hasLibrary === false) pluginIssue = T.noLibrary;
         // No plugin or no WE library: pick one item folder, or the whole library folder.
